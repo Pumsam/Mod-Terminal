@@ -1,6 +1,6 @@
 {
-  "version": "1.1.3",
-  "installer": "BONELAB-Mod-Terminal-Setup-1.1.3.exe",
-  "sha256": "157658b246d4fd226228082c72d12cf7f81bbb022c3536b26bf3ccef6f1619cd",
+  "version": "1.1.4",
+  "installer": "BONELAB-Mod-Terminal-Setup-1.1.4.exe",
+  "sha256": "fb1258c71a7584a2ec85b8a929316aeb36830494e82736a5d929e259e275acc9",
   "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }
