@@ -1,6 +1,7 @@
 {
-  "version": "1.1.7",
-  "installer": "BONELAB-Mod-Terminal-Setup-1.1.7.exe",
-  "sha256": "69cff3ef7d75451b24350cde89571075a0a492e572603d2c6d2c15e6af8b621d",
+  "version": "1.1.8",
+  "installer": "BONELAB-Mod-Terminal-Setup-1.1.8.exe",
+  "installerUrl": "https://github.com/Pumsam/bonelab-mod-terminal/releases/download/v1.1.8/BONELAB-Mod-Terminal-Setup-1.1.8.exe",
+  "sha256": "ee6698d17c0af0d47ae403569aea013e624a2da78fd565a3f8fd82d9515540d7",
   "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }
