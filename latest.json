@@ -1,8 +1,8 @@
 {
-  "version": "1.1.8",
-  "installer": "https://github.com/Pumsam/bonelab-mod-terminal/releases/download/v1.1.8/BONELAB-Mod-Terminal-Setup-1.1.8.exe",
-  "installerUrl": "https://github.com/Pumsam/bonelab-mod-terminal/releases/download/v1.1.8/BONELAB-Mod-Terminal-Setup-1.1.8.exe",
-  "assetName": "BONELAB-Mod-Terminal-Setup-1.1.8.exe",
-  "sha256": "ee6698d17c0af0d47ae403569aea013e624a2da78fd565a3f8fd82d9515540d7",
+  "version": "1.1.9",
+  "installer": "https://github.com/Pumsam/bonelab-mod-terminal/releases/download/v1.1.9/BONELAB-Mod-Terminal-Setup-1.1.9.exe",
+  "installerUrl": "https://github.com/Pumsam/bonelab-mod-terminal/releases/download/v1.1.9/BONELAB-Mod-Terminal-Setup-1.1.9.exe",
+  "assetName": "BONELAB-Mod-Terminal-Setup-1.1.9.exe",
+  "sha256": "fa9981d5f2756c0d1e3b072ab82526a0c82843d9a03eeebaf8726f615136b2ad",
   "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }
