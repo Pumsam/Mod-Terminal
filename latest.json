@@ -3,6 +3,6 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.4.0-beta.1/Mod-Terminal-Setup-1.4.0-beta.1.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.4.0-beta.1/Mod-Terminal-Setup-1.4.0-beta.1.exe",
   "assetName": "Mod-Terminal-Setup-1.4.0-beta.1.exe",
-  "sha256": "ab08f60669443cb454aaea8ced1c1ceb68ee5649b114ba191b36077ff1395f92",
+  "sha256": "f0d8389510a0402cf058f1cf4e4ecc1afe58d79a668dd8cdfcd747e16b555db9",
   "notes": "Mod Terminal 1.4.0 Beta: вход mod.io Device Login, видимые подписки и отписки, автоподписка при установке, исправления ошибок. / mod.io Device Login, prominent subscribe/unsubscribe, auto-subscribe on install, stability fixes."
 }
