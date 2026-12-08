@@ -20,7 +20,7 @@ Desktop mod manager for **BONELAB** (Windows) that brings **Thunderstore** and *
 - Enable/disable/remove mods, launch the game, screenshots gallery, mod description translation, filters by mod.io tags.
 
 ### Installation
-1. Download `Mod-Terminal-Setup-<version>.exe` from [Releases](https://github.com/Pumsam/bonelab-mod-terminal/releases/latest).
+1. Download `Mod-Terminal-Setup-<version>.exe` from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/latest).
 2. Run it and choose your language and install folder.
 3. Start **Mod Terminal** from the desktop shortcut.
 4. Open **Settings → mod.io** and paste your own API key from <https://mod.io/me/access> (read scope is enough). The key is stored on your PC only, encrypted with Windows DPAPI.
@@ -52,7 +52,7 @@ The app reads the update manifest from this repository and offers new versions a
 - Включение/выключение/удаление модов, запуск игры, галерея скриншотов, перевод описаний, фильтры по тегам mod.io.
 
 ### Установка
-1. Скачайте `Mod-Terminal-Setup-<версия>.exe` из [Releases](https://github.com/Pumsam/bonelab-mod-terminal/releases/latest).
+1. Скачайте `Mod-Terminal-Setup-<версия>.exe` из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/latest).
 2. Запустите, выберите язык и папку установки.
 3. Откройте **Mod Terminal** с ярлыка на рабочем столе.
 4. В **Настройках → mod.io** вставьте свой API-ключ с <https://mod.io/me/access> (достаточно прав на чтение). Ключ хранится только на вашем ПК, зашифрованным средствами Windows DPAPI.
