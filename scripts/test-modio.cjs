@@ -1,0 +1,66 @@
+'use strict';
+
+const assert = require('assert');
+const net = require('../electron/net.cjs');
+const modio = require('../electron/modio.cjs');
+
+async function run() {
+  const originalFetchJson = net.fetchJson;
+  const calls = [];
+  try {
+    net.fetchJson = async (url, options = {}) => {
+      calls.push({ url, options });
+      return { id: 123 };
+    };
+
+    await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', true);
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(calls[0].options.method, 'POST');
+    assert.strictEqual(calls[0].options.headers.Authorization, 'Bearer oauth-token');
+    assert.strictEqual(calls[0].options.headers['Content-Type'], 'application/x-www-form-urlencoded');
+    assert.strictEqual(calls[0].options.body, '');
+    const subscribeUrl = new URL(calls[0].url);
+    assert.strictEqual(subscribeUrl.origin, 'https://api.mod.io');
+    assert.strictEqual(subscribeUrl.pathname, '/v1/games/3809/mods/123/subscribe');
+    assert.strictEqual(subscribeUrl.searchParams.get('api_key'), 'api-key');
+
+    calls.length = 0;
+    await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', false);
+    assert.strictEqual(calls[0].options.method, 'DELETE');
+    assert.strictEqual(new URL(calls[0].url).pathname, '/v1/games/3809/mods/123/subscribe');
+
+    // mod.io may report an already-subscribed race; installation should not
+    // turn that into a user-facing failure.
+    net.fetchJson = async () => {
+      const error = new Error('HTTP 400 — Already Subscribed');
+      error.status = 400;
+      error.errorRef = 15004;
+      throw error;
+    };
+    await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', true);
+
+    net.fetchJson = async () => {
+      const error = new Error('HTTP 400 — not currently subscribed');
+      error.status = 400;
+      error.errorRef = 15005;
+      throw error;
+    };
+    await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', false);
+
+    net.fetchJson = async () => {
+      const error = new Error('mod.io unavailable');
+      error.status = 503;
+      error.errorRef = 10000;
+      throw error;
+    };
+    await assert.rejects(() => modio.setSubscribed('api-key', 'oauth-token', '3809', '123', true), /mod\.io unavailable/);
+  } finally {
+    net.fetchJson = originalFetchJson;
+  }
+
+  console.log('PASS  mod.io subscribe payload');
+  console.log('PASS  mod.io unsubscribe payload');
+  console.log('PASS  mod.io already-subscribed / not-subscribed races');
+}
+
+run().catch((e) => { console.error(e); process.exit(1); });

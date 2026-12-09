@@ -1,0 +1,87 @@
+'use strict';
+
+const assert = require('assert');
+const React = require('react');
+const { renderToString } = require('react-dom/server');
+const { createServer } = require('vite');
+
+async function run() {
+  const vite = await createServer({
+    root: process.cwd(),
+    appType: 'custom',
+    server: { middlewareMode: true },
+    logLevel: 'silent',
+  });
+
+  try {
+    const SettingsPanelModule = await vite.ssrLoadModule('/src/components/SettingsPanel.jsx');
+    const i18n = await vite.ssrLoadModule('/src/lib/i18n.js');
+    const SettingsPanel = SettingsPanelModule.default;
+    const t = i18n.makeT('en');
+
+    const html = renderToString(React.createElement(SettingsPanel, {
+      config: {
+        activeGame: 'bonelab',
+        games: [{ id: 'bonelab', name: 'BONELAB' }],
+        apiKeySet: false,
+        modioConnected: false,
+        modioUser: '',
+        language: 'en',
+      },
+      onChange() {},
+      onClose() {},
+      onBrowse() {},
+      onDetect() {},
+      onDetectAsset() {},
+      onOpenExternal() {},
+      onModioDeviceLogin() { return Promise.resolve({ ok: true }); },
+      onModioLogout() {},
+      onResetSeen() {},
+      onForceRefresh() {},
+      onCheckUpdate() {},
+      t,
+    }));
+
+    assert.ok(html.includes('Log in with mod.io'), 'Device Login button is shown');
+    assert.ok(html.includes('modio-quick-login'), 'single mod.io login block is shown');
+    assert.strictEqual((html.match(/modio-quick-login/g) || []).length, 1, 'only one login block');
+    assert.ok(!html.includes('OAuth2 access token'), 'manual OAuth token login is removed');
+    assert.ok(!html.includes('Paste OAuth2 access token'), 'OAuth token field is removed');
+    assert.ok(!html.includes('Log in with email'), 'email login is removed');
+    assert.ok(!html.includes('type="email"'), 'email field is removed');
+    assert.ok(!html.includes('Security code'), 'email security-code field is removed');
+    assert.ok(!html.includes('you@example.com'), 'email placeholder is removed');
+    assert.ok(!html.includes('modioConnectToken'), 'manual token connect handler is removed');
+    assert.ok(!html.includes('modioEmail'), 'email login state is removed');
+
+    const connectedHtml = renderToString(React.createElement(SettingsPanel, {
+      config: {
+        activeGame: 'bonelab',
+        games: [{ id: 'bonelab', name: 'BONELAB' }],
+        modioConnected: true,
+        modioUser: '',
+        language: 'en',
+      },
+      t,
+      onOpenExternal() {},
+    }));
+    assert.ok(connectedHtml.includes('mod.io account connected.'), 'connection state means connected');
+    assert.ok(connectedHtml.includes(t('settings.modioLogout')), 'logout remains available');
+    assert.ok(!connectedHtml.includes('Log in with mod.io'), 'login button is replaced after connection');
+
+    const staleProfileHtml = renderToString(React.createElement(SettingsPanel, {
+      config: { modioConnected: false, modioUser: 'old-user', language: 'en' },
+      t,
+    }));
+    assert.ok(staleProfileHtml.includes('Log in with mod.io'), 'stale profile name does not imply a token');
+    assert.ok(!staleProfileHtml.includes('old-user'), 'stale username is not shown as connected');
+
+    console.log('PASS  settings exposes only mod.io Device Login');
+    console.log('PASS  connected state does not depend on profile name');
+    console.log('PASS  stale profile name cannot impersonate a connected token');
+  } finally {
+    await vite.close();
+  }
+}
+
+run().catch((e) => { console.error(e); process.exit(1); });

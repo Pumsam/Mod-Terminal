@@ -1,8 +1,9 @@
 {
-  "version": "1.4.0-beta.1",
-  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.4.0-beta.1/Mod-Terminal-Setup-1.4.0-beta.1.exe",
-  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.4.0-beta.1/Mod-Terminal-Setup-1.4.0-beta.1.exe",
-  "assetName": "Mod-Terminal-Setup-1.4.0-beta.1.exe",
-  "sha256": "f0d8389510a0402cf058f1cf4e4ecc1afe58d79a668dd8cdfcd747e16b555db9",
-  "notes": "Mod Terminal 1.4.0 Beta: вход mod.io Device Login, видимые подписки и отписки, автоподписка при установке, исправления ошибок. / mod.io Device Login, prominent subscribe/unsubscribe, auto-subscribe on install, stability fixes."
+  "version": "1.3.0",
+  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
+  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
+  "assetName": "Mod-Terminal-Setup-1.3.0.exe",
+  "sha256": "d9c71ae4a11ef09f58e2647465709007ca5c4480adc2b41df3d3db5670b2d6dd",
+  "signature": "DQo3SDs1TkmLak2GPL9gJkT9kBJArLEQ5hnsXQCxPs8omAsKV47tAuqDUM9LGCqX34M7uwLOOSpFBEuXwRprDQ==",
+  "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }

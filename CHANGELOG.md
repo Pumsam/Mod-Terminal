@@ -1,0 +1,20 @@
+# Changelog
+
+## 1.3.0 — ready release
+
+### Security and correctness
+- Upgrade `adm-zip` to exactly `0.6.1`.
+- Hardened archive extraction: reject traversal, absolute/drive-letter paths, NULs, reserved Windows names, duplicate/case-duplicate entries, symlinks, encrypted/unsupported members; validate complete archives before replacing old files; stage output; check output containment and destination symlinks.
+- Added archive resource limits: archive size, entry count, per-entry size, total expanded size, compression ratio, path length/depth. Added archive attack and regression tests.
+- Added download size/time limits for mod archives.
+- Electron renderer hardening: `sandbox`, `contextIsolation`, disabled Node, restrictive CSP, window/navigation/redirect/webview restrictions, permission denial, external URL checks.
+- Checked IPC wrapper verifying trusted sender/frame/URL; renderer no longer receives API keys or OAuth secrets; renderer cannot set arbitrary config keys; removed unused IPC; restricted open-path to configured roots; removed legacy OAuth token/email login; removed unused demo APIs.
+- Secrets at rest require OS-encrypted `safeStorage` (Windows DPAPI); no silent plaintext fallback; legacy plaintext migration; per-Windows-user app data; secrets not returned to renderer.
+- Auto-update hardened: trusted repository + version-pinned GitHub URL; required SHA-256; Ed25519-signed manifest; trusted HTTPS redirects; renderer cannot supply URL/checksum; re-fetch trusted manifest; verify downloaded artifact; safe spawn. Added update-signing support to release manifest generator.
+- Translation is explicitly opt-in per description; removed automatic catalog/detail translation; third-party scope/disclosure documented; translation cache bounded.
+- mod.io read-only API key + Device Login; subscription/unsubscribe state synchronized; installed mod.io mods expose unsubscribe when currently subscribed; auto-subscribe remains best-effort; invalid OAuth falls back to read-only where appropriate.
+- Fixed installed-mods / subscription state issues from the previous development version; corrected app version to `1.3.0`.
+
+### Release verification
+- Full test suite, production build, packaged Windows release, matching source, checksums, update signature, public GitHub release, version checks.
+- Known limitation: OS-level Windows Authenticode requires an external trusted certificate; app-level update authentication alone is not a claim of SmartScreen trust. See `docs/RELEASE-CHECKLIST.md` for final verification.

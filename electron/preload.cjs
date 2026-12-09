@@ -1,0 +1,60 @@
+'use strict';
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+const listeners = new Map();
+
+contextBridge.exposeInMainWorld('terminal', {
+  bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
+  setConfig: (patch) => ipcRenderer.invoke('app:set-config', patch),
+  pickFolder: (title) => ipcRenderer.invoke('app:pick-folder', title),
+  detectGame: () => ipcRenderer.invoke('app:detect-game'),
+  openPath: (p) => ipcRenderer.invoke('app:open-path', p),
+  openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
+  launchGame: () => ipcRenderer.invoke('app:launch-game'),
+  translate: (texts, lang, userConsent = false) => ipcRenderer.invoke('translate:batch', texts, lang, userConsent === true),
+  assets: (items) => ipcRenderer.invoke('asset:batch', items),
+  assetData: (url) => ipcRenderer.invoke('asset:data', url),
+  modioDetail: (id) => ipcRenderer.invoke('modio:detail', id),
+  modioImages: (id) => ipcRenderer.invoke('modio:images', id),
+  modioDeviceLogin: () => ipcRenderer.invoke('modio:device-login'),
+  modioLogout: () => ipcRenderer.invoke('modio:logout'),
+  modioSubscriptions: () => ipcRenderer.invoke('modio:subscriptions'),
+  modioSubscribe: (id) => ipcRenderer.invoke('modio:subscribe', id),
+  modioUnsubscribe: (id) => ipcRenderer.invoke('modio:unsubscribe', id),
+  scanInstalled: () => ipcRenderer.invoke('install:scan'),
+  sizes: (keys) => ipcRenderer.invoke('install:sizes', keys),
+  notify: (payload) => ipcRenderer.invoke('notify:send', payload),
+  updaterCheck: () => ipcRenderer.invoke('updater:check'),
+  updaterInstall: () => ipcRenderer.invoke('updater:install'),
+
+  refresh: (source, force) => ipcRenderer.invoke('catalog:refresh', source, !!force),
+
+  install: (source, id) => ipcRenderer.invoke('install:start', source, id),
+  uninstall: (key) => ipcRenderer.invoke('install:remove', key),
+  removeMany: (keys) => ipcRenderer.invoke('install:remove-many', keys),
+  toggle: (key) => ipcRenderer.invoke('install:toggle', key),
+  toggleAll: (enabled) => ipcRenderer.invoke('install:toggle-all', enabled),
+  detectAsset: () => ipcRenderer.invoke('app:detect-asset'),
+  gamesSources: () => ipcRenderer.invoke('games:sources'),
+  gamesAdd: (entry) => ipcRenderer.invoke('games:add', entry),
+  gamesSelect: (id) => ipcRenderer.invoke('games:select', id),
+  gamesRemove: (id) => ipcRenderer.invoke('games:remove', id),
+  profilesSave: (profile) => ipcRenderer.invoke('profiles:save', profile),
+  profilesDelete: (id) => ipcRenderer.invoke('profiles:delete', id),
+  profilesApply: (id) => ipcRenderer.invoke('profiles:apply', id),
+  checkUpdates: () => ipcRenderer.invoke('install:check-updates'),
+
+  on: (channel, handler) => {
+    if (!listeners.has(channel)) {
+      listeners.set(channel, new Set());
+      ipcRenderer.on(channel, (_event, payload) => {
+        for (const fn of listeners.get(channel) || []) {
+          try { fn(payload); } catch (e) { console.error(channel, e); }
+        }
+      });
+    }
+    listeners.get(channel).add(handler);
+    return () => listeners.get(channel).delete(handler);
+  },
+});
