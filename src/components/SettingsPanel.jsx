@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Icon from './Icons';
 import { LANGS } from '../lib/i18n';
 
+const api = typeof window !== 'undefined' ? window.terminal : null;
+
 function Field({ label, hint, children }) {
   return (
     <div className="field">
@@ -76,8 +78,36 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
   }
 
   async function copyCode() {
-    try { await navigator.clipboard.writeText(deviceCode); setModioStatus(t('settings.modioDeviceCopied')); }
-    catch (_) { setModioStatus(deviceCode); }
+    const value = String(deviceCode || '').trim();
+    if (!value) return;
+    setModioError('');
+    setModioStatus('');
+    try {
+      if (api && typeof api.copyText === 'function') {
+        const copied = await api.copyText(value);
+        if (copied === false) throw new Error('CLIPBOARD_COPY_FAILED');
+      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(value);
+      } else {
+        // Fallback for older embedders and browser contexts without the
+        // asynchronous Clipboard API. The click itself supplies user gesture.
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.readOnly = true;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        let copied = false;
+        try {
+          field.select();
+          copied = document.execCommand('copy');
+        } finally { field.remove(); }
+        if (!copied) throw new Error('CLIPBOARD_COPY_FAILED');
+      }
+      setModioStatus(t('settings.modioDeviceCopied'));
+    } catch (e) {
+      setModioError(e.message || String(e));
+    }
   }
 
   return (

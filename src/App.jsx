@@ -508,12 +508,14 @@ export default function App() {
     if (onCode) offCode = api.on('modio:device-login-code', onCode);
     try {
       const result = await api.modioDeviceLogin();
+      if (result && result.config) setConfig(result.config);
       if (result && result.ok) {
-        if (result.config) setConfig(result.config);
-        await refreshModioSubscriptions(!!(result.config && result.config.modioConnected));
-        await sync(true, 'modio');
-      } else if (result && result.config) {
-        setConfig(result.config);
+        // Account login must not remain stuck behind an optional catalog or
+        // subscription refresh. Those updates continue independently.
+        void (async () => {
+          await refreshModioSubscriptions(true);
+          await sync(true, 'modio');
+        })().catch(() => {});
       }
       return result;
     } finally {

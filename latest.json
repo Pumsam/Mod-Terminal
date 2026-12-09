@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "assetName": "Mod-Terminal-Setup-1.3.0.exe",
-  "sha256": "b6ad6aef74d7f37b504178a1fa58f6babea114783be365132658727b99f46d84",
-  "signature": "6Zx+VJS3m9cg/nkkoNCEmp6SrabXlPMzUWuZxk2y+++GMIxxzAv4+E9vha+BJNxbIlpWYxp/b428c8vxdNC6CA==",
-  "notes": "Installer localization, visible checked checkbox, reliable silent auto-update + relaunch for v1.3.0."
+  "sha256": "3a5075d0c0fe0b0362fd34747f8f5bb51d8bc1659964dbbda3d8f35184ebb25d",
+  "signature": "dNifH0vFO2l0AEKsaruQsMaJWH/XVNQFL5W69n4DI6Mhnp+UbHs1G7Dd1qtwYDSciY/UBCkKAE/3q5dU/SXYCg==",
+  "notes": "Fixed mod.io Device Login responsiveness and reliable copy-code; re-uploaded v1.3.0."
 }

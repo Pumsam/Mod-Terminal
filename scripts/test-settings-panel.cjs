@@ -69,6 +69,14 @@ async function run() {
     assert.ok(source.includes('className="device-code"'), 'device code panel exists');
     assert.ok(source.includes('copyCode'), 'device code can be copied');
     assert.ok(source.includes('setDeviceCode(code)'), 'code event updates the panel');
+    assert.ok(source.includes('api.copyText(value)'), 'copy uses the system clipboard bridge in Electron');
+    assert.ok(source.includes("document.execCommand('copy')"), 'legacy clipboard fallback is available');
+    assert.ok(!source.includes('setModioStatus(deviceCode);'), 'failed copy never pretends to display copied state');
+    const appSource = fs.readFileSync(path.join(process.cwd(), 'src', 'App.jsx'), 'utf8').replace(/\r\n/g, '\n');
+    assert.ok(appSource.includes('void (async () => {'), 'optional refresh is scheduled independently');
+    assert.ok(appSource.includes('await refreshModioSubscriptions(true);\n          await sync(true, \'modio\');'), 'optional refresh still runs after login');
+    assert.ok(appSource.includes('})().catch(() => {});'), 'optional refresh cannot reject login');
+    assert.ok(!appSource.includes('await refreshModioSubscriptions(!!(result.config && result.config.modioConnected));\n        await sync(true, \'modio\');'), 'login no longer awaits optional refresh');
 
     const connectedHtml = renderToString(React.createElement(SettingsPanel, {
       config: {

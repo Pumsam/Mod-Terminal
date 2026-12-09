@@ -6,6 +6,7 @@ const listeners = new Map();
 
 contextBridge.exposeInMainWorld('terminal', {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
+  copyText: (text) => ipcRenderer.invoke('app:copy-text', text),
   setConfig: (patch) => ipcRenderer.invoke('app:set-config', patch),
   pickFolder: (title) => ipcRenderer.invoke('app:pick-folder', title),
   detectGame: () => ipcRenderer.invoke('app:detect-game'),

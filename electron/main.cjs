@@ -5,7 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const { spawn } = require('child_process');
-const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard } = require('electron');
 
 const store = require('./store.cjs');
 const net = require('./net.cjs');
@@ -1183,6 +1183,13 @@ function registerHandlers() {
   registerModioHandlers();
 
   handle('app:bootstrap', () => publicConfig());
+
+  handle('app:copy-text', (_event, value) => {
+    const text = String(value || '');
+    if (!text) return false;
+    clipboard.writeText(text);
+    return true;
+  });
 
   handle('updater:check', async () => {
     try {

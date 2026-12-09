@@ -37,4 +37,18 @@ async function run() {
   console.log('PASS  mod.io Device Login payload + code + access token');
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+async function runSuccessCodeCheck() {
+  let shownCode = null;
+  const promise = startDeviceLogin(3809, {
+    WebSocketImpl: FakeWebSocket,
+    onCode(payload) { shownCode = payload; },
+  });
+  const socket = FakeWebSocket.instance;
+  socket.onopen();
+  socket.onmessage({ data: JSON.stringify({ messages: [{ operation: 'device_login', context: { code: '200' } }] }) });
+  socket.onmessage({ data: JSON.stringify({ messages: [{ operation: 'device_login', context: { code: 200, access_token: 'oauth-token' } }] }) });
+  await promise;
+  assert.strictEqual(shownCode, null, 'success response code is not shown as a device login code');
+}
+
+run().then(runSuccessCodeCheck).catch((e) => { console.error(e); process.exit(1); });

@@ -112,10 +112,12 @@ async function startDeviceLogin(gameId, options = {}) {
           });
           return;
         }
-        if (ctx.code && ctx.code !== 200 && !codeSent) {
+        const rawCode = String(ctx.code || '').trim();
+        const successResponse = ctx.code === 200 || ctx.code === '200';
+        if (rawCode && !successResponse && !codeSent) {
           codeSent = true;
           const payload = {
-            code: String(ctx.code).trim(),
+            code: rawCode,
             loginUrl: String(ctx.login_url || ctx.loginUrl || DEVICE_LOGIN_URL),
           };
           if (onCode) {
