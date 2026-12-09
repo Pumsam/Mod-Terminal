@@ -15,6 +15,12 @@
 - mod.io read-only API key + Device Login; subscription/unsubscribe state synchronized; installed mod.io mods expose unsubscribe when currently subscribed; auto-subscribe remains best-effort; invalid OAuth falls back to read-only where appropriate.
 - Fixed installed-mods / subscription state issues from the previous development version; corrected app version to `1.3.0`.
 
+### Installer + updater repair
+- Localized all custom installer welcome/finish pages from the selected NSIS language; removed hard-coded English titles, body text and run-action text; verified installer and uninstaller in Russian; installer-only text no longer leaks into uninstaller pages.
+- Replaced the invisible native checkbox rendering with a clearly rendered, high-contrast `[x]` / `[ ]` checked/unchecked checkbox. It uses `MUI_TEXTCOLOR`, retains `runAfterFinish`, synchronizes NSIS `BM_SETCHECK`, and launches MOD TERMINAL when checked. Uninstaller language selection + Russian pages were checked.
+- Fixed silent auto-update: hand off through detached `cmd.exe` + PowerShell `-EncodedCommand`; wait for the app PID to exit; run `Start-Process -PassThru`, `WaitForExit()`, `/S`, `--updated`, inspect `ExitCode`, not `$LASTEXITCODE`; rely on `relaunch.flag` app relaunch; remove `relaunch.flag` on NSIS failure, PowerShell/CMD spawn failure, or nonzero exit. No new release version is required; re-release `v1.3.0` artifacts.
+- Regression tests added for installer localization, checkbox state/rendering, language lists, update handoff, process waiting, exit checks, relaunch and failure cleanup.
+
 ### Final 1.3.0 polish
 - mod.io now uses each game's own `g-<id>.modapi.io` API domain. Keys and catalogs work for games that return 404 on the deprecated shared `api.mod.io` host; added a "Check key" button so the result is visible immediately.
 - Device Login shows the short code in a large, copyable panel with direct `mod.io/connect` link and 2-minute instruction; rate limits (11008/11009), domain errors and timeouts produce clear, actionable messages.

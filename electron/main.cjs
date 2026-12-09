@@ -1241,10 +1241,47 @@ function registerHandlers() {
 
     line(tr('UPDATE  downloaded, starting installer', 'ОБНОВЛЕНИЕ  загружено, запускаем установщик'), 'good');
     // Метка для установщика: после обновления снова открыть приложение.
-    try { fs.writeFileSync(path.join(downloadsDir(), 'relaunch.flag'), String(Date.now())); } catch (_) { /* best effort */ }
-    const child = spawn(file, ['/S', '--updated'], { stdio: 'ignore' });
-    child.on('error', (e) => line(`${tr('UPDATE failed to start', 'ОШИБКА ОБНОВЛЕНИЯ')}  ${e.message || e}`, 'bad'));
-    setTimeout(() => app.quit(), 1500);
+    const flag = path.join(downloadsDir(), 'relaunch.flag');
+    try { fs.writeFileSync(flag, String(Date.now())); } catch (_) { /* best effort */ }
+
+    // NSIS проверяет, не запущено ли приложение, и в тихом режиме просто
+    // прерывается. Ждём выхода процесса отдельным отсоединённым помощником,
+    // затем ставим обновление и убираем метку при неудаче.
+    const escaped = (value) => String(value).replace(/'/g, "''");
+    const script = [
+      `$modPid = ${process.pid};`,
+      'for ($i = 0; $i -lt 120; $i++) {',
+      '  if (-not (Get-Process -Id $modPid -ErrorAction SilentlyContinue)) { break }',
+      '  Start-Sleep -Milliseconds 500',
+      '}',
+      'Start-Sleep -Milliseconds 800',
+      `$updateProcess = Start-Process -FilePath '${escaped(file)}' -ArgumentList @('/S','--updated') -PassThru`,
+      '$updateProcess.WaitForExit()',
+      '$updateExitCode = 0',
+      'if ($null -eq $updateProcess.ExitCode) { $updateExitCode = 1 } else { $updateExitCode = $updateProcess.ExitCode }',
+      `if ($updateExitCode -ne 0) { Remove-Item -LiteralPath '${escaped(flag)}' -Force -ErrorAction SilentlyContinue }`,
+    ].join('\n');
+    try {
+      // On Windows a directly detached PowerShell process can exit before its
+      // command runs. A short-lived CMD parent hands PowerShell over reliably.
+      const encodedScript = Buffer.from(script, 'utf16le').toString('base64');
+      const command = `powershell.exe -NoProfile -NonInteractive -EncodedCommand ${encodedScript}`;
+      const helper = spawn('cmd.exe', ['/C', command], {
+        detached: true, stdio: 'ignore', windowsHide: true,
+      });
+      helper.unref();
+      const removeRelaunchFlag = () => { try { fs.unlinkSync(flag); } catch (_) { /* ignore */ } };
+      helper.on('error', (e) => {
+        line(`${tr('UPDATE failed to start', 'ОШИБКА ОБНОВЛЕНИЯ')}  ${e.message || e}`, 'bad');
+        removeRelaunchFlag();
+      });
+      helper.on('exit', (code) => { if (code !== 0) removeRelaunchFlag(); });
+    } catch (e) {
+      line(`${tr('UPDATE failed to start', 'ОШИБКА ОБНОВЛЕНИЯ')}  ${e.message || e}`, 'bad');
+      try { fs.unlinkSync(flag); } catch (_) { /* ignore */ }
+      return { ok: false, error: 'UPDATE_LAUNCH_FAILED' };
+    }
+    setTimeout(() => app.quit(), 400);
     return { ok: true };
   });
 

@@ -126,6 +126,26 @@ assert.ok(updater.includes('const expectedSha = info.sha256'));
 assert.ok(updater.includes('if (!/^[a-f0-9]{64}$/.test(expectedSha))'));
 assert.ok(updater.includes('actual !== expectedSha'));
 assert.ok(!updater.includes('process.env'));
+// Windows updater: don't spawn PowerShell directly; reliably hand off a
+// detached CMD, encode the script, and wait for NSIS itself (not its children)
+// while reading ExitCode rather than the unset $LASTEXITCODE.
+assert.ok(updater.includes("spawn('cmd.exe', ['/C', command]"));
+assert.ok(updater.includes('powershell.exe -NoProfile -NonInteractive -EncodedCommand'));
+assert.ok(updater.includes("Buffer.from(script, 'utf16le').toString('base64')"));
+assert.ok(!updater.includes("spawn('powershell.exe'"));
+assert.ok(updater.includes("$modPid = ${process.pid};"));
+assert.ok(updater.includes('Get-Process -Id $modPid'));
+assert.ok(updater.includes('Start-Sleep -Milliseconds 800'));
+assert.ok(updater.includes('Start-Process -FilePath'));
+assert.ok(updater.includes("-ArgumentList @('/S','--updated') -PassThru"));
+assert.ok(updater.includes('$updateProcess.WaitForExit()'));
+assert.ok(updater.includes('$updateProcess.ExitCode'));
+assert.ok(!updater.includes('$LASTEXITCODE'));
+assert.ok(updater.includes('if ($updateExitCode -ne 0)'));
+assert.ok(updater.includes('removeRelaunchFlag'));
+assert.ok(updater.includes("helper.on('error'"));
+assert.ok(updater.includes("helper.on('exit'"));
+assert.ok(updater.includes("fs.writeFileSync(flag, String(Date.now()))"));
 assert.ok(app.includes('api.updaterInstall()'));
 assert.ok(!app.includes('api.updaterInstall(appUpdate.installerUrl, appUpdate.sha256)'));
 
