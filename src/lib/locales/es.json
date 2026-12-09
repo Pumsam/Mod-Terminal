@@ -14,6 +14,7 @@
   "common.show": "Mostrar",
   "common.hide": "Ocultar",
   "common.reset": "Reiniciar",
+  "common.save": "Guardar",
   "app.tagline": "administrador de mods",
   "nav.mods": "Modificaciones",
   "nav.installed": "Instalado",

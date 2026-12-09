@@ -28,6 +28,13 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
   const modioLoggedIn = !!c.modioConnected;
   const apiKeyConfigured = !!c.apiKeySet;
 
+  function saveApiKey() {
+    const value = apiKeyDraft.trim();
+    if (!value) return;
+    onChange({ apiKey: value });
+    setApiKeyDraft('');
+  }
+
   async function quickModioLogin() {
     if (modioBusy) return;
     if (!onModioDeviceLogin) {
@@ -86,13 +93,15 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                 <input
                   type={reveal ? 'text' : 'password'}
                   value={apiKeyDraft}
-                  onChange={(e) => { setApiKeyDraft(e.target.value); onChange({ apiKey: e.target.value }); }}
+                  onChange={(e) => setApiKeyDraft(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveApiKey(); } }}
                   placeholder={apiKeyConfigured ? '••••••••' : t('settings.apiKeyPlaceholder')}
                   autoComplete="off"
                   spellCheck={false}
                 />
                 <button className="btn-ghost compact" onClick={() => setReveal(!reveal)}>{reveal ? t('common.hide') : t('common.show')}</button>
-                {apiKeyConfigured && <button className="btn-ghost compact" onClick={() => { setApiKeyDraft(''); onChange({ apiKey: '' }); }}>{t('common.reset')}</button>}
+                {apiKeyDraft.trim() && <button className="btn-ghost compact accent" type="button" onClick={saveApiKey}>{t('common.save')}</button>}
+                {apiKeyConfigured && <button className="btn-ghost compact" type="button" onClick={() => { setApiKeyDraft(''); onChange({ apiKey: '' }); }}>{t('common.reset')}</button>}
                 <button className="btn-ghost compact accent" onClick={() => onOpenExternal('https://mod.io/me/access')}><Icon name="link" size={14} />{t('settings.whereKey')}</button>
               </div>
             </Field>

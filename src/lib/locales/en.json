@@ -24,6 +24,7 @@
   "common.show": "Show",
   "common.hide": "Hide",
   "common.reset": "Reset",
+  "common.save": "Save",
 
   "app.tagline": "mod manager",
   "nav.mods": "Mods",

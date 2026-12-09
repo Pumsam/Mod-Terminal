@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "assetName": "Mod-Terminal-Setup-1.3.0.exe",
-  "sha256": "d9c71ae4a11ef09f58e2647465709007ca5c4480adc2b41df3d3db5670b2d6dd",
-  "signature": "DQo3SDs1TkmLak2GPL9gJkT9kBJArLEQ5hnsXQCxPs8omAsKV47tAuqDUM9LGCqX34M7uwLOOSpFBEuXwRprDQ==",
+  "sha256": "532571c6858c77498e0e2e03ee6c8042ab6ea19b7e7836c40aaff0c0e031dc87",
+  "signature": "QRT2TTKNQNAEHjXtNMSlBbxeZZXcJ0bkIy0EPILm4ZB98RZdhMGLC9y1EGuX7arD7vKdfcCdfvLc88xfs4tqBg==",
   "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }

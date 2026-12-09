@@ -8,7 +8,7 @@
 - Added archive resource limits: archive size, entry count, per-entry size, total expanded size, compression ratio, path length/depth. Added archive attack and regression tests.
 - Added download size/time limits for mod archives.
 - Electron renderer hardening: `sandbox`, `contextIsolation`, disabled Node, restrictive CSP, window/navigation/redirect/webview restrictions, permission denial, external URL checks.
-- Checked IPC wrapper verifying trusted sender/frame/URL; renderer no longer receives API keys or OAuth secrets; renderer cannot set arbitrary config keys; removed unused IPC; restricted open-path to configured roots; removed legacy OAuth token/email login; removed unused demo APIs.
+- Checked IPC wrapper verifying trusted sender/frame/URL; renderer no longer receives API keys or OAuth secrets; renderer cannot set arbitrary config keys; removed unused IPC; restricted open-path to configured roots; removed legacy OAuth token/email login; removed unused demo APIs; API key entry saves only after explicit Save/Enter, not partial keystrokes.
 - Secrets at rest require OS-encrypted `safeStorage` (Windows DPAPI); no silent plaintext fallback; legacy plaintext migration; per-Windows-user app data; secrets not returned to renderer.
 - Auto-update hardened: trusted repository + version-pinned GitHub URL; required SHA-256; Ed25519-signed manifest; trusted HTTPS redirects; renderer cannot supply URL/checksum; re-fetch trusted manifest; verify downloaded artifact; safe spawn. Added update-signing support to release manifest generator.
 - Translation is explicitly opt-in per description; removed automatic catalog/detail translation; third-party scope/disclosure documented; translation cache bounded.
