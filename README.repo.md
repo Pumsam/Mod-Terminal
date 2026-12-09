@@ -1,95 +1,117 @@
-# Mod Terminal
+# MOD TERMINAL
 
-**Version 1.3.0** — a desktop mod manager for **BONELAB** on Windows. It brings **Thunderstore** and **mod.io** into one feed and installs mods into the game with one click.
+Менеджер модов для **BONELAB** и других игр: Thunderstore и mod.io в одном каталоге. Ставит моды в игру в один клик.
 
-[Русская версия ниже ↓](#русский)
+**Скачай установщик → запусти → выбери игру → поставь мод.** Ничего собирать, устанавливать и настраивать не нужно.
 
----
-
-## English
-
-### Features
-- Unified Thunderstore + mod.io catalog with pagination, local cache, search, filters, screenshots, tags, versions, sizes and update checks.
-- One-click installation with content-based placement and automatic Thunderstore dependencies.
-- Safe archive validation: path traversal, absolute paths, duplicate entries, symlinks, encrypted/unsupported entries and zip-bomb/resource-limit checks; output is staged before an old version is replaced.
-- Finds existing Thunderstore DLLs and mod.io folders; enable/disable/remove; launch the game; profiles; quick game switching.
-- mod.io **Device Login**; subscribe/unsubscribe in catalog and installed views; installing a mod.io mod best-effort auto-subscribes when OAuth login is connected. A read-only API key works for reading when login is not connected.
-- **Installed mod.io unsubscribe:** every locally installed mod.io mod that is currently subscribed has an unsubscribe button; unsubscribe does not uninstall local files.
-- 13 interface languages. English is the default.
-- Optional translation of one mod description. **Nothing is translated automatically.** Pressing **Translate** sends only that description to third-party translation services (Google translation endpoints / MyMemory fallback), subject to their policies; original remains available; results are cached locally. No other app text or account data is sent for translation.
-- **Auto-update:** checks a signed version-pinned manifest on startup; requires an Ed25519 signature, trusted `github.com/Pumsam/Mod-Terminal` release URL, required SHA-256, trusted HTTPS redirects, and verified artifact bytes. The renderer cannot choose update URL/checksum or invoke an arbitrary installer. Apply the update with one button.
-
-### Security
-- Electron renderer has `sandbox`, `contextIsolation`, disabled Node integration; no remote renderer code.
-- Restrictive Content Security Policy; denied renderer-created windows and untrusted navigation/redirects; HTTP(S) external links only; no webviews or renderer permissions.
-- Every IPC invoke checks the trusted main frame and renderer URL; only a small renderer bridge is exposed; renderer receives no API key, OAuth access token, refresh token or plaintext secret; legacy token/email login IPC is not exposed.
-- Per-Windows-user app data. Secrets at rest use Electron `safeStorage` (Windows DPAPI) in encrypted form. If secure encryption is unavailable, saving secrets fails; there is no silent plaintext fallback. Encrypted legacy secrets are migrated when possible; unreadable secrets are cleared.
-- Release hygiene: tests cover archive attacks/limits, renderer isolation, IPC, secret storage, mod.io subscription state, Device Login, updater verification, all 13 locales, build output; dependency audit is part of release checks.
-- **Not claimed:** full safety for untrusted third-party mods, or OS-level Windows Authenticode signing unless a trusted certificate is separately provisioned. App-level update authentication does not replace SmartScreen/code-signing. A published release must include matching source, artifacts, checksums, signatures, verified version metadata and audit results.
-
-### Installation
-1. Download `Mod-Terminal-Setup-1.3.0.exe` from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.0).
-2. Run it and choose your language and installation folder.
-3. Start **Mod Terminal** from the desktop shortcut.
-4. Open **Settings → mod.io** and enter your own API key from <https://mod.io/me/access>. Request **read** scope; subscriptions use **Log in with mod.io**. The key remains on your PC, encrypted with Windows DPAPI; it is not embedded in the app or sent to any server except mod.io.
-
-For code mods, BONELAB must already have MelonLoader installed. The loader is also available in the app catalog.
-
-### Build from source
-Requires Node.js 20+, npm, Windows, and Git.
-
-```bat
-npm ci
-npm test
-npm run build
-npm run dist
-```
-
-The installer is written to `release\Mod-Terminal-Setup-1.3.0.exe`. `npm run dist` creates `release\latest.json`; set `MOD_TERMINAL_UPDATE_PRIVATE_KEY_FILE` to the release Ed25519 private key and `MOD_TERMINAL_REQUIRE_SIGNED_UPDATE=1` to produce a signed update manifest. Never commit or log that private key. Publish matching source, the installer, `latest.json`, SHA-256 and verification results to `v1.3.0`; push `latest.json` to `main`.
-
-Windows Authenticode is separate: provide `CSC_LINK` / `CSC_KEY_PASSWORD` or `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD`, or a trusted `CSC_NAME` / `WIN_CSC_NAME`, before building if OS-level code signing is required. Do not claim Authenticode without checking `Get-AuthenticodeSignature`.
+[English below ↓](#english)
 
 ---
 
 ## Русский
 
-**Mod Terminal 1.3.0** — десктопный менеджер модов для **BONELAB** на Windows. Он объединяет **Thunderstore** и **mod.io** в одну ленту и ставит моды в игру в один клик.
+### Как начать за 3 шага
+
+1. Скачай **`Mod-Terminal-Setup-1.3.0.exe`** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.0).
+2. Запусти установщик, выбери язык и папку — дальше он сделает всё сам. Ярлык появится на рабочем столе.
+3. Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**.
+
+Готово. Уже установленные моды приложение найдёт само: их можно включать, выключать и удалять во вкладке **«Установлено»**.
 
 ### Что умеет
-- Единый каталог Thunderstore + mod.io: поиск, фильтры, теги, скриншоты, версии, размеры, локальный кэш, проверка обновлений.
-- Установка в один клик по содержимому архива; автоматические зависимости Thunderstore.
-- Проверка архивов: защита от выхода за папку, абсолютных путей, дубликатов, symlink, зашифрованных и неподдерживаемых записей, zip-бомб и превышения лимитов; новая версия сначала полностью проверяется и распаковывается во временное место.
-- Поиск уже установленных модов; включение/выключение/удаление; запуск игры; профили; быстрое переключение игр.
-- **mod.io Device Login**; подписка/отписка в каталоге и во вкладке установленных; автоматическая подписка при установке mod.io по возможности, если выполнен OAuth-вход. Режим только API key позволяет читать без входа.
-- **Отписка установленных:** для каждого установленного мода mod.io, на который есть подписка, доступна кнопка отписки. Отписка не удаляет файлы мода.
-- 13 языков интерфейса; по умолчанию английский.
-- Необязательный перевод одного описания мода. **Ничего не переводится автоматически.** Кнопка «Перевести» отправляет только это описание сторонним сервисам перевода (Google translation endpoints / MyMemory fallback) с учётом их правил; оригинал сохраняется; результат кэшируется локально. Остальной текст приложения и данные аккаунта для перевода не отправляются.
-- **Автообновление:** при запуске проверяется подписанный манифест для точной версии. Обязательны подпись Ed25519, доверенный адрес `github.com/Pumsam/Mod-Terminal`, SHA-256, доверенные HTTPS-редиректы и сверка байтов. Renderer не может выбрать URL/checksum или запустить произвольный installer. Обновление ставится одной кнопкой.
 
-### Безопасность
-- Electron renderer: `sandbox`, `contextIsolation`, отключён Node; внешний код renderer не загружается.
-- Строгая Content Security Policy; запрет renderer-created windows, недоверенных navigation/redirect; только HTTP(S) external links; без webviews и permissions renderer.
-- Каждый IPC invoke проверяет доверенный main frame и URL renderer; минимальный renderer bridge; renderer не получает API key, OAuth access token, refresh token или plaintext secrets; legacy token/email login не exposed.
-- Данные приложения хранятся отдельно для каждой учётной записи Windows. Секреты at rest зашифрованы Electron `safeStorage` (Windows DPAPI); если secure encryption недоступна, сохранение секрета завершается ошибкой, silent plaintext fallback нет. Старые зашифрованные секреты мигрируются; нечитаемые очищаются.
-- Проверяются архивы, renderer, IPC, secrets, mod.io, Device Login, updater, 13 локали и production build; `npm audit` включён в release checks.
-- **Не заявляется:** полная безопасность при запуске любых сторонних модов или OS-level Windows Authenticode без отдельно выданного доверенного сертификата. App-level update authentication не заменяет SmartScreen/code-signing. Публичный релиз должен содержать matching source, artifacts, checksums, signatures, verified version metadata и audit results.
+- Единый каталог Thunderstore + mod.io: поиск, фильтры, теги, скриншоты, версии, обновления модов.
+- Установка в один клик: DLL и зависимости попадают в нужные папки, внутриигровой контент — в LocalLow.
+- Быстрые игры: до 15 игр в ленте, крестиком можно убрать любую игру из списка.
+- Профили, запуск игры, проверка обновлений самих модов и менеджера.
+- 13 языков интерфейса. Перевод описания мода — только по кнопке, автоматически ничего не отправляется.
+- Автообновление приложения: ставится кнопкой, файл проверяется подписью и контрольной суммой.
 
-### Установка
-1. Скачайте `Mod-Terminal-Setup-1.3.0.exe` из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.0).
-2. Запустите, выберите язык и папку установки.
-3. Откройте **Mod Terminal** с ярлыка.
-4. В **Настройках → mod.io** введите свой API key с <https://mod.io/me/access>. Достаточно прав на чтение (**READ**); для подписок нажмите **Войти в mod.io**. Ключ остаётся на вашем ПК, зашифрованным Windows DPAPI; он не встроен в приложение и никому, кроме mod.io, не отправляется.
+### mod.io: ключ и вход
 
-Для код-модов в BONELAB должен быть установлен MelonLoader. Сам загрузчик есть в каталоге.
+Каталог mod.io читается с **API-ключа**. Это не «вход в аккаунт», а просто разрешение читать моды:
 
-### Сборка
-Нужны Node.js 20+, npm, Windows, Git.
+1. **Настройки → mod.io → Где взять ключ** — откроется страница [mod.io/me/access](https://mod.io/me/access).
+2. Создай ключ с правом **READ**, скопируй и вставь в поле, нажми **«Сохранить»**.
+3. Нажми **«Проверить ключ»** — приложение сразу скажет, работает он для выбранной игры или нет.
 
-```bat
-npm ci
-npm test
-npm run build
-npm run dist
-```
+**Важно:** ключ mod.io привязан к игре. Если в другой игре моды не отображаются, создай для неё отдельный ключ в своём кабинете mod.io.
 
-Installer: `release\Mod-Terminal-Setup-1.3.0.exe`. Для подписанного update manifest задайте `MOD_TERMINAL_UPDATE_PRIVATE_KEY_FILE` (Ed25519 private key) и `MOD_TERMINAL_REQUIRE_SIGNED_UPDATE=1`. Не коммитьте и не логируйте private key. Публикуйте matching source, installer, `latest.json`, SHA-256 и verification results в `v1.3.0`; `latest.json` должен быть в `main`. OS-level Windows Authenticode требует отдельного `CSC_LINK` / `CSC_KEY_PASSWORD`, `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD` или `CSC_NAME` / `WIN_CSC_NAME`; не заявляйте его без проверки `Get-AuthenticodeSignature`.
+Для **подписок** (кнопки «Подписаться/Отписаться») нужен вход в аккаунт:
+
+1. Нажми **«Войти в mod.io»**.
+2. Появится **большой код** — он также копируется кнопкой. Открой [mod.io/connect](https://mod.io/connect) и введи код **в течение 2 минут**.
+3. Если сайт пишет *«Failed to connect device»* или *«too many requests»* — это ограничение mod.io после частых попыток. Подожди 2–5 минут и нажми «Войти» снова.
+
+Ключ и токен хранятся только на твоём ПК, зашифрованными через Windows DPAPI. Приложению они нужны только для запросов к mod.io; телеметрии нет.
+
+### Если что-то не работает
+
+| Симптом | Что делать |
+|---|---|
+| В mod.io «0 модов» | Проверь ключ кнопкой «Проверить ключ». Скорее всего, ключ выдан для другой игры — создай ключ для этой игры. |
+| Код входа не видно | Код показывается крупными цифрами прямо под кнопкой «Войти в mod.io»; его можно скопировать. |
+| «Failed to connect device» / 11008 | Подожди 2–5 минут, затем повтори вход. Это лимит mod.io, не ошибка приложения. |
+| Код-моды не запускаются | Установи MelonLoader для BONELAB — он есть в каталоге приложения. |
+
+### Безопасность коротко
+
+- Секреты зашифрованы DPAPI; в конфиге и в интерфейсе они не показываются.
+- Обновления проверяются подписью Ed25519, HTTPS-ссылкой на этот репозиторий и SHA-256.
+- Архивы модов проверяются перед распаковкой: выход за папку, symlink, дубликаты, zip-бомбы.
+- Никакой телеметрии и скрытой отправки данных. Перевод описания — только по твоей кнопке.
+- Приложение не может гарантировать безопасность самих сторонних модов; Windows Authenticode не используется при отсутствии доверенного сертификата. Подробности — [SECURITY.md](SECURITY.md).
+
+### Для разработчиков
+
+Исходники и инструкции по сборке и публикации — в [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). Обычным пользователям это не нужно: используй установщик.
+
+---
+
+## English
+
+### Get started in 3 steps
+
+1. Download **`Mod-Terminal-Setup-1.3.0.exe`** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.0).
+2. Run the installer, pick a language and a folder. A desktop shortcut appears.
+3. Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**.
+
+Your existing mods are detected automatically; manage them in the **Installed** tab.
+
+### Features
+
+- One catalog for Thunderstore + mod.io: search, filters, tags, screenshots, versions, mod update checks.
+- One-click install with correct folders and automatic Thunderstore dependencies.
+- Quick game list: up to 15 games, each removable with the × button.
+- Profiles, launch game, manager self-update with signature + SHA-256 verification.
+- 13 interface languages. Descriptions are translated only when you press Translate.
+- No telemetry.
+
+### mod.io key and login
+
+The mod.io catalog needs an **API key** (read-only, not a login):
+
+1. **Settings → mod.io → Where is the key** opens [mod.io/me/access](https://mod.io/me/access).
+2. Create a **READ** key, paste it in, press **Save**, then **Check key**.
+3. A key is tied to one game. If another game shows no mods, create a separate key for that game.
+
+For **subscriptions**, press **Log in with mod.io**: a large code appears; enter it at [mod.io/connect](https://mod.io/connect) within 2 minutes. If mod.io says *Failed to connect device* / *too many requests*, wait 2–5 minutes — that is a mod.io rate limit.
+
+Your key and token stay on your PC, encrypted with Windows DPAPI.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| No mod.io mods | Press Check key; create a key for that specific game. |
+| Login code not visible | It is shown in large digits under the Login button and can be copied. |
+| Failed to connect device / 11008 | Wait 2–5 minutes, then try logging in again. |
+| Code mods do not load | Install MelonLoader for BONELAB (available in the catalog). |
+
+### Security
+
+Secrets are DPAPI-encrypted and never shown in the UI; updates require an Ed25519 signature, a pinned GitHub release URL and SHA-256; archives are validated before extraction; no telemetry. Third-party mods are not sandboxed. See [SECURITY.md](SECURITY.md).
+
+### For developers
+
+Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — end users do not need them.

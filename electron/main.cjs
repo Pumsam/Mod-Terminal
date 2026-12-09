@@ -139,6 +139,28 @@ async function translateGroup(group, lang = 'en') {
 // --- local icon cache: the renderer never fetches remote images itself ---
 const ICON_DIR = path.join(app.getPath('userData'), 'icons');
 fs.mkdirSync(ICON_DIR, { recursive: true });
+const ICON_DIR_REAL = fs.realpathSync(ICON_DIR);
+
+// Обложки приходят из каталогов, но загружать можно только с доверенных
+// image-CDN: иначе злоумышленная ссылка из метаданных мода стала бы SSRF.
+const ASSET_HOSTS = new Set([
+  'mod.io', 'thunderstore.io', 'ccdn.thunderstore.io', 'steamcommunity.com',
+  'steamstatic.com', 'akamai.steamstatic.com', 'discordapp.net',
+]);
+function isSafeAssetUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:') return false;
+    const host = url.hostname.toLowerCase();
+    return ASSET_HOSTS.has(host)
+      || host.endsWith('.modcdn.io')
+      || host.endsWith('.mod.io')
+      || host.endsWith('.modapi.io')
+      || host.endsWith('.thunderstore.io')
+      || host.endsWith('.steamstatic.com');
+  } catch (_) { return false; }
+}
+
 const assetFailures = new Set();
 let activeAssets = 0;
 const assetWaiters = [];
@@ -158,7 +180,7 @@ function runLimited(task) {
 }
 
 async function cacheAsset(url) {
-  if (!url || typeof url !== 'string') return null;
+  if (!isSafeAssetUrl(url)) return null;
   const hash = crypto.createHash('sha256').update(url).digest('hex').slice(0, 24);
   let ext = '';
   try { ext = path.extname(new URL(url).pathname) || ''; } catch (_) { /* relative url */ }
@@ -298,7 +320,7 @@ async function fillGameIcons() {
 
 const UPDATE_REPOSITORY = 'https://github.com/Pumsam/Mod-Terminal';
 const UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAjtXpel2xRXfPi/q3nYMwwSs0gcy8BllakTZpVYAPpL0=
+MCowBQYDK2VwAyEAq+IuovTOPZaQzZ6IsqFfkMUBffeJMdrfELPhLD6uJfc=
 -----END PUBLIC KEY-----`;
 
 function canonicalUpdatePayload(version, installerUrl, sha256) {
@@ -723,7 +745,35 @@ function publicConfig() {
 }
 
 function modioError(error) {
-  return redactSecrets((error && error.message) || String(error || 'MODIO_ERROR'));
+  const raw = redactSecrets((error && error.message) || String(error || 'MODIO_ERROR'));
+  const ref = Number(error && (error.errorRef || error.error_ref ||
+    (error.response && error.response.error && error.response.error.error_ref)) || 0);
+  if (/11008|11009|too many requests|ratelimit/i.test(raw) || ref === 11008 || ref === 11009) {
+    return tr(
+      'mod.io temporarily blocked further attempts (too many requests). Wait 2–5 minutes, then press Login again.',
+      'mod.io временно заблокировал попытки входа (слишком много запросов). Подождите 2–5 минут и нажмите «Войти» снова.');
+  }
+  if (/14000|deprecated/i.test(raw) || ref === 14000) {
+    return tr(
+      'This game requires its own mod.io domain. Open Settings and check the API key again.',
+      'Для этой игры нужен отдельный домен mod.io. Откройте настройки и проверьте API-ключ ещё раз.');
+  }
+  if (/NO_MODIO|MODIO_KEY_MISSING/i.test(raw)) {
+    return tr('Choose a mod.io game first, then log in or enter an API key.', 'Сначала выберите игру из mod.io, затем входите или введите API-ключ.');
+  }
+  if (/TIMEOUT/i.test(raw)) {
+    return tr('mod.io did not answer in time. Try again in a minute.', 'mod.io не ответил вовремя. Попробуйте ещё раз через минуту.');
+  }
+  if (/CLOSED/i.test(raw)) {
+    return tr('mod.io closed the connection. Try again in a minute.', 'mod.io закрыл соединение. Попробуйте ещё раз через минуту.');
+  }
+  if (/UNAVAILABLE/i.test(raw)) {
+    return tr('Device login is unavailable in this build. Use the installer from GitHub.', 'Вход через код недоступен в этой сборке. Используйте установщик с GitHub.');
+  }
+  if (/LOGIN_FAILED/i.test(raw)) {
+    return tr('Could not connect to mod.io. Check your internet connection and try again.', 'Не удалось соединиться с mod.io. Проверьте интернет и попробуйте снова.');
+  }
+  return raw;
 }
 
 function modioAuth() {
@@ -1036,6 +1086,25 @@ async function installWithDependencies(mod, key) {
 }
 
 function registerModioHandlers() {
+  // Проверяем ключ сразу после сохранения: пользователь видит, работает он
+  // для выбранной игры или нет, вместо молчаливого пустого каталога.
+  handle('modio:check-key', async () => {
+    const key = String(store.get('apiKey') || '').trim();
+    const game = store.activeGame() || {};
+    if (!key) return { ok: false, error: 'MODIO_KEY_MISSING' };
+    if (!game.modioGameId) return { ok: false, error: 'NO_MODIO' };
+    try {
+      await modio.request(`/games/${encodeURIComponent(String(game.modioGameId))}`, {
+        apiKey: key,
+        gameId: game.modioGameId,
+        timeout: 15000,
+      });
+      return { ok: true, game: game.name || '' };
+    } catch (e) {
+      return { ok: false, error: modioError(e) };
+    }
+  });
+
   handle('modio:device-login', async () => {
     try {
       const game = store.activeGame() || {};
@@ -1263,7 +1332,8 @@ function registerHandlers() {
       const m = remaining.get(n) || null;
       if (m) remaining.delete(n);
       const banner = `https://ccdn.thunderstore.io/assets/${c.identifier}/${c.identifier}-bg-1920x620.webp`;
-      return { id: c.identifier, name: c.name, tsCommunity: c.identifier, modioGameId: m ? m.id : '', icon: (m && m.icon) || banner };
+      const mioIcon = String((m && m.icon) || '').replace('crop_320x180', 'crop_1280x720');
+      return { id: c.identifier, name: c.name, tsCommunity: c.identifier, modioGameId: m ? m.id : '', icon: mioIcon || banner };
     });
     // Второй проход: названия на источниках часто чуть отличаются («Lethal Company» / «Lethal Company VR»).
     for (const entry of merged) {
@@ -1486,7 +1556,9 @@ function registerHandlers() {
   handle('asset:data', async (_e, url) => {
     if (!url || typeof url !== 'string' || !url.startsWith('file:')) return null;
     try {
-      const file = fileURLToPath(url);
+      const file = path.resolve(fileURLToPath(url));
+      // Только файлы из кэша иконок: рендерер не должен читать конфиг/секреты.
+      if (path.dirname(file) !== ICON_DIR_REAL) return null;
       const buf = fs.readFileSync(file);
       const ext = path.extname(file).toLowerCase();
       const mime = ext === '.png' ? 'image/png'
@@ -1513,7 +1585,7 @@ function registerHandlers() {
     try { return await catalog.getModioImages(game, modId, key, token); } catch (_) { return []; }
   });
 
-  handle('install:scan', () => (store.get('demoNewUser') ? { added: 0, total: 0 } : scanInstalled()));
+  handle('install:scan', () => scanInstalled());
 
   handle('notify:send', (_e, payload) => {
     notify((payload && payload.title) || 'Mod Terminal', (payload && payload.body) || '');

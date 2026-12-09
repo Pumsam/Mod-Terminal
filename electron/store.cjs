@@ -146,8 +146,6 @@ function defaults() {
     languageExplicit: false,
     games: [legacyGame()],
     activeGame: '',
-    demoNewUser: false,
-    installedArchive: null,
     profiles: [],
     activeProfile: '',
     refreshSeconds: 120,

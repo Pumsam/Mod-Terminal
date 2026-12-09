@@ -521,6 +521,12 @@ export default function App() {
     }
   }, [refreshModioSubscriptions, sync]);
 
+  const checkModioKey = useCallback(async () => {
+    if (!api || !api.modioCheckKey) return { ok: false, error: 'NO_API' };
+    try { return await api.modioCheckKey(); }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }, []);
+
   const modioLogout = useCallback(async () => {
     if (!api) return { ok: false, error: 'NO_API' };
     const result = await api.modioLogout();
@@ -938,6 +944,7 @@ export default function App() {
           onDetectAsset={detectAsset}
           onOpenExternal={openUrl}
           onModioDeviceLogin={modioDeviceLogin}
+          onModioCheckKey={checkModioKey}
           onModioLogout={modioLogout}
           onResetSeen={async () => { await changeConfig({ firstSeen: {}, onboarded: false }); toast(t('toast.done'), t('toast.markersReset'), 'info'); }}
           onForceRefresh={async () => { await sync(true); setSettings(false); toast(t('toast.done'), t('toast.catalogUpdated'), 'good'); }}

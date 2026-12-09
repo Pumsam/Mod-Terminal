@@ -374,6 +374,15 @@ button:disabled { cursor: default; }
 .modio-login-state { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .modio-login-state p { flex: 1; margin: 0; }
 
+/* mod.io device login: the code must be impossible to miss */
+.device-code { margin-top: 8px; padding: 16px; border: 1px solid var(--accent-line); border-radius: 8px; background: linear-gradient(135deg, rgba(255,255,255,.06), rgba(255,255,255,.015)); }
+.device-code-label { display: block; margin-bottom: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+.device-code-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.device-code code { flex: 1; min-width: 140px; text-align: center; font-family: var(--mono); font-size: 34px; font-weight: 700; letter-spacing: .28em; padding: 10px 16px; border-radius: 6px; background: #08090b; color: #fff; user-select: all; }
+.device-code p { margin: 10px 0 4px; font-size: 11.5px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; }
+.notice.good { border-left-color: #3ddc84; color: #9ff0bf; }
+.notice.bad { border-left-color: #ff5f56; color: #ffb9b5; }
+
 /* filters */
 .filter-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin-bottom: 20px; animation: rise .2s both; }
 .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }

@@ -20,7 +20,7 @@ async function run() {
     assert.strictEqual(calls[0].options.headers['Content-Type'], 'application/x-www-form-urlencoded');
     assert.strictEqual(calls[0].options.body, '');
     const subscribeUrl = new URL(calls[0].url);
-    assert.strictEqual(subscribeUrl.origin, 'https://api.mod.io');
+    assert.strictEqual(subscribeUrl.origin, 'https://g-3809.modapi.io');
     assert.strictEqual(subscribeUrl.pathname, '/v1/games/3809/mods/123/subscribe');
     assert.strictEqual(subscribeUrl.searchParams.get('api_key'), 'api-key');
 
@@ -28,6 +28,16 @@ async function run() {
     await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', false);
     assert.strictEqual(calls[0].options.method, 'DELETE');
     assert.strictEqual(new URL(calls[0].url).pathname, '/v1/games/3809/mods/123/subscribe');
+
+    // Per-game domain for games that api.mod.io no longer serves (e.g. 6657).
+    calls.length = 0;
+    await modio.listSubscriptions('api-key', 'oauth-token', '6657');
+    assert.strictEqual(new URL(calls[0].url).origin, 'https://g-6657.modapi.io');
+    assert.strictEqual(new URL(calls[0].url).pathname, '/v1/me/subscribed');
+    // Global endpoints stay on the shared host.
+    calls.length = 0;
+    await modio.getMe('api-key', 'oauth-token');
+    assert.strictEqual(new URL(calls[0].url).origin, 'https://api.mod.io');
 
     // mod.io may report an already-subscribed race; installation should not
     // turn that into a user-facing failure.

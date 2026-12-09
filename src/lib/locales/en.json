@@ -4,11 +4,6 @@
   "games.removed": "removed from the quick list",
   "games.limit": "Up to 15 games in the quick list",
   "library.text": "Pick a game — mods from Thunderstore and mod.io will be collected for it automatically.",
-  "settings.demoTitle": "New user mode",
-  "settings.demoHint": "Temporarily hide your installed mods without deleting them and look around as a first-time user.",
-  "settings.demoActive": "Your mods are safely archived. Press the button to bring them back.",
-  "settings.demoEnter": "View as a new user",
-  "settings.demoRestore": "Restore my mods",
   "common.cancel": "Cancel",
   "common.close": "Close",
   "common.install": "Install",
@@ -25,7 +20,6 @@
   "common.hide": "Hide",
   "common.reset": "Reset",
   "common.save": "Save",
-
   "app.tagline": "mod manager",
   "nav.mods": "Mods",
   "nav.installed": "Installed",
@@ -36,7 +30,6 @@
   "header.launch": "Launch game",
   "header.updates": "Updates: {count}",
   "header.manager": "Manager {version}",
-
   "hero.eyebrow": "YOUR MOD LIBRARY",
   "catalog.eyebrow": "MOD CATALOG",
   "hero.title": "Mods for BONELAB",
@@ -45,7 +38,6 @@
   "hero.statCatalog": "mods in catalog",
   "hero.statNew": "new in 24h",
   "hero.statInstalled": "installed",
-
   "search.placeholder": "Search by name, author or description",
   "search.clear": "Clear",
   "filters.button": "Filters",
@@ -53,30 +45,24 @@
   "filters.subtitle": "types, levels, avatars, items and styles",
   "filters.reset": "Reset all",
   "filters.empty": "Tags will appear after syncing with mod.io.",
-
   "source.all": "All mods",
   "source.thunderstore": "Thunderstore",
   "source.modio": "mod.io",
   "source.synced": "Updated at {time} · every {seconds} sec",
-
   "sort.new": "Newest first",
   "sort.updated": "Recently updated",
   "sort.popular": "Most downloaded",
   "sort.rating": "Top rated",
   "sort.name": "A → Z",
-
   "updates.available": "Updates available: {count}. You can install them all at once.",
   "updates.updateAll": "Update all",
-
   "mio.keyMissing": "Add a mod.io API key or log in with OAuth2 in settings to see mods from there.",
   "mio.gameUnavailable": "This mod.io API key is not authorized for this game's mods. Use the Thunderstore tab or a key issued for this game.",
   "mio.openSettings": "Open settings",
-
   "feed.loadMore": "Show more {shown} · {left} left",
   "empty.title": "Nothing found",
   "empty.text": "Try another query or choose a different source.",
   "empty.reset": "Reset filters",
-
   "installed.eyebrow": "YOUR COLLECTION",
   "installed.title": "Installed mods",
   "installed.text": "Mods already on disk. Enable, disable and delete them without restarting the game.",
@@ -96,11 +82,9 @@
   "installed.disabled": "disabled",
   "installed.active": "active",
   "installed.found": "found on disk",
-
   "confirm.removeTitle": "Remove all mod.io mods?",
   "confirm.removeText": "{count} mods from the LocalLow folder will be deleted. Thunderstore mods and game files are not affected.",
   "confirm.removeAll": "Delete all",
-
   "toast.scanDone": "Scan complete",
   "toast.scanDoneText": "Found on disk: {added}. Total installed: {total}.",
   "toast.scanError": "Scan error",
@@ -140,7 +124,6 @@
   "toast.updateError": "Update error",
   "toast.markersReset": "“New” markers reset",
   "toast.catalogUpdated": "Catalog updated",
-
   "card.queued": "Queued",
   "card.resolving": "Resolving…",
   "card.downloading": "Downloading",
@@ -153,7 +136,6 @@
   "card.new": "New",
   "card.by": "by {owner}",
   "card.noDescription": "No description provided.",
-
   "detail.kicker": "MOD DOSSIER",
   "detail.head": "Details",
   "detail.new": "New",
@@ -185,13 +167,11 @@
   "detail.updateTo": "Update to {version}",
   "detail.install": "Install into game",
   "detail.openPage": "Open page",
-
   "modio.subscribe": "Subscribe on mod.io",
   "modio.unsubscribe": "Unsubscribe on mod.io",
   "modio.subscribed": "Subscribed on mod.io",
   "modio.unsubscribed": "Unsubscribed on mod.io",
   "modio.loginRequired": "Connect mod.io to change subscriptions. Reading and installing work with an API key alone.",
-
   "settings.kicker": "SYSTEM",
   "settings.title": "Settings",
   "settings.introTitle": "Connection and folders",
@@ -218,6 +198,18 @@
   "settings.modioConnectToken": "Connect",
   "settings.modioConnectFailed": "Could not verify the OAuth2 token.",
   "settings.modioConnected": "mod.io account connected.",
+  "settings.keyCheck": "Check key",
+  "settings.keyCheckHint": "A mod.io key belongs to one game. If another game shows no mods, get a separate key for it on mod.io.",
+  "settings.keyCheckFailed": "Could not check the key.",
+  "settings.keyOk": "Key works for {game}. The mod.io catalog is available.",
+  "settings.keyBad": "Key not accepted: {error}",
+  "settings.modioDeviceTitle": "Your mod.io login code",
+  "settings.modioDeviceHintShort": "Press the button — the app opens mod.io and shows a short code. Enter it there within 2 minutes.",
+  "settings.modioDeviceHint": "Open {url} and enter this code within 2 minutes. If mod.io says “too many requests”, wait a few minutes and press Login again.",
+  "settings.modioDeviceCopy": "Copy code",
+  "settings.modioDeviceCopied": "Code copied. Paste it on mod.io.",
+  "settings.modioDeviceOpen": "Open mod.io / connect",
+  "settings.modioNoGame": "Choose a mod.io game first, then press Login again.",
   "settings.modioWhereToken": "Get token",
   "settings.modioLoggedInAs": "Logged in to mod.io as {user}.",
   "settings.modioLogout": "Log out",
@@ -248,7 +240,6 @@
   "settings.resetSeen": "Reset “New” markers",
   "settings.refreshNow": "Refresh now",
   "settings.footer": "Mod Terminal · version {version} · no telemetry",
-
   "tray.title": "Downloads",
   "tray.busy": "{count} in progress",
   "tray.allDone": "all done",
@@ -260,16 +251,13 @@
   "tray.extracting": "Extracting",
   "tray.done": "Done",
   "tray.error": "Error",
-
   "lightbox.title": "Mod screenshots",
   "lightbox.prev": "Previous",
   "lightbox.next": "Next",
   "lightbox.image": "Screenshot",
   "lightbox.shotN": "Screenshot {n}",
-
   "image.unavailable": "{label} unavailable",
   "image.label": "image",
-
   "welcome.kicker": "FIRST LAUNCH",
   "welcome.title": "Everything is ready",
   "welcome.lead": "The mod catalog and game folders are configured. Just pick a mod and press “Install”.",
@@ -281,7 +269,6 @@
   "welcome.step3Text": "They are shown in the Installed tab with icons and size.",
   "welcome.start": "Got it — open the catalog",
   "welcome.keys": "Ctrl+K search · Ctrl+, settings · Ctrl+R refresh · Ctrl+L launch game",
-
   "update.kicker": "MANAGER UPDATE",
   "update.title": "A new version is available",
   "update.current": "Current",
@@ -290,7 +277,6 @@
   "update.downloadingNoPct": "Downloading installer…",
   "update.install": "Install update",
   "update.note": "The installer will start after download and the app will close.",
-
   "games.kicker": "GAMES",
   "games.title": "Choose a game",
   "games.search": "Search games",
@@ -299,12 +285,10 @@
   "games.switched": "Game switched",
   "games.hint": "Games from Thunderstore and mod.io. TS = Thunderstore, MIO = mod.io.",
   "games.showMore": "Show more games",
-
   "melon.title": "MelonLoader is required for code mods.",
   "melon.text": "It loads DLL mods from the Mods folder. Install it with one click.",
   "melon.install": "Install MelonLoader",
   "melon.notFound": "MelonLoader is not in the catalog yet. Refresh the list.",
-
   "filters.content": "Content",
   "filters.hideNsfw": "Hide NSFW (18+)",
   "installed.disableAll": "Disable all",
@@ -313,10 +297,8 @@
   "toast.allOn": "All mods enabled",
   "toast.allOff": "All mods disabled",
   "settings.notificationsHint": "Shows Windows notifications about new mods in the catalog and after mods are installed. Nothing is sent anywhere.",
-
   "donate.button": "Support",
   "donate.title": "Support the author",
-
   "profiles.title": "Profiles",
   "profiles.hint": "Profiles remember which mods are enabled.",
   "profiles.namePlaceholder": "Profile name",
@@ -326,15 +308,12 @@
   "profiles.appliedText": "Mods changed: {count}",
   "profiles.deleted": "Profile deleted",
   "profiles.defaultName": "Profile {n}",
-
   "settings.appUpdate": "App update",
   "settings.appUpdateTitle": "Update the manager",
   "settings.appUpdateHint": "Current version {version}. The app will download and install the latest version by itself.",
   "settings.checkUpdate": "Check for updates",
-
   "detail.translate": "Translate",
   "detail.translateFailed": "Could not translate the description. Check your internet connection.",
-
   "format.bytes": "{n} B",
   "format.kb": "{n} KB",
   "format.mb": "{n} MB",

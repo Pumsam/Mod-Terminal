@@ -129,4 +129,11 @@ assert.ok(!updater.includes('process.env'));
 assert.ok(app.includes('api.updaterInstall()'));
 assert.ok(!app.includes('api.updaterInstall(appUpdate.installerUrl, appUpdate.sha256)'));
 
+// No hidden demo behaviour switch; assets may only come from trusted image hosts.
+assert.ok(!main.includes("store.get('demoNewUser')"));
+assert.ok(!store.includes('demoNewUser:'));
+assert.match(main, /function isSafeAssetUrl/);
+assert.match(main, /if \(!isSafeAssetUrl\(url\)\) return null/);
+assert.match(main, /path\.dirname\(file\) !== ICON_DIR_REAL/);
+
 console.log('PASS  renderer CSP + sandbox + navigation + sender + minimal IPC + secrets + signed update checks');

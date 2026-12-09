@@ -15,6 +15,13 @@
 - mod.io read-only API key + Device Login; subscription/unsubscribe state synchronized; installed mod.io mods expose unsubscribe when currently subscribed; auto-subscribe remains best-effort; invalid OAuth falls back to read-only where appropriate.
 - Fixed installed-mods / subscription state issues from the previous development version; corrected app version to `1.3.0`.
 
+### Final 1.3.0 polish
+- mod.io now uses each game's own `g-<id>.modapi.io` API domain. Keys and catalogs work for games that return 404 on the deprecated shared `api.mod.io` host; added a "Check key" button so the result is visible immediately.
+- Device Login shows the short code in a large, copyable panel with direct `mod.io/connect` link and 2-minute instruction; rate limits (11008/11009), domain errors and timeouts produce clear, actionable messages.
+- Game artwork upgraded everywhere to 1280x720 (mod.io) / 1920x620 (Thunderstore); removed the last hidden `demoNewUser` switch and demo locale strings.
+- Asset downloads restricted to trusted image hosts; `asset:data` may only read files from the local icon cache.
+- README rewritten for end users: download → install → choose a game → install a mod. Build instructions moved to the developer checklist.
+
 ### Release verification
 - Full test suite, production build, packaged Windows release, matching source, checksums, update signature, public GitHub release, version checks.
 - Known limitation: OS-level Windows Authenticode requires an external trusted certificate; app-level update authentication alone is not a claim of SmartScreen trust. See `docs/RELEASE-CHECKLIST.md` for final verification.

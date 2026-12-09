@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('terminal', {
   assetData: (url) => ipcRenderer.invoke('asset:data', url),
   modioDetail: (id) => ipcRenderer.invoke('modio:detail', id),
   modioImages: (id) => ipcRenderer.invoke('modio:images', id),
+  modioCheckKey: () => ipcRenderer.invoke('modio:check-key'),
   modioDeviceLogin: () => ipcRenderer.invoke('modio:device-login'),
   modioLogout: () => ipcRenderer.invoke('modio:logout'),
   modioSubscriptions: () => ipcRenderer.invoke('modio:subscriptions'),

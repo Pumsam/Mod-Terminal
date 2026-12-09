@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "assetName": "Mod-Terminal-Setup-1.3.0.exe",
-  "sha256": "532571c6858c77498e0e2e03ee6c8042ab6ea19b7e7836c40aaff0c0e031dc87",
-  "signature": "QRT2TTKNQNAEHjXtNMSlBbxeZZXcJ0bkIy0EPILm4ZB98RZdhMGLC9y1EGuX7arD7vKdfcCdfvLc88xfs4tqBg==",
-  "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
+  "sha256": "91dfa55fa48c006796f58c268cc5fd4c16e6c6b82862cbdef3d63282bb728d47",
+  "signature": "uz0Lc3AEAgH26NRXAMJfYghqBvNOXVgd08HbY00sHOwiJH3H5nVQ8Qm2hRgo8Dn1ohHs6x35oWLeykwG0sBgCA==",
+  "notes": "Mod Terminal 1.3.0 final: mod.io per-game API domains, visible Device Login code, key check, trusted assets."
 }

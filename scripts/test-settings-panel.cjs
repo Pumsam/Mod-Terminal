@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const { createServer } = require('vite');
@@ -44,6 +46,7 @@ async function run() {
 
     assert.ok(html.includes('Log in with mod.io'), 'Device Login button is shown');
     assert.ok(html.includes('modio-quick-login'), 'single mod.io login block is shown');
+    assert.ok(html.includes(t('settings.modioDeviceHintShort')), 'login instructions explain the code');
     assert.strictEqual((html.match(/modio-quick-login/g) || []).length, 1, 'only one login block');
     assert.ok(!html.includes('OAuth2 access token'), 'manual OAuth token login is removed');
     assert.ok(!html.includes('Paste OAuth2 access token'), 'OAuth token field is removed');
@@ -53,6 +56,19 @@ async function run() {
     assert.ok(!html.includes('you@example.com'), 'email placeholder is removed');
     assert.ok(!html.includes('modioConnectToken'), 'manual token connect handler is removed');
     assert.ok(!html.includes('modioEmail'), 'email login state is removed');
+
+    const keyHtml = renderToString(React.createElement(SettingsPanel, {
+      config: { activeGame: 'bonelab', games: [{ id: 'bonelab', name: 'BONELAB' }], apiKeySet: true, language: 'en' },
+      onChange() {}, onClose() {}, onBrowse() {}, onDetect() {}, onDetectAsset() {}, onOpenExternal() {},
+      onModioCheckKey() { return Promise.resolve({ ok: true, game: 'BONELAB' }); },
+      onModioDeviceLogin() { return Promise.resolve({ ok: true }); },
+      onModioLogout() {}, onResetSeen() {}, onForceRefresh() {}, onCheckUpdate() {}, t,
+    }));
+    assert.ok(keyHtml.includes(t('settings.keyCheck')), 'API key check button is shown when a key is configured');
+    const source = fs.readFileSync(path.join(process.cwd(), 'src', 'components', 'SettingsPanel.jsx'), 'utf8');
+    assert.ok(source.includes('className="device-code"'), 'device code panel exists');
+    assert.ok(source.includes('copyCode'), 'device code can be copied');
+    assert.ok(source.includes('setDeviceCode(code)'), 'code event updates the panel');
 
     const connectedHtml = renderToString(React.createElement(SettingsPanel, {
       config: {

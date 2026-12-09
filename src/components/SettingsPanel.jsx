@@ -16,23 +16,38 @@ function resultError(result, fallback) {
   return (result && result.error) || fallback;
 }
 
-export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
+export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioCheckKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
   const [reveal, setReveal] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [modioBusy, setModioBusy] = useState(false);
   const [modioStatus, setModioStatus] = useState('');
   const [modioError, setModioError] = useState('');
+  const [deviceCode, setDeviceCode] = useState('');
+  const [deviceUrl, setDeviceUrl] = useState('https://mod.io/connect');
+  const [keyBusy, setKeyBusy] = useState(false);
+  const [keyStatus, setKeyStatus] = useState('');
   const c = config || {};
   const active = (c.games || []).find((g) => g.id === c.activeGame) || null;
   const suffix = active ? ` · ${active.name}` : '';
   const modioLoggedIn = !!c.modioConnected;
   const apiKeyConfigured = !!c.apiKeySet;
 
-  function saveApiKey() {
+  async function saveApiKey() {
     const value = apiKeyDraft.trim();
     if (!value) return;
-    onChange({ apiKey: value });
+    setKeyStatus(''); setModioError('');
+    await onChange({ apiKey: value });
     setApiKeyDraft('');
+    if (onModioCheckKey) {
+      setKeyBusy(true);
+      try {
+        const result = await onModioCheckKey();
+        if (result && result.ok) setKeyStatus(t('settings.keyOk', { game: result.game || '' }));
+        else setModioError(t('settings.keyBad', { error: resultError(result, t('settings.keyCheckFailed')) }));
+      } catch (e) {
+        setModioError(t('settings.keyBad', { error: e.message || String(e) }));
+      } finally { setKeyBusy(false); }
+    }
   }
 
   async function quickModioLogin() {
@@ -42,16 +57,27 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
       return;
     }
 
-    setModioBusy(true); setModioError(''); setModioStatus('');
+    setModioBusy(true); setModioError(''); setModioStatus(''); setDeviceCode('');
     try {
       const result = await onModioDeviceLogin((payload) => {
         const code = String((payload && payload.code) || '').trim();
-        if (code) setModioStatus(t('settings.modioDeviceCode', { code }));
+        if (code) {
+          setDeviceCode(code);
+          setDeviceUrl(String((payload && payload.loginUrl) || 'https://mod.io/connect'));
+        }
       });
       if (!result || !result.ok) throw new Error(resultError(result, t('settings.modioConnectFailed')));
+      setDeviceCode('');
       setModioStatus(t('settings.modioConnected'));
-    } catch (e) { setModioError(e.message || String(e)); }
-    finally { setModioBusy(false); }
+    } catch (e) {
+      setModioError(e.message || String(e));
+      if (/NO_MODIO|key missing/i.test(e.message || '')) setModioError(t('settings.modioNoGame'));
+    } finally { setModioBusy(false); }
+  }
+
+  async function copyCode() {
+    try { await navigator.clipboard.writeText(deviceCode); setModioStatus(t('settings.modioDeviceCopied')); }
+    catch (_) { setModioStatus(deviceCode); }
   }
 
   return (
@@ -100,10 +126,21 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                   spellCheck={false}
                 />
                 <button className="btn-ghost compact" onClick={() => setReveal(!reveal)}>{reveal ? t('common.hide') : t('common.show')}</button>
-                {apiKeyDraft.trim() && <button className="btn-ghost compact accent" type="button" onClick={saveApiKey}>{t('common.save')}</button>}
-                {apiKeyConfigured && <button className="btn-ghost compact" type="button" onClick={() => { setApiKeyDraft(''); onChange({ apiKey: '' }); }}>{t('common.reset')}</button>}
+                {apiKeyDraft.trim() && <button className="btn-ghost compact accent" type="button" disabled={keyBusy} onClick={saveApiKey}>{t('common.save')}</button>}
+                {apiKeyConfigured && <button className="btn-ghost compact" type="button" disabled={keyBusy} onClick={async () => { setKeyStatus(''); await onChange({ apiKey: '' }); }}>{t('common.reset')}</button>}
+                {apiKeyConfigured && <button className="btn-ghost compact" type="button" disabled={keyBusy} onClick={async () => {
+                  setKeyBusy(true); setModioError(''); setKeyStatus('');
+                  try {
+                    const result = await onModioCheckKey();
+                    if (result && result.ok) setKeyStatus(t('settings.keyOk', { game: result.game || '' }));
+                    else setModioError(t('settings.keyBad', { error: resultError(result, t('settings.keyCheckFailed')) }));
+                  } catch (e) { setModioError(t('settings.keyBad', { error: e.message || String(e) })); }
+                  finally { setKeyBusy(false); }
+                }}><Icon name="pulse" size={14} />{t('settings.keyCheck')}</button>}
                 <button className="btn-ghost compact accent" onClick={() => onOpenExternal('https://mod.io/me/access')}><Icon name="link" size={14} />{t('settings.whereKey')}</button>
               </div>
+              {keyStatus && <p className="notice good">{keyStatus}</p>}
+              <small className="hint-text">{t('settings.keyCheckHint')}</small>
             </Field>
 
             <div className="modio-account">
@@ -119,7 +156,18 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                     <Icon name="check" size={16} />
                     {modioBusy ? t('card.working') : t('settings.modioQuickLogin')}
                   </button>
-                  <small>{t('settings.modioQuickLoginHint')}</small>
+                  <small>{t('settings.modioDeviceHintShort')}</small>
+                  {deviceCode && (
+                    <div className="device-code">
+                      <span className="device-code-label">{t('settings.modioDeviceTitle')}</span>
+                      <div className="device-code-row">
+                        <code>{deviceCode}</code>
+                        <button className="btn-ghost compact accent" type="button" onClick={copyCode}><Icon name="copy" size={14} />{t('settings.modioDeviceCopy')}</button>
+                      </div>
+                      <p>{t('settings.modioDeviceHint', { url: deviceUrl })}</p>
+                      <button className="link-btn" type="button" onClick={() => onOpenExternal(deviceUrl)}>{t('settings.modioDeviceOpen')}</button>
+                    </div>
+                  )}
                 </div>
               )}
 

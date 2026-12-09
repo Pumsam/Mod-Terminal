@@ -117,8 +117,13 @@ function modioCacheName(game, apiKey) {
   return `modio-${game.id}-${fingerprint}`;
 }
 
-function modioUrl(endpoint, query = {}, apiKey = '') {
-  const url = new URL(`https://api.mod.io/v1${endpoint}`);
+function modioUrl(endpoint, query = {}, apiKey = '', gameId = 0) {
+  // Некоторые игры (например 6657, 7025) доступны только на персональном
+  // домене g-<id>.modapi.io: на api.mod.io тот же ключ отдаёт 404/14000.
+  const match = /^\/games\/(\d+)/.exec(String(endpoint || ''));
+  const id = Number(gameId) || (match ? Number(match[1]) : 0);
+  const base = id > 0 ? `https://g-${id}.modapi.io/v1` : 'https://api.mod.io/v1';
+  const url = new URL(`${base}${endpoint}`);
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === null || value === '') continue;
     url.searchParams.set(key, String(value));
@@ -282,7 +287,7 @@ async function getModioGameDetail(gameId, apiKey) {
   const key = String(apiKey || '').trim();
   if (!key || !gameId) return null;
   const result = await cachedJson(`modio-game-${gameId}`, 12 * 60 * 60 * 1000, () =>
-    fetchJson(`https://api.mod.io/v1/games/${encodeURIComponent(gameId)}?api_key=${encodeURIComponent(key)}`, { timeout: 20000 }));
+    fetchJson(modioUrl(`/games/${encodeURIComponent(gameId)}`, {}, key, gameId), { timeout: 20000 }));
   return result.data;
 }
 
@@ -292,7 +297,7 @@ async function getModioGames(apiKey) {
     const list = [];
     const key = String(apiKey || '').trim();
     for (let page = 0; page < 30; page++) {
-      const url = `https://api.mod.io/v1/games?api_key=${encodeURIComponent(key)}&_limit=100&_offset=${page * 100}`;
+      const url = modioUrl('/games', { _limit: 100, _offset: page * 100 }, key);
       let batch = [];
       try {
         const res = await fetchJson(url, { timeout: 10000 });
@@ -303,7 +308,12 @@ async function getModioGames(apiKey) {
         break;
       }
       for (const g of batch) {
-        list.push({ id: String(g.id), name: g.name, icon: (g.logo && (g.logo.thumb_320x180 || g.logo.thumb_100x100)) || '' });
+        const logo = g.logo || {};
+        list.push({
+          id: String(g.id),
+          name: g.name,
+          icon: logo.thumb_1280x720 || logo.thumb_640x360 || logo.thumb_320x180 || logo.thumb_100x100 || '',
+        });
       }
       if (batch.length < 100) break;
     }

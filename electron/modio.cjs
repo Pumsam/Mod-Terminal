@@ -6,6 +6,18 @@ const MODIO_API = 'https://api.mod.io/v1';
 const PAGE_SIZE = 100;
 const PAGE_CAP = 50;
 
+// mod.io перевёл часть игр на per-game домены: api.mod.io отдаёт 404 (error_ref
+// 14000) для игры 6657 и других, хотя тот же ключ работает на g-<gameId>.modapi.io.
+function modioBase(gameId) {
+  const id = Number(gameId) || 0;
+  return id > 0 ? `https://g-${id}.modapi.io/v1` : MODIO_API;
+}
+
+function endpointGameId(endpoint) {
+  const match = /^\/games\/(\d+)/.exec(String(endpoint || ''));
+  return match ? Number(match[1]) : 0;
+}
+
 function form(params = {}) {
   const body = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -15,8 +27,9 @@ function form(params = {}) {
   return body.toString();
 }
 
-function apiUrl(endpoint, query = {}, apiKey = '') {
-  const url = new URL(MODIO_API + endpoint);
+function apiUrl(endpoint, query = {}, apiKey = '', gameId = 0) {
+  const id = Number(gameId) || endpointGameId(endpoint);
+  const url = new URL(modioBase(id) + endpoint);
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === null || value === '') continue;
     url.searchParams.set(key, String(value));
@@ -34,7 +47,7 @@ async function request(endpoint, options = {}) {
     body = options.params === undefined ? '' : form(options.params);
   }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
-  return net.fetchJson(apiUrl(endpoint, options.query || {}, options.apiKey || ''), {
+  return net.fetchJson(apiUrl(endpoint, options.query || {}, options.apiKey || '', options.gameId || 0), {
     method,
     headers,
     body,
@@ -83,6 +96,7 @@ async function listSubscriptions(apiKey, token, gameId) {
     const res = await request('/me/subscribed', {
       apiKey,
       token,
+      gameId: wantedGameId,
       query: { _limit: PAGE_SIZE, _offset: offset },
       timeout: 45000,
     });

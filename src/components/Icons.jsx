@@ -58,6 +58,12 @@ const P = {
   ),
   close: <path d="M5 5l14 14M19 5 5 19" />,
   check: <path d="M4 12.5 9.5 18 20 6" />,
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </>
+  ),
   warn: (
     <>
       <path d="M12 3 22 20H2z" />

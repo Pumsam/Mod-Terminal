@@ -4,11 +4,6 @@
   "games.removed": "убрана из быстрого списка",
   "games.limit": "В быстром списке максимум 15 игр",
   "library.text": "Выбери игру — моды из Thunderstore и mod.io для неё соберутся автоматически.",
-  "settings.demoTitle": "Режим нового пользователя",
-  "settings.demoHint": "Временно скрыть установленные моды без удаления и посмотреть всё как в первый раз.",
-  "settings.demoActive": "Твои моды надёжно в архиве. Нажми кнопку, чтобы вернуть их.",
-  "settings.demoEnter": "Посмотреть как новый пользователь",
-  "settings.demoRestore": "Вернуть мои моды",
   "common.cancel": "Отмена",
   "common.close": "Закрыть",
   "common.install": "Установить",
@@ -25,7 +20,6 @@
   "common.hide": "Скрыть",
   "common.reset": "Сбросить",
   "common.save": "Сохранить",
-
   "app.tagline": "менеджер модов",
   "nav.mods": "Моды",
   "nav.installed": "Установлено",
@@ -36,7 +30,6 @@
   "header.launch": "Запустить игру",
   "header.updates": "Обновления: {count}",
   "header.manager": "Менеджер {version}",
-
   "hero.eyebrow": "ТВОЯ БИБЛИОТЕКА МОДОВ",
   "catalog.eyebrow": "КАТАЛОГ МОДОВ",
   "hero.title": "Моды для BONELAB",
@@ -45,7 +38,6 @@
   "hero.statCatalog": "модов в каталоге",
   "hero.statNew": "новых за сутки",
   "hero.statInstalled": "установлено",
-
   "search.placeholder": "Поиск по названию, автору или описанию",
   "search.clear": "Очистить",
   "filters.button": "Фильтры",
@@ -53,30 +45,24 @@
   "filters.subtitle": "типы, уровни, аватары, предметы и стили",
   "filters.reset": "Сбросить всё",
   "filters.empty": "Список тегов появится после синхронизации с mod.io.",
-
   "source.all": "Все моды",
   "source.thunderstore": "Thunderstore",
   "source.modio": "mod.io",
   "source.synced": "Обновлено в {time} · каждые {seconds} сек",
-
   "sort.new": "Сначала новые",
   "sort.updated": "Недавно обновлённые",
   "sort.popular": "По числу загрузок",
   "sort.rating": "По рейтингу",
   "sort.name": "По алфавиту",
-
   "updates.available": "Доступно обновлений: {count}. Можно поставить все сразу.",
   "updates.updateAll": "Обновить всё",
-
   "mio.keyMissing": "Добавьте API-ключ mod.io или войдите через OAuth2 в настройках, чтобы видеть моды оттуда.",
   "mio.gameUnavailable": "Этот API-ключ mod.io не даёт доступа к модам этой игры. Откройте вкладку Thunderstore или используйте ключ, выданный для этой игры.",
   "mio.openSettings": "Открыть настройки",
-
   "feed.loadMore": "Показать ещё {shown} · осталось {left}",
   "empty.title": "Ничего не нашлось",
   "empty.text": "Попробуйте другой запрос или выберите другой источник.",
   "empty.reset": "Сбросить фильтры",
-
   "installed.eyebrow": "ТВОЯ КОЛЛЕКЦИЯ",
   "installed.title": "Установленные моды",
   "installed.text": "Моды, уже лежащие на диске. Включайте, выключайте и удаляйте их без перезапуска игры.",
@@ -96,11 +82,9 @@
   "installed.disabled": "выключен",
   "installed.active": "работает",
   "installed.found": "найден на диске",
-
   "confirm.removeTitle": "Удалить все моды mod.io?",
   "confirm.removeText": "Будет удалено {count} модов из папки LocalLow. Моды Thunderstore и файлы игры не пострадают.",
   "confirm.removeAll": "Удалить всё",
-
   "toast.scanDone": "Поиск завершён",
   "toast.scanDoneText": "Найдено на диске: {added}. Всего установлено: {total}.",
   "toast.scanError": "Ошибка поиска",
@@ -140,7 +124,6 @@
   "toast.updateError": "Ошибка обновления",
   "toast.markersReset": "Метки «Новое» сброшены",
   "toast.catalogUpdated": "Каталог обновлён",
-
   "card.queued": "В очереди",
   "card.resolving": "Проверяем…",
   "card.downloading": "Загрузка",
@@ -153,7 +136,6 @@
   "card.new": "Новое",
   "card.by": "от {owner}",
   "card.noDescription": "Описание отсутствует.",
-
   "detail.kicker": "ДОСЬЕ МОДА",
   "detail.head": "Подробная информация",
   "detail.new": "Новое",
@@ -185,13 +167,11 @@
   "detail.updateTo": "Обновить до {version}",
   "detail.install": "Установить в игру",
   "detail.openPage": "Открыть страницу",
-
   "modio.subscribe": "Подписаться на mod.io",
   "modio.unsubscribe": "Отписаться на mod.io",
   "modio.subscribed": "Подписка на mod.io оформлена",
   "modio.unsubscribed": "Подписка на mod.io отменена",
   "modio.loginRequired": "Подключите mod.io, чтобы менять подписки. Чтение и установка работают и только с API-ключом.",
-
   "settings.kicker": "СИСТЕМА",
   "settings.title": "Настройки",
   "settings.introTitle": "Подключение и папки",
@@ -218,6 +198,18 @@
   "settings.modioConnectToken": "Подключить",
   "settings.modioConnectFailed": "Не удалось проверить OAuth2-токен.",
   "settings.modioConnected": "Аккаунт mod.io подключён.",
+  "settings.keyCheck": "Проверить ключ",
+  "settings.keyCheckHint": "Ключ mod.io привязан к игре. Если в другой игре моды не показываются, создай отдельный ключ для неё на mod.io.",
+  "settings.keyCheckFailed": "Не удалось проверить ключ.",
+  "settings.keyOk": "Ключ работает для игры {game}. Каталог mod.io доступен.",
+  "settings.keyBad": "Ключ не принят: {error}",
+  "settings.modioDeviceTitle": "Твой код входа в mod.io",
+  "settings.modioDeviceHintShort": "Нажми кнопку — приложение откроет mod.io и покажет короткий код. Введи его на сайте в течение 2 минут.",
+  "settings.modioDeviceHint": "Открой {url} и введи этот код в течение 2 минут. Если mod.io пишет «слишком много запросов», подожди пару минут и нажми «Войти» снова.",
+  "settings.modioDeviceCopy": "Скопировать код",
+  "settings.modioDeviceCopied": "Код скопирован. Вставь его на mod.io.",
+  "settings.modioDeviceOpen": "Открыть mod.io / вход",
+  "settings.modioNoGame": "Сначала выбери игру из mod.io, затем нажми «Войти» снова.",
   "settings.modioWhereToken": "Где взять",
   "settings.modioLoggedInAs": "Вы вошли в mod.io как {user}.",
   "settings.modioLogout": "Выйти",
@@ -248,7 +240,6 @@
   "settings.resetSeen": "Сбросить метки «Новое»",
   "settings.refreshNow": "Обновить сейчас",
   "settings.footer": "Mod Terminal · версия {version} · без телеметрии",
-
   "tray.title": "Загрузки",
   "tray.busy": "{count} в работе",
   "tray.allDone": "всё готово",
@@ -260,16 +251,13 @@
   "tray.extracting": "Распаковываем",
   "tray.done": "Готово",
   "tray.error": "Ошибка",
-
   "lightbox.title": "Скриншоты мода",
   "lightbox.prev": "Предыдущий",
   "lightbox.next": "Следующий",
   "lightbox.image": "Скриншот",
   "lightbox.shotN": "Скриншот {n}",
-
   "image.unavailable": "{label} недоступно",
   "image.label": "изображение",
-
   "welcome.kicker": "ПЕРВЫЙ ЗАПУСК",
   "welcome.title": "Всё уже готово",
   "welcome.lead": "Каталог модов и папки игры настроены. Можно просто выбрать мод и нажать «Установить».",
@@ -281,7 +269,6 @@
   "welcome.step3Text": "Во вкладке «Установлено» они показаны с иконками и размером.",
   "welcome.start": "Понятно — открыть каталог",
   "welcome.keys": "Ctrl+K — поиск · Ctrl+, — настройки · Ctrl+R — обновить · Ctrl+L — запустить игру",
-
   "update.kicker": "ОБНОВЛЕНИЕ МЕНЕДЖЕРА",
   "update.title": "Доступна новая версия",
   "update.current": "Сейчас",
@@ -290,7 +277,6 @@
   "update.downloadingNoPct": "Загружаем установщик…",
   "update.install": "Установить обновление",
   "update.note": "После загрузки запустится установщик, и программа закроется.",
-
   "games.kicker": "ИГРЫ",
   "games.title": "Выберите игру",
   "games.search": "Поиск игры",
@@ -299,12 +285,10 @@
   "games.switched": "Игра переключена",
   "games.hint": "Игры из Thunderstore и mod.io. TS = Thunderstore, MIO = mod.io.",
   "games.showMore": "Показать ещё игры",
-
   "melon.title": "Для код-модов нужен MelonLoader.",
   "melon.text": "Он загружает DLL-моды из папки Mods. Установите его в один клик.",
   "melon.install": "Установить MelonLoader",
   "melon.notFound": "MelonLoader пока нет в каталоге. Обновите список.",
-
   "filters.content": "Контент",
   "filters.hideNsfw": "Скрыть NSFW (18+)",
   "installed.disableAll": "Отключить все",
@@ -313,10 +297,8 @@
   "toast.allOn": "Все моды включены",
   "toast.allOff": "Все моды выключены",
   "settings.notificationsHint": "Показывает уведомления Windows о новых модах в каталоге и после установки модов. Никуда ничего не отправляется.",
-
   "donate.button": "Поддержать",
   "donate.title": "Поддержать автора",
-
   "profiles.title": "Профили",
   "profiles.hint": "Профили запоминают, какие моды включены.",
   "profiles.namePlaceholder": "Название профиля",
@@ -326,15 +308,12 @@
   "profiles.appliedText": "Изменено модов: {count}",
   "profiles.deleted": "Профиль удалён",
   "profiles.defaultName": "Профиль {n}",
-
   "settings.appUpdate": "Обновление приложения",
   "settings.appUpdateTitle": "Обновить менеджер",
   "settings.appUpdateHint": "Текущая версия {version}. Приложение само скачает и установит последнюю версию.",
   "settings.checkUpdate": "Проверить обновления",
-
   "detail.translate": "Перевести",
   "detail.translateFailed": "Не удалось перевести описание. Проверьте подключение к интернету.",
-
   "format.bytes": "{n} Б",
   "format.kb": "{n} КБ",
   "format.mb": "{n} МБ",
