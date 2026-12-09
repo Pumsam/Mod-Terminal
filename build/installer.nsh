@@ -77,6 +77,15 @@ LangString MT_RUN 1042 "MOD TERMINAL 실행"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
 !define MUI_LANGDLL_ALWAYSSHOW
 
+; Close a running copy before the app itself tries to hand off an update.
+!macro customInit
+  ${if} ${isUpdated}
+    nsExec::Exec `"$SYSDIR\taskkill.exe" /F /T /IM "${APP_EXECUTABLE_FILENAME}"`
+    Pop $0
+    Sleep 800
+  ${endif}
+!macroend
+
 !macro customWelcomePage
   !insertmacro MUI_PAGE_WELCOME
 !macroend

@@ -33,6 +33,8 @@ assert.match(installer, /!define MUI_LANGDLL_REGISTRY_KEY/);
 assert.match(installer, /!define MUI_LANGDLL_REGISTRY_VALUENAME/);
 assert.match(installer, /!define MUI_LANGDLL_ALWAYSSHOW/);
 assert.match(installer, /!macro customUnInit[\s\S]*MUI_UNGETLANGUAGE[\s\S]*!macroend/);
+// Updates launched by older versions must close a still-running copy reliably.
+assert.match(installer, /!macro customInit[\s\S]*\$\{isUpdated\}[\s\S]*taskkill[\s\S]*\/F \/T \/IM[\s\S]*APP_EXECUTABLE_FILENAME[\s\S]*!macroend/);
 
 // Installer-only customization must not leak hard-coded installer text into uninstaller pages.
 const uninstallerScope = /!ifndef BUILD_UNINSTALLER[\s\S]*!define MUI_WELCOMEPAGE_TITLE[\s\S]*!define MUI_FINISHPAGE_RUN_TEXT[\s\S]*!endif/;
