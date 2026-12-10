@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.0/Mod-Terminal-Setup-1.3.0.exe",
   "assetName": "Mod-Terminal-Setup-1.3.0.exe",
-  "sha256": "a6cfa42c533693203be74559488dfc370bee6990a07559210cc8cfa6fc9d2e62",
-  "signature": "DD5hPVJsjfiTmISng1RfI1ylOs7Ocsxg2y9SXiDZjhv69rT77a+sqW4bcJBFjQ1K5fmlEN1hVn885jtkAHPGCw==",
-  "notes": "Fixed mod.io account login (Device Login, OAuth token, email code), subscribe/unsubscribe, and unconditional unsubscribe button in Installed; re-uploaded v1.3.0."
+  "sha256": "3b65d18d9c24049b5847e05369a8dad554a22b94426d3eea3559084f0e579db0",
+  "signature": "59wM0Pj6ddVT3qOOc7wvwPns0zgjlwVbnXTvqNfgAcRG/960L/2233+NV5LEzUbnBEEmkfP+4qVTCmVM6qlwBQ==",
+  "notes": "Fixed real mod.io login_success token handling with heartbeat, unlimited-size mod updates up to 2 GB, plus subscribe/unsubscribe and Installed unsubscribe button; re-uploaded v1.3.0."
 }
