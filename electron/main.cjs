@@ -5,6 +5,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const { spawn } = require('child_process');
+const WebSocket = require('ws');
 const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard } = require('electron');
 
 const store = require('./store.cjs');
@@ -925,7 +926,7 @@ async function installOne(mod, key, done, options = {}) {
   const reportProgress = (pct, got, total) => {
     progress(key, 'downloading', pct, pct < 0 ? formatBytes(got) : `${formatBytes(got)} / ${formatBytes(total)}`);
   };
-  const downloadOptions = { maxBytes: installer.ARCHIVE_LIMITS.maxArchiveBytes, timeout: 120000 };
+  const downloadOptions = { maxBytes: installer.ARCHIVE_LIMITS.maxArchiveBytes, timeout: 10 * 60 * 1000 };
   try {
     await net.downloadFile(url, tmp, reportProgress, headers, downloadOptions);
   } catch (e) {
@@ -1146,6 +1147,11 @@ function registerModioHandlers() {
       clearModioLogin();
 
       const result = await startDeviceLogin(game.modioGameId, {
+        WebSocketImpl: WebSocket,
+        // Bound memory used by untrusted mod.io frames; a device-login message
+        // is tiny, so a large frame is never legitimate.
+        socketOptions: { maxPayload: 1024 * 1024 },
+        heartbeatMs: 20000,
         onCode(payload) {
           const code = String(payload.code || '');
           const loginUrl = safeHttpUrl(payload && payload.loginUrl, DEVICE_LOGIN_URL);

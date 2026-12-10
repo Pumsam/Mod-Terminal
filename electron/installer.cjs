@@ -13,10 +13,13 @@ const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
 // Untrusted archives are limited before any output file is created. The limits
 // are deliberately generous for real mods, but stop zip bombs and inode floods.
 const ARCHIVE_LIMITS = Object.freeze({
-  maxArchiveBytes: 512 * 1024 * 1024,
-  maxEntries: 5000,
-  maxEntryBytes: 256 * 1024 * 1024,
-  maxTotalBytes: 1024 * 1024 * 1024,
+  // Real mod packs can exceed 512 MB. Keep the limits generous for legitimate
+  // archives while the entry-count, entry-size and compression-ratio checks
+  // still stop zip bombs.
+  maxArchiveBytes: 2 * 1024 * 1024 * 1024,
+  maxEntries: 10000,
+  maxEntryBytes: 1024 * 1024 * 1024,
+  maxTotalBytes: 4 * 1024 * 1024 * 1024,
   maxCompressionRatio: 200,
   maxPathLength: 1024,
   maxDepth: 32,

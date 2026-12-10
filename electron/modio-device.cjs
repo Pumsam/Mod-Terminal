@@ -40,15 +40,35 @@ async function startDeviceLogin(gameId, options = {}) {
   if (typeof WebSocketImpl !== 'function') throw new Error('MODIO_DEVICE_LOGIN_UNAVAILABLE');
 
   const timeoutMs = Number(options.timeoutMs) || 120000;
+  const heartbeatMs = Number(options.heartbeatMs) || 20000;
   const onCode = typeof options.onCode === 'function' ? options.onCode : null;
   const socketUrl = `wss://g-${encodeURIComponent(String(numericGameId))}.ws.modapi.io/`;
   let socket = null;
   let timer = null;
+  let heartbeat = null;
   let settled = false;
   let codeSent = false;
 
   return new Promise((resolve, reject) => {
+    const stopHeartbeat = () => {
+      if (heartbeat) clearInterval(heartbeat);
+      heartbeat = null;
+    };
+
+    const startHeartbeat = () => {
+      if (heartbeat || settled || heartbeatMs <= 0 || !socket || typeof socket.ping !== 'function') return;
+      // mod.io recommends a 15-25s heartbeat. Without it an idle Device Login
+      // socket can be closed before the user finishes entering the code.
+      heartbeat = setInterval(() => {
+        if (settled) { stopHeartbeat(); return; }
+        try { socket.ping(); }
+        catch (e) { fail(e); }
+      }, heartbeatMs);
+      if (heartbeat && typeof heartbeat.unref === 'function') heartbeat.unref();
+    };
+
     const cleanup = () => {
+      stopHeartbeat();
       if (timer) clearTimeout(timer);
       timer = null;
       if (!socket) return;
@@ -77,7 +97,7 @@ async function startDeviceLogin(gameId, options = {}) {
     if (timer && typeof timer.unref === 'function') timer.unref();
 
     try {
-      socket = new WebSocketImpl(socketUrl);
+      socket = options.socketOptions ? new WebSocketImpl(socketUrl, options.socketOptions) : new WebSocketImpl(socketUrl);
     } catch (e) {
       fail(e);
       return;
@@ -91,13 +111,19 @@ async function startDeviceLogin(gameId, options = {}) {
             context: { game_id: numericGameId },
           }],
         }));
+        startHeartbeat();
       } catch (e) { fail(e); }
     };
 
     socket.onmessage = (event) => {
       const messages = incomingMessages(event && event.data);
       for (const message of messages) {
-        if (!message || message.operation !== 'device_login') continue;
+        if (!message) continue;
+        // mod.io sends the code with operation "device_login", but the final
+        // access token arrives as "login_success". Accept both so a real
+        // login is never mistaken for an unrelated message.
+        const operation = String(message.operation || '');
+        if (operation !== 'device_login' && operation !== 'login_success') continue;
         const ctx = message.context || message.data || {};
         if (ctx.error || message.error) {
           fail(cleanError(ctx.error || message.error, 'MODIO_DEVICE_LOGIN_FAILED'));

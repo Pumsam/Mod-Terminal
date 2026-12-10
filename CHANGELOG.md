@@ -15,6 +15,8 @@
 - mod.io read-only API key + Device Login, with OAuth access-token and email-code fallbacks; subscription/unsubscribe state synchronized; every installed mod.io mod always exposes an unsubscribe action; account login no longer waits on optional catalog/subscription refresh; auto-subscribe remains best-effort; invalid OAuth falls back to read-only where appropriate.
 - Fixed installed-mods / subscription state issues from the previous development version; corrected app version to `1.3.0`.
 - Fixed account sign-in reliability: Device Login, manual OAuth token and email-code paths all validate and persist credentials atomically; a reconnect action stays available for stale tokens; subscribe/unsubscribe failures report actionable errors.
+- Fixed the real mod.io Device Login handshake: mod.io returns the access token with operation `login_success`, not `device_login`; the token is now accepted. Added a 20-second WebSocket heartbeat so the code stays valid while the user signs in on mod.io.
+- Fixed oversized mod downloads: allowed archives up to 2 GB and single files up to 1 GB, with a 10-minute download timeout; zip-bomb limits (entry count, total size, compression ratio) remain in place.
 
 ### Installer + updater repair
 - Localized all custom installer welcome/finish pages from the selected NSIS language; removed hard-coded English titles, body text and run-action text; verified installer and uninstaller in Russian; installer-only text no longer leaks into uninstaller pages.

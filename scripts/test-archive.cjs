@@ -104,6 +104,8 @@ rejectsWithLimits([['a.txt', Buffer.alloc(4096, 65)]], { maxCompressionRatio: 2 
 for (const key of ['maxArchiveBytes', 'maxEntries', 'maxEntryBytes', 'maxTotalBytes', 'maxCompressionRatio']) {
   assert(Number.isFinite(ARCHIVE_LIMITS[key]) && ARCHIVE_LIMITS[key] > 0, key);
 }
+assert.ok(ARCHIVE_LIMITS.maxArchiveBytes >= 1024 * 1024 * 1024, 'large legitimate mod packs are allowed');
+assert.ok(ARCHIVE_LIMITS.maxEntryBytes >= 512 * 1024 * 1024, 'large single files are allowed');
 
 // Duplicate names cannot make AdmZip choose one payload while checks see another.
 {
