@@ -468,28 +468,29 @@ export default function App() {
     setConfig(await api.setConfig(patch));
   };
 
-  const toggleModioSubscription = useCallback(async (mod) => {
+  const setModioSubscription = useCallback(async (mod, subscribed) => {
     if (!api || !mod || mod.source !== 'modio') return;
     if (!modioConnected) {
       // Read-only API-key users are not in an error state. Open the login
       // section so they can connect OAuth when they want to change subscriptions.
       setSettings(true);
+      toast('mod.io', t('modio.loginRequired'), 'bad');
       return;
     }
-    const id = String(mod.id);
-    const wasSubscribed = modioSubscribedSet.has(id);
-    setModioSubscribed((prev) => (wasSubscribed
-      ? prev.filter((x) => String(x) !== id).map(String)
-      : [...prev.map(String), id]));
+    const id = String(mod.id || '').trim();
+    if (!id) { toast(t('toast.error'), 'MODIO_MOD_ID_MISSING', 'bad'); return; }
+    setModioSubscribed((prev) => (subscribed
+      ? [...prev.map(String).filter((x) => x !== id), id]
+      : prev.map(String).filter((x) => x !== id)));
     try {
-      const result = await (wasSubscribed ? api.modioUnsubscribe(id) : api.modioSubscribe(id));
+      const result = await (subscribed ? api.modioSubscribe(id) : api.modioUnsubscribe(id));
       if (result && !result.ok && result.error === 'MODIO_LOGIN_REQUIRED') {
         setSettings(true);
         await refreshModioSubscriptions();
         return;
       }
       if (!result || !result.ok) throw new Error((result && result.error) || t('toast.tryAgain'));
-      toast(t('toast.done'), wasSubscribed ? t('modio.unsubscribed') : t('modio.subscribed'), 'good');
+      toast(t('toast.done'), subscribed ? t('modio.subscribed') : t('modio.unsubscribed'), 'good');
       await refreshModioSubscriptions();
     } catch (e) {
       if (e && e.message === 'MODIO_LOGIN_REQUIRED') {
@@ -500,28 +501,55 @@ export default function App() {
       toast(t('toast.error'), e.message || String(e), 'bad');
       await refreshModioSubscriptions();
     }
-  }, [modioConnected, modioSubscribedSet, refreshModioSubscriptions, toast, t]);
+  }, [modioConnected, refreshModioSubscriptions, toast, t]);
+
+  const toggleModioSubscription = useCallback(async (mod) => {
+    if (!api || !mod || mod.source !== 'modio') return;
+    await setModioSubscription(mod, !modioSubscribedSet.has(String(mod.id)));
+  }, [api, modioSubscribedSet, setModioSubscription]);
+
+  // A successful account login is final as soon as the token is stored.
+  // Subscriptions and the catalog are refreshed independently so a slow or
+  // broken mod.io endpoint can never make the login look like it failed.
+  const afterModioLogin = useCallback((result) => {
+    if (result && result.config) setConfig(result.config);
+    if (result && result.ok) {
+      void (async () => {
+        await refreshModioSubscriptions(true);
+        await sync(true, 'modio');
+      })().catch(() => {});
+    }
+    return result;
+  }, [refreshModioSubscriptions, sync]);
 
   const modioDeviceLogin = useCallback(async (onCode) => {
     if (!api || !api.modioDeviceLogin) return { ok: false, error: 'NO_API' };
     let offCode = null;
     if (onCode) offCode = api.on('modio:device-login-code', onCode);
     try {
-      const result = await api.modioDeviceLogin();
-      if (result && result.config) setConfig(result.config);
-      if (result && result.ok) {
-        // Account login must not remain stuck behind an optional catalog or
-        // subscription refresh. Those updates continue independently.
-        void (async () => {
-          await refreshModioSubscriptions(true);
-          await sync(true, 'modio');
-        })().catch(() => {});
-      }
-      return result;
+      return afterModioLogin(await api.modioDeviceLogin());
     } finally {
       if (offCode) offCode();
     }
-  }, [refreshModioSubscriptions, sync]);
+  }, [afterModioLogin]);
+
+  const modioConnectToken = useCallback(async (token) => {
+    if (!api || !api.modioConnectToken) return { ok: false, error: 'NO_API' };
+    try { return afterModioLogin(await api.modioConnectToken(token)); }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }, [afterModioLogin]);
+
+  const modioEmailRequest = useCallback(async (email) => {
+    if (!api || !api.modioEmailRequest) return { ok: false, error: 'NO_API' };
+    try { return await api.modioEmailRequest(email); }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }, []);
+
+  const modioEmailExchange = useCallback(async (code) => {
+    if (!api || !api.modioEmailExchange) return { ok: false, error: 'NO_API' };
+    try { return afterModioLogin(await api.modioEmailExchange(code)); }
+    catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }, [afterModioLogin]);
 
   const checkModioKey = useCallback(async () => {
     if (!api || !api.modioCheckKey) return { ok: false, error: 'NO_API' };
@@ -892,10 +920,10 @@ export default function App() {
                       <div className="card-body"><h3 className="card-title">{r.name}</h3><p className="card-by">{r.owner || '—'}</p><div className="card-tags"><span>{t('installed.version', { version: r.version || '—' })}</span><span className={r.disabled ? 'state-off' : 'state-on'}>{r.disabled ? t('installed.disabled') : t('installed.active')}</span></div></div>
                       <div className="card-actions">
                         <button className="mini-btn" onClick={() => doToggle(r.key)} title={r.disabled ? t('common.enable') : t('common.disable')}><Icon name="off" size={14} />{r.disabled ? t('common.enable') : t('common.disable')}</button>
-                        {r.source === 'modio' && modioSubscribedSet.has(String(r.id)) && (
+                        {r.source === 'modio' && (
                           <button
-                            className="mini-btn modio-unsubscribe"
-                            onClick={() => toggleModioSubscription({ ...r, source: 'modio', id: r.id })}
+                            className={`mini-btn modio-unsubscribe ${modioSubscribedSet.has(String(r.id)) ? 'on' : ''}`}
+                            onClick={() => setModioSubscription({ ...r, source: 'modio', id: r.id }, false)}
                             title={t('modio.unsubscribe')}
                           >
                             <Icon name="close" size={14} />{t('modio.unsubscribe')}
@@ -946,6 +974,9 @@ export default function App() {
           onDetectAsset={detectAsset}
           onOpenExternal={openUrl}
           onModioDeviceLogin={modioDeviceLogin}
+          onModioConnectToken={modioConnectToken}
+          onModioEmailRequest={modioEmailRequest}
+          onModioEmailExchange={modioEmailExchange}
           onModioCheckKey={checkModioKey}
           onModioLogout={modioLogout}
           onResetSeen={async () => { await changeConfig({ firstSeen: {}, onboarded: false }); toast(t('toast.done'), t('toast.markersReset'), 'info'); }}

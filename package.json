@@ -6,7 +6,7 @@
   "author": "Mod Terminal",
   "main": "electron/main.cjs",
   "scripts": {
-    "test": "node scripts/test-archive.cjs && node scripts/test-installer.cjs && node scripts/test-installer-language.cjs && node scripts/test-modio.cjs && node scripts/test-modio-device.cjs && node scripts/test-settings-panel.cjs && node scripts/test-store-secrets.cjs && node scripts/test-renderer-security.cjs && node scripts/check-locales.cjs",
+    "test": "node scripts/test-archive.cjs && node scripts/test-installer.cjs && node scripts/test-installer-language.cjs && node scripts/test-modio.cjs && node scripts/test-modio-device.cjs && node scripts/test-modio-login.cjs && node scripts/test-settings-panel.cjs && node scripts/test-store-secrets.cjs && node scripts/test-renderer-security.cjs && node scripts/check-locales.cjs",
     "dev": "vite",
     "start": "electron .",
     "build": "vite build",

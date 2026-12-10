@@ -308,6 +308,18 @@ function set(key, value) {
   save();
 }
 
+// Several mod.io credentials belong to one login. Writing them together
+// avoids leaving a half-updated session if the encrypted save fails.
+function setMany(patch) {
+  if (!config || !patch || typeof patch !== 'object' || Array.isArray(patch)) return config;
+  for (const [key, value] of Object.entries(patch)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    config[key] = value;
+  }
+  save();
+  return config;
+}
+
 function activeGame() {
   const games = (config && config.games) || [];
   return games.find((g) => g.id === (config && config.activeGame)) || null;
@@ -339,6 +351,7 @@ module.exports = {
   get,
   all,
   set,
+  setMany,
   save,
   detectGameFolder,
   detectSteamGame,

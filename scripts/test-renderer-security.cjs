@@ -90,11 +90,15 @@ assert.ok(!/\n\s*apiKey\s*\+\s*'Enc'/.test(store));
 assert.ok(store.includes("const SECRET_KEYS = ['apiKey', 'modioToken', 'modioRefreshToken']"));
 assert.ok(!/\n\s*secured\[key\]\s*=/.test(store));
 
-// Minimal login IPC: Device Login only; no legacy token/email login bridges.
-for (const removed of ['modioConnectToken', 'modioEmailRequest', 'modioEmailExchange', 'modio:connect-token', 'modio:email-request', 'modio:email-exchange']) {
-  assert.ok(!preload.includes(removed), removed);
-  assert.ok(!main.includes(`handle('${removed}`), removed);
+// All login paths go through the checked handle() wrapper. Device Login is
+// primary; manual token and email-code flows are documented fallbacks.
+for (const bridge of ['modioConnectToken', 'modioEmailRequest', 'modioEmailExchange']) {
+  assert.ok(preload.includes(`${bridge}:`), bridge);
 }
+for (const channel of ['modio:connect-token', 'modio:email-request', 'modio:email-exchange']) {
+  assert.ok(main.includes(`handle('${channel}'`), channel);
+}
+assert.ok(!/ipcMain\.handle\(\s*'modio:/.test(main), 'mod.io IPC is never registered outside the checked wrapper');
 for (const removed of ['demoEnter', 'demoRestore', 'getCatalog']) assert.ok(!preload.includes(removed), removed);
 
 // No automatic third-party translation. Explicit user action carries consent.

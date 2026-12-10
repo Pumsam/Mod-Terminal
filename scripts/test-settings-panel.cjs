@@ -48,14 +48,13 @@ async function run() {
     assert.ok(html.includes('modio-quick-login'), 'single mod.io login block is shown');
     assert.ok(html.includes(t('settings.modioDeviceHintShort')), 'login instructions explain the code');
     assert.strictEqual((html.match(/modio-quick-login/g) || []).length, 1, 'only one login block');
-    assert.ok(!html.includes('OAuth2 access token'), 'manual OAuth token login is removed');
-    assert.ok(!html.includes('Paste OAuth2 access token'), 'OAuth token field is removed');
-    assert.ok(!html.includes('Log in with email'), 'email login is removed');
-    assert.ok(!html.includes('type="email"'), 'email field is removed');
-    assert.ok(!html.includes('Security code'), 'email security-code field is removed');
-    assert.ok(!html.includes('you@example.com'), 'email placeholder is removed');
-    assert.ok(!html.includes('modioConnectToken'), 'manual token connect handler is removed');
-    assert.ok(!html.includes('modioEmail'), 'email login state is removed');
+    assert.ok(html.includes('OAuth2 access token'), 'manual OAuth token fallback is available');
+    assert.ok(html.includes('Paste OAuth2 access token'), 'OAuth token field is available');
+    assert.ok(html.includes('Log in with email'), 'email login fallback is available');
+    assert.ok(html.includes('type="email"'), 'email field is available');
+    assert.ok(html.includes('you@example.com'), 'email placeholder is available');
+    assert.ok(html.includes('Connect'), 'manual token connect button is available');
+    assert.ok(html.includes('modio-fallback'), 'fallback login block is shown');
 
     const keyHtml = renderToString(React.createElement(SettingsPanel, {
       config: { activeGame: 'bonelab', games: [{ id: 'bonelab', name: 'BONELAB' }], apiKeySet: true, language: 'en' },
@@ -74,9 +73,15 @@ async function run() {
     assert.ok(!source.includes('setModioStatus(deviceCode);'), 'failed copy never pretends to display copied state');
     const appSource = fs.readFileSync(path.join(process.cwd(), 'src', 'App.jsx'), 'utf8').replace(/\r\n/g, '\n');
     assert.ok(appSource.includes('void (async () => {'), 'optional refresh is scheduled independently');
-    assert.ok(appSource.includes('await refreshModioSubscriptions(true);\n          await sync(true, \'modio\');'), 'optional refresh still runs after login');
+    assert.ok(appSource.includes('await refreshModioSubscriptions(true);\n        await sync(true, \'modio\');'), 'optional refresh still runs after login');
     assert.ok(appSource.includes('})().catch(() => {});'), 'optional refresh cannot reject login');
     assert.ok(!appSource.includes('await refreshModioSubscriptions(!!(result.config && result.config.modioConnected));\n        await sync(true, \'modio\');'), 'login no longer awaits optional refresh');
+    assert.ok(appSource.includes('onModioConnectToken={modioConnectToken}'), 'manual token login is wired');
+    assert.ok(appSource.includes('onModioEmailRequest={modioEmailRequest}'), 'email code request is wired');
+    assert.ok(appSource.includes('onModioEmailExchange={modioEmailExchange}'), 'email code exchange is wired');
+    assert.ok(appSource.includes("{r.source === 'modio' && ("), 'every installed mod.io mod gets a subscription action');
+    assert.ok(!appSource.includes("{r.source === 'modio' && modioSubscribedSet.has(String(r.id)) && ("), 'installed unsubscribe is not hidden by stale subscription state');
+    assert.ok(appSource.includes('setModioSubscription({ ...r, source: \'modio\', id: r.id }, false)'), 'installed button always unsubscribes');
 
     const connectedHtml = renderToString(React.createElement(SettingsPanel, {
       config: {
@@ -91,7 +96,7 @@ async function run() {
     }));
     assert.ok(connectedHtml.includes('mod.io account connected.'), 'connection state means connected');
     assert.ok(connectedHtml.includes(t('settings.modioLogout')), 'logout remains available');
-    assert.ok(!connectedHtml.includes('Log in with mod.io'), 'login button is replaced after connection');
+    assert.ok(connectedHtml.includes(t('settings.modioQuickLogin')), 'reconnect button remains available when a token may be stale');
 
     const staleProfileHtml = renderToString(React.createElement(SettingsPanel, {
       config: { modioConnected: false, modioUser: 'old-user', language: 'en' },
@@ -100,7 +105,7 @@ async function run() {
     assert.ok(staleProfileHtml.includes('Log in with mod.io'), 'stale profile name does not imply a token');
     assert.ok(!staleProfileHtml.includes('old-user'), 'stale username is not shown as connected');
 
-    console.log('PASS  settings exposes only mod.io Device Login');
+    console.log('PASS  settings exposes Device Login plus fallback sign-in');
     console.log('PASS  connected state does not depend on profile name');
     console.log('PASS  stale profile name cannot impersonate a connected token');
   } finally {

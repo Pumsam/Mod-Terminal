@@ -18,7 +18,7 @@ function resultError(result, fallback) {
   return (result && result.error) || fallback;
 }
 
-export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioCheckKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
+export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioConnectToken, onModioEmailRequest, onModioEmailExchange, onModioCheckKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
   const [reveal, setReveal] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [modioBusy, setModioBusy] = useState(false);
@@ -26,6 +26,11 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
   const [modioError, setModioError] = useState('');
   const [deviceCode, setDeviceCode] = useState('');
   const [deviceUrl, setDeviceUrl] = useState('https://mod.io/connect');
+  const [tokenDraft, setTokenDraft] = useState('');
+  const [emailDraft, setEmailDraft] = useState('');
+  const [emailCodeDraft, setEmailCodeDraft] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
+  const [fallbackBusy, setFallbackBusy] = useState(false);
   const [keyBusy, setKeyBusy] = useState(false);
   const [keyStatus, setKeyStatus] = useState('');
   const c = config || {};
@@ -75,6 +80,51 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
       setModioError(e.message || String(e));
       if (/NO_MODIO|key missing/i.test(e.message || '')) setModioError(t('settings.modioNoGame'));
     } finally { setModioBusy(false); }
+  }
+
+  function finishModioLogin(result) {
+    if (!result || !result.ok) throw new Error(resultError(result, t('settings.modioConnectFailed')));
+    setDeviceCode('');
+    setTokenDraft('');
+    setEmailDraft('');
+    setEmailCodeDraft('');
+    setEmailSent(false);
+    setModioError('');
+    setModioStatus(t('settings.modioConnected'));
+  }
+
+  async function connectWithToken() {
+    if (fallbackBusy || !onModioConnectToken) return;
+    const token = tokenDraft.trim();
+    if (!token) return;
+    setFallbackBusy(true); setModioError(''); setModioStatus('');
+    try { finishModioLogin(await onModioConnectToken(token)); }
+    catch (e) { setModioError(e.message || String(e)); }
+    finally { setFallbackBusy(false); }
+  }
+
+  async function requestEmailCode() {
+    if (fallbackBusy || !onModioEmailRequest) return;
+    const email = emailDraft.trim();
+    if (!email) return;
+    setFallbackBusy(true); setModioError(''); setModioStatus('');
+    try {
+      const result = await onModioEmailRequest(email);
+      if (!result || !result.ok) throw new Error(resultError(result, t('settings.modioEmailFailed')));
+      setEmailSent(true);
+      setModioStatus(t('settings.modioCodeSent'));
+    } catch (e) { setModioError(e.message || String(e)); }
+    finally { setFallbackBusy(false); }
+  }
+
+  async function exchangeEmailCode() {
+    if (fallbackBusy || !onModioEmailExchange) return;
+    const code = emailCodeDraft.trim();
+    if (!code) return;
+    setFallbackBusy(true); setModioError(''); setModioStatus('');
+    try { finishModioLogin(await onModioEmailExchange(code)); }
+    catch (e) { setModioError(e.message || String(e)); }
+    finally { setFallbackBusy(false); }
   }
 
   async function copyCode() {
@@ -178,6 +228,9 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                 <div className="notice-card modio-login-state">
                   <Icon name="check" size={18} />
                   <p>{c.modioUser ? t('settings.modioLoggedInAs', { user: c.modioUser }) : t('settings.modioConnected')}</p>
+                  <button className="btn-ghost compact" type="button" disabled={modioBusy || fallbackBusy} onClick={quickModioLogin}>
+                    <Icon name="refresh" size={14} />{t('settings.modioQuickLogin')}
+                  </button>
                   <button className="btn-ghost compact" onClick={onModioLogout}>{t('settings.modioLogout')}</button>
                 </div>
               ) : (
@@ -198,6 +251,53 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                       <button className="link-btn" type="button" onClick={() => onOpenExternal(deviceUrl)}>{t('settings.modioDeviceOpen')}</button>
                     </div>
                   )}
+
+                  <div className="modio-fallback">
+                    <Field label={t('settings.modioOauthToken')} hint={t('settings.modioOauthTokenHint')}>
+                      <div className="input-row">
+                        <input
+                          type="password"
+                          value={tokenDraft}
+                          onChange={(e) => setTokenDraft(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); connectWithToken(); } }}
+                          placeholder={t('settings.modioOauthTokenPlaceholder')}
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                        <button className="btn-ghost compact" type="button" disabled={fallbackBusy || !tokenDraft.trim()} onClick={connectWithToken}>{t('settings.modioConnectToken')}</button>
+                        <button className="btn-ghost compact" type="button" onClick={() => onOpenExternal('https://mod.io/me/access')}><Icon name="link" size={14} />{t('settings.whereKey')}</button>
+                      </div>
+                    </Field>
+
+                    <Field label={t('settings.modioEmailLogin')} hint={t('settings.modioEmailHint')}>
+                      <div className="input-row">
+                        <input
+                          type="email"
+                          value={emailDraft}
+                          onChange={(e) => { setEmailDraft(e.target.value); setEmailSent(false); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); requestEmailCode(); } }}
+                          placeholder={t('settings.modioEmailPlaceholder')}
+                          autoComplete="off"
+                          spellCheck={false}
+                        />
+                        <button className="btn-ghost compact" type="button" disabled={fallbackBusy || !emailDraft.trim()} onClick={requestEmailCode}>{t('settings.modioSendCode')}</button>
+                      </div>
+                      {emailSent && (
+                        <div className="input-row">
+                          <input
+                            value={emailCodeDraft}
+                            onChange={(e) => setEmailCodeDraft(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); exchangeEmailCode(); } }}
+                            placeholder={t('settings.modioCodePlaceholder')}
+                            autoComplete="off"
+                            spellCheck={false}
+                          />
+                          <button className="btn-ghost compact accent" type="button" disabled={fallbackBusy || !emailCodeDraft.trim()} onClick={exchangeEmailCode}>{t('settings.modioVerifyCode')}</button>
+                        </div>
+                      )}
+                      <small>{t('settings.modioApiKeyReadOnly')}</small>
+                    </Field>
+                  </div>
                 </div>
               )}
 

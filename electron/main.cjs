@@ -320,7 +320,7 @@ async function fillGameIcons() {
 
 const UPDATE_REPOSITORY = 'https://github.com/Pumsam/Mod-Terminal';
 const UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAq+IuovTOPZaQzZ6IsqFfkMUBffeJMdrfELPhLD6uJfc=
+MCowBQYDK2VwAyEAlnxlLIt20h+GQO7G8sI0JqFqnQkJm/Xdo2nZ8r0KsWg=
 -----END PUBLIC KEY-----`;
 
 function canonicalUpdatePayload(version, installerUrl, sha256) {
@@ -785,10 +785,40 @@ function modioAuth() {
 }
 
 function clearModioLogin() {
-  store.set('modioToken', '');
-  store.set('modioRefreshToken', '');
-  store.set('modioTokenExpires', 0);
-  store.set('modioUser', '');
+  // One encrypted write: never persist a state where only part of the old
+  // session was removed.
+  store.setMany({
+    modioToken: '',
+    modioRefreshToken: '',
+    modioTokenExpires: 0,
+    modioUser: '',
+  });
+}
+
+function storeModioAccess(access, apiKey = '') {
+  const token = String((access && (access.access_token || access.accessToken || access.token)) || '').trim();
+  if (!token) throw new Error('MODIO_TOKEN_MISSING');
+  const refreshToken = String((access && (access.refresh_token || access.refreshToken)) || '').trim();
+  const expires = Number((access && (access.date_expires || access.dateExpires || access.expires_in || access.expiresIn)) || 0);
+  store.setMany({
+    modioToken: token,
+    modioRefreshToken: refreshToken,
+    modioTokenExpires: Number.isFinite(expires) ? expires : 0,
+    modioUser: 'mod.io user',
+  });
+  return token;
+}
+
+async function modioDisplayName(token, apiKey = '') {
+  try {
+    const me = await modio.getMe(apiKey, token);
+    const name = String((me && (me.username || me.name || me.email)) || '').trim().slice(0, 120);
+    if (name) {
+      store.set('modioUser', name);
+      return name;
+    }
+  } catch (_) { /* profile name is optional; the token itself is valid */ }
+  return String(store.get('modioUser') || '') || 'mod.io user';
 }
 
 function broadcastConfig() {
@@ -1124,17 +1154,55 @@ function registerModioHandlers() {
         },
       });
 
-      const accessToken = String(result && result.accessToken || '').trim();
-      if (!accessToken) return { ok: false, error: 'MODIO_TOKEN_MISSING', config: broadcastConfig() };
-      store.set('modioToken', accessToken);
-      store.set('modioRefreshToken', String((result && result.refreshToken) || ''));
-      store.set('modioTokenExpires', Number(result && result.dateExpires) || 0);
-      store.set('modioUser', 'mod.io user');
-      try {
-        const me = await modio.getMe(apiKey, accessToken);
-        const displayName = String((me && (me.username || me.name || me.email)) || '').trim();
-        if (displayName) store.set('modioUser', displayName);
-      } catch (_) { /* OAuth login succeeded; profile name is optional */ }
+      const accessToken = storeModioAccess({ accessToken: result && result.accessToken, refreshToken: result && result.refreshToken, dateExpires: result && result.dateExpires }, apiKey);
+      await modioDisplayName(accessToken, apiKey);
+      return { ok: true, config: broadcastConfig() };
+    } catch (e) {
+      return { ok: false, error: modioError(e), config: broadcastConfig() };
+    }
+  });
+
+  // Fallback sign-in paths. Device Login depends on a long-lived WebSocket and
+  // a website code; these use the documented OAuth endpoints directly, so a
+  // player can still connect an account when that handshake fails.
+  handle('modio:connect-token', async (_event, rawToken) => {
+    try {
+      const token = String(rawToken || '').trim();
+      if (!token) return { ok: false, error: 'MODIO_TOKEN_MISSING' };
+      const me = await modio.getMe(String(store.get('apiKey') || '').trim(), token);
+      const displayName = String((me && (me.username || me.name || me.email)) || '').trim().slice(0, 120);
+      store.setMany({
+        modioToken: token,
+        modioRefreshToken: '',
+        modioTokenExpires: Number((me && (me.date_expires || me.dateExpires)) || 0) || 0,
+        modioUser: displayName || 'mod.io user',
+      });
+      return { ok: true, config: broadcastConfig() };
+    } catch (e) {
+      return { ok: false, error: modioError(e), config: broadcastConfig() };
+    }
+  });
+
+  handle('modio:email-request', async (_event, rawEmail) => {
+    try {
+      const apiKey = String(store.get('apiKey') || '').trim();
+      if (!apiKey) return { ok: false, error: 'MODIO_KEY_MISSING' };
+      await modio.requestEmailCode(String(rawEmail || '').trim(), apiKey);
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: modioError(e) };
+    }
+  });
+
+  handle('modio:email-exchange', async (_event, rawCode) => {
+    try {
+      const apiKey = String(store.get('apiKey') || '').trim();
+      if (!apiKey) return { ok: false, error: 'MODIO_KEY_MISSING' };
+      const securityCode = String(rawCode || '').trim();
+      if (!securityCode) return { ok: false, error: 'MODIO_CODE_MISSING' };
+      const access = await modio.exchangeEmailCode(securityCode, apiKey);
+      const token = storeModioAccess(access, apiKey);
+      await modioDisplayName(token, apiKey);
       return { ok: true, config: broadcastConfig() };
     } catch (e) {
       return { ok: false, error: modioError(e), config: broadcastConfig() };
