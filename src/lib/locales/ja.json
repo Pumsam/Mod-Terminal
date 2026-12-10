@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "コードをコピーする",
   "settings.modioDeviceCopied": "コードがコピーされました。 mod.ioに貼り付けます。",
   "settings.modioDeviceOpen": "mod.ioを開く/接続する",
-  "settings.modioNoGame": "最初に mod.io ゲームを選択し、もう一度 [ログイン] を押します。"
+  "settings.modioNoGame": "最初に mod.io ゲームを選択し、もう一度 [ログイン] を押します。",
+  "modio.subscriptions": "購読",
+  "modio.subscriptionsHint": "mod.io で購読中の Mod。購読解除または復元できます。",
+  "modio.noSubscriptions": "アクティブな mod.io 購読はまだありません。",
+  "tray.canceled": "キャンセル済み"
 }

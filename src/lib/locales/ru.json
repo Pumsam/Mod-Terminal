@@ -318,5 +318,9 @@
   "format.kb": "{n} КБ",
   "format.mb": "{n} МБ",
   "format.gb": "{n} ГБ",
-  "format.tb": "{n} ТБ"
+  "format.tb": "{n} ТБ",
+  "modio.subscriptions": "Подписки",
+  "modio.subscriptionsHint": "Моды, на которые вы подписаны в mod.io. Можно отписаться или подписаться снова.",
+  "modio.noSubscriptions": "Пока нет активных подписок mod.io.",
+  "tray.canceled": "Отменено"
 }

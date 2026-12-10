@@ -55,7 +55,7 @@ assert.match(main, /function isTrustedSender/);
 assert.match(main, /event\.sender\s*!==\s*contents/);
 assert.match(main, /frame\s*!==\s*contents\.mainFrame/);
 assert.match(main, /UNTRUSTED_IPC_SENDER/);
-assert.match(main, /function handle\(channel, listener\)/);
+assert.match(main, /function handle\(channel, listener, options = \{\}\)/);
 assert.match(main, /clipboard\.writeText\(/);
 assert.ok(main.includes("require('ws')"), 'Device Login uses a WebSocket client with heartbeat support');
 assert.ok(main.includes('heartbeatMs: 20000'), 'Device Login keeps the socket alive while the code is entered');
@@ -84,6 +84,12 @@ const renderer = read('src/components/SettingsPanel.jsx');
 assert.ok(!renderer.includes('value={c.apiKey'));
 assert.ok(!renderer.includes('value={c.modioToken'));
 assert.ok(renderer.includes('value={apiKeyDraft}'));
+assert.ok(renderer.includes('toggleRevealApiKey'), 'saved key reveal is explicit and user-triggered');
+assert.ok(renderer.includes("t('common.show')"), 'key reveal button remains visible');
+assert.ok(preload.includes("modioRevealApiKey: () => ipcRenderer.invoke('modio:reveal-api-key')"));
+assert.ok(main.includes("handle('modio:reveal-api-key'"), 'reveal uses checked IPC wrapper');
+assert.ok(main.includes('{ revealSecret: true }'), 'reveal bypass is explicitly narrow');
+assert.ok(!/console\.(?:log|info|warn|error)[^\n]*(?:apiKey|reveal-api-key)/.test(main), 'secrets are not logged');
 
 // No silent plaintext secret storage.
 assert.doesNotMatch(store, /fall back to plain text/i);

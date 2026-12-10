@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "Kodu kopyala",
   "settings.modioDeviceCopied": "Kod kopyalandı. Mod.io'ya yapıştırın.",
   "settings.modioDeviceOpen": "Mod.io'yu açın / connect",
-  "settings.modioNoGame": "Önce bir mod.io oyunu seçin, ardından tekrar Giriş tuşuna basın."
+  "settings.modioNoGame": "Önce bir mod.io oyunu seçin, ardından tekrar Giriş tuşuna basın.",
+  "modio.subscriptions": "Abonelikler",
+  "modio.subscriptionsHint": "mod.io’da abone olduğunuz modlar. Aboneliği iptal edin veya geri yükleyin.",
+  "modio.noSubscriptions": "Henüz aktif mod.io aboneliğiniz yok.",
+  "tray.canceled": "İptal edildi"
 }

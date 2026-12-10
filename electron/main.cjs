@@ -23,6 +23,36 @@ const UPDATE_URL = 'https://raw.githubusercontent.com/Pumsam/Mod-Terminal/main/l
 let mainWindow = null;
 let catalogState = { ts: null, mio: null, tags: [], errors: {} };
 const busy = new Set();
+const activeDownloads = new Map(); // key -> { controller, canceled, tmp }
+const cancellationRequests = new Set(); // per-key cancellation requested by the user
+
+function downloadCanceledError() {
+  const err = new Error('DOWNLOAD_CANCELED');
+  err.code = 'DOWNLOAD_CANCELED';
+  err.canceled = true;
+  return err;
+}
+
+function throwIfDownloadCancelled(key) {
+  if (cancellationRequests.has(String(key || ''))) throw downloadCanceledError();
+}
+
+function cancelDownload(key) {
+  const id = String(key || '').trim();
+  if (!id) return { ok: false, error: 'MOD_ID_MISSING' };
+  cancellationRequests.add(id);
+  const active = activeDownloads.get(id);
+  if (active) {
+    active.canceled = true;
+    try { active.controller.abort(); } catch (_) { /* already settled */ }
+  }
+  return { ok: true, canceled: !!active };
+}
+
+function removePartial(file) {
+  if (!file) return;
+  try { fs.unlinkSync(file); } catch (_) { /* ignore */ }
+}
 
 // --- shared translation cache (disk-backed, no keys, no account) ---
 const TRANS_CACHE_FILE = path.join(app.getPath('userData'), 'translations.json');
@@ -162,7 +192,7 @@ function isSafeAssetUrl(value) {
   } catch (_) { return false; }
 }
 
-const assetFailures = new Set();
+const assetFailures = new Map(); // url -> retry-after timestamp (ms); no permanent image blacklists
 let activeAssets = 0;
 const assetWaiters = [];
 
@@ -188,16 +218,18 @@ async function cacheAsset(url) {
   ext = ext.replace(/[^.a-zA-Z0-9]/g, '').slice(0, 6) || '.img';
   const file = path.join(ICON_DIR, hash + ext);
   try { if (fs.statSync(file).size > 0) return pathToFileURL(file).href; } catch (_) { /* need download */ }
-  if (assetFailures.has(url)) return null;
+  if ((assetFailures.get(url) || 0) > Date.now()) return null;
+  assetFailures.delete(url);
   return runLimited(async () => {
     try {
       if (fs.statSync(file).size > 0) return pathToFileURL(file).href;
     } catch (_) { /* need download */ }
     try {
       await net.downloadFile(url, file);
+      assetFailures.delete(url);
       return pathToFileURL(file).href;
     } catch (e) {
-      assetFailures.add(url);
+      assetFailures.set(url, Date.now() + 60 * 1000);
       try { fs.unlinkSync(file); } catch (_) { /* ignore */ }
       return null;
     }
@@ -616,10 +648,16 @@ function scrubRendererResult(value) {
   return out;
 }
 
-function handle(channel, listener) {
+function handle(channel, listener, options = {}) {
   ipcMain.handle(channel, async (event, ...args) => {
     if (!isTrustedSender(event)) throw new Error('UNTRUSTED_IPC_SENDER');
-    try { return scrubRendererResult(await listener(event, ...args)); }
+    try {
+      const result = await listener(event, ...args);
+      // Explicitly user-requested secret reveal only. Every other renderer
+      // result is recursively redacted/scrubbed; nothing is logged here.
+      if (options && options.revealSecret) return result;
+      return scrubRendererResult(result);
+    }
     catch (e) {
       const safe = new Error(redactSecrets((e && e.message) || String(e)));
       if (e && e.code) safe.code = e.code;
@@ -914,6 +952,7 @@ async function installOne(mod, key, done, options = {}) {
   }
   if (!url) throw new Error(tr('No download URL available', 'Нет ссылки для скачивания'));
 
+  throwIfDownloadCancelled(key);
   progress(key, 'downloading', 0, isTs ? tr('Downloading from Thunderstore', 'Скачиваем с Thunderstore') : tr('Downloading from mod.io', 'Скачиваем с mod.io'));
   line(`${tr('DOWNLOADING', 'ЗАГРУЗКА')}  ${mod.name}`, 'info');
   const tmp = path.join(downloadsDir(), `${safeFilePart(key)}.zip`);
@@ -926,20 +965,39 @@ async function installOne(mod, key, done, options = {}) {
   const reportProgress = (pct, got, total) => {
     progress(key, 'downloading', pct, pct < 0 ? formatBytes(got) : `${formatBytes(got)} / ${formatBytes(total)}`);
   };
-  const downloadOptions = { maxBytes: installer.ARCHIVE_LIMITS.maxArchiveBytes, timeout: 10 * 60 * 1000 };
+  const downloadController = new AbortController();
+  const downloadOptions = {
+    maxBytes: installer.ARCHIVE_LIMITS.maxArchiveBytes,
+    timeout: 10 * 60 * 1000,
+    signal: downloadController.signal,
+  };
+  const activeKey = String(key || '');
+  activeDownloads.set(activeKey, { controller: downloadController, canceled: false, tmp });
   try {
-    await net.downloadFile(url, tmp, reportProgress, headers, downloadOptions);
-  } catch (e) {
-    // If an expired OAuth token was left in place, mod.io prefers it over a
-    // valid API key. Retry read-only without Bearer; this changes nothing for
-    // API-key-only users and never affects local installation requirements.
-    if (!isTs && headers.Authorization && /\bHTTP 401\b/.test(String(e && e.message || ''))) {
-      const readOnlyHeaders = Object.assign({}, headers);
-      delete readOnlyHeaders.Authorization;
-      await net.downloadFile(url, tmp, reportProgress, readOnlyHeaders, downloadOptions);
-    } else {
-      throw e;
+    try {
+      await net.downloadFile(url, tmp, reportProgress, headers, downloadOptions);
+    } catch (e) {
+      // If an expired OAuth token was left in place, mod.io prefers it over a
+      // valid API key. Retry read-only without Bearer; this changes nothing for
+      // API-key-only users and never affects local installation requirements.
+      if (e && e.code === 'DOWNLOAD_CANCELED') throw e;
+      if (cancellationRequests.has(activeKey)) throw downloadCanceledError();
+      if (!isTs && headers.Authorization && /\bHTTP 401\b/.test(String(e && e.message || ''))) {
+        const readOnlyHeaders = Object.assign({}, headers);
+        delete readOnlyHeaders.Authorization;
+        await net.downloadFile(url, tmp, reportProgress, readOnlyHeaders, downloadOptions);
+      } else {
+        throw e;
+      }
     }
+  } finally {
+    activeDownloads.delete(activeKey);
+  }
+  try {
+    throwIfDownloadCancelled(key);
+  } catch (e) {
+    removePartial(tmp);
+    throw e;
   }
 
   progress(key, 'extracting', -1, tr('Reading archive', 'Определяем содержимое архива'));
@@ -1067,7 +1125,9 @@ class AdmZipSafe {
 }
 
 async function installWithDependencies(mod, key) {
+  const activeKey = String(key || '');
   if (busy.has(key)) return { ok: false, error: tr('Already in queue', 'Уже в очереди') };
+  cancellationRequests.delete(activeKey);
   busy.add(key);
   try {
     if (mod.source === 'thunderstore') {
@@ -1091,13 +1151,21 @@ async function installWithDependencies(mod, key) {
       }
       for (const dep of depTasks.slice(0, 6)) {
         if (busy.has(dep.key)) continue;
+        const depActiveKey = String(dep.key || '');
         busy.add(dep.key);
         progress(dep.key, 'queued', -1, 'dependency of ' + mod.name);
         try {
           await installOne(dep, dep.key);
         } catch (e) {
+          if (e && (e.code === 'DOWNLOAD_CANCELED' || e.canceled) || cancellationRequests.has(depActiveKey)) {
+            const message = tr('Download canceled', 'Загрузка отменена');
+            progress(dep.key, 'canceled', 0, message);
+            throw downloadCanceledError();
+          }
           line(`DEPENDENCY  ${dep.name}${tr(' failed: ', ' не установилась: ')}${e.message}`, 'warn');
         } finally {
+          cancellationRequests.delete(depActiveKey);
+          activeDownloads.delete(depActiveKey);
           busy.delete(dep.key);
         }
       }
@@ -1107,16 +1175,31 @@ async function installWithDependencies(mod, key) {
     send('app:state', publicConfig());
     return { ok: true };
   } catch (e) {
+    const canceled = !!(e && (e.code === 'DOWNLOAD_CANCELED' || e.canceled)) || cancellationRequests.has(activeKey);
+    if (canceled) {
+      removePartial(path.join(downloadsDir(), `${safeFilePart(key)}.zip`));
+      const message = tr('Download canceled', 'Загрузка отменена');
+      line(`${tr('CANCELED', 'ОТМЕНЕНО')}  ${mod.name}`, 'warn');
+      progress(key, 'canceled', 0, message);
+      return { ok: false, canceled: true, error: message };
+    }
     line(`${tr('FAIL', 'ОШИБКА')}  ${mod.name}: ${e.message}`, 'bad');
     progress(key, 'error', 0, e.message);
     return { ok: false, error: e.message };
   } finally {
+    cancellationRequests.delete(activeKey);
+    activeDownloads.delete(activeKey);
     busy.delete(key);
     store.save();
   }
 }
 
 function registerModioHandlers() {
+  // Explicit user click only: return the saved read-only API key to the trusted
+  // renderer so the owner can inspect/copy it. Never expose it in publicConfig,
+  // logs, telemetry, or automatic responses. Other results remain scrubbed.
+  handle('modio:reveal-api-key', () => String(store.get('apiKey') || ''), { revealSecret: true });
+
   // Проверяем ключ сразу после сохранения: пользователь видит, работает он
   // для выбранной игры или нет, вместо молчаливого пустого каталога.
   handle('modio:check-key', async () => {
@@ -1125,9 +1208,10 @@ function registerModioHandlers() {
     if (!key) return { ok: false, error: 'MODIO_KEY_MISSING' };
     if (!game.modioGameId) return { ok: false, error: 'NO_MODIO' };
     try {
-      await modio.request(`/games/${encodeURIComponent(String(game.modioGameId))}`, {
+      await modio.request(`/games/${encodeURIComponent(String(game.modioGameId))}/mods`, {
         apiKey: key,
         gameId: game.modioGameId,
+        query: { _limit: 1 },
         timeout: 15000,
       });
       return { ok: true, game: game.name || '' };
@@ -1645,7 +1729,11 @@ function registerHandlers() {
               line(`SYNC  mod.io: ${r.items.length} ${tr('mods', 'модов')}`, 'good');
               send('catalog:updated', catalogSnapshot());
             })
-            .catch((e) => { errors.mio = 'MODIO_GAME_UNAVAILABLE'; line(`${tr('SYNC', 'СИНХРОНИЗАЦИЯ')}  mod.io: ${e.message}`, 'bad'); }));
+            .catch((e) => {
+              errors.mio = 'MODIO_GAME_UNAVAILABLE';
+              errors.mioDetail = modioError(e);
+              line(`${tr('SYNC', 'СИНХРОНИЗАЦИЯ')}  mod.io: ${e.message}`, 'bad');
+            }));
         }
         if (!catalogState.tags.length) {
           tasks.push(catalog.getModioTags(game, key, token)
@@ -1748,6 +1836,9 @@ function registerHandlers() {
     if (!mod) return { ok: false, error: tr('Mod not found in catalog. Refresh the list.', 'Мод не найден в каталоге. Обновите список.') };
     return installWithDependencies(mod, key);
   });
+
+  // Per-mod cancellation; harmless if the job has already finished.
+  handle('install:cancel', (_e, key) => cancelDownload(String(key || '').trim()));
 
   handle('install:remove', async (_e, key) => {
     const rec = store.get('installed')[key];

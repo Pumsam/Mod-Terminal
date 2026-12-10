@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "Copier le code",
   "settings.modioDeviceCopied": "Code copié. Collez-le sur mod.io.",
   "settings.modioDeviceOpen": "Ouvrez mod.io / connectez-vous",
-  "settings.modioNoGame": "Choisissez d'abord un jeu mod.io, puis appuyez à nouveau sur Connexion."
+  "settings.modioNoGame": "Choisissez d'abord un jeu mod.io, puis appuyez à nouveau sur Connexion.",
+  "modio.subscriptions": "Abonnements",
+  "modio.subscriptionsHint": "Mods auxquels vous êtes abonné sur mod.io. Annulez ou rétablissez votre abonnement.",
+  "modio.noSubscriptions": "Vous n’avez pas encore d’abonnements mod.io actifs.",
+  "tray.canceled": "Annulé"
 }

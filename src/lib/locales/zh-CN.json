@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "复制代码",
   "settings.modioDeviceCopied": "代码已复制。将其粘贴到 mod.io 上。",
   "settings.modioDeviceOpen": "打开mod.io/连接",
-  "settings.modioNoGame": "首先选择 mod.io 游戏，然后再次按“登录”。"
+  "settings.modioNoGame": "首先选择 mod.io 游戏，然后再次按“登录”。",
+  "modio.subscriptions": "订阅",
+  "modio.subscriptionsHint": "你在 mod.io 上订阅的模组。可取消订阅或恢复订阅。",
+  "modio.noSubscriptions": "暂时没有活跃的 mod.io 订阅。",
+  "tray.canceled": "已取消"
 }

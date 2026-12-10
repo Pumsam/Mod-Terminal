@@ -38,7 +38,7 @@
 
 ---
 
-<!-- TODO: добавить реальные скриншоты в docs/screenshots/ -->
+<!-- Real screenshots captured from MOD TERMINAL. -->
 <p align="center">
   <img src="docs/screenshots/catalog.png" width="270" alt="Каталог модов" />
   <img src="docs/screenshots/installed.png" width="270" alt="Установленные моды" />
@@ -127,7 +127,7 @@
 
 ### 🔒 Безопасность
 
-- 🗝️ Секреты зашифрованы **DPAPI**; в конфиге и в интерфейсе они не показываются.
+- 🗝️ Секреты зашифрованы **DPAPI**; в конфиге они не лежат открыто; по кнопке **«Показать»** владелец ПК может увидеть сохранённый API-ключ.
 - ✅ Обновления проверяются **подписью Ed25519**, HTTPS-ссылкой на этот репозиторий и **SHA-256**.
 - 📦 Архивы модов проверяются перед распаковкой: выход за папку (path traversal), symlink, дубликаты, zip-бомбы.
 - 🚫 Никакой телеметрии и скрытой отправки данных. Перевод описания — только по твоей кнопке.
@@ -196,7 +196,7 @@ The mod.io catalog needs an **API key** (read-only — not a login):
 
 ### 🔒 Security
 
-- 🗝️ Secrets are **DPAPI**-encrypted and never shown in the UI.
+- 🗝️ Secrets are **DPAPI**-encrypted; not stored in plaintext; the PC owner can reveal a saved API key with **Show**.
 - ✅ Updates require an **Ed25519 signature**, a pinned GitHub release URL and **SHA-256**.
 - 📦 Archives are validated before extraction (path traversal, symlink, duplicates, zip bombs).
 - 🚫 No telemetry or hidden data collection. Translation happens only when you press Translate.

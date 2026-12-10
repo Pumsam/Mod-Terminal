@@ -11,16 +11,20 @@ export default function CachedImage({ url, className = '', onClick, label, t = (
     let alive = true;
     setFailed(false);
     if (!url) { setSrc(''); return () => { alive = false; }; }
-    if (cache.has(url)) { setSrc(cache.get(url) || ''); return () => { alive = false; }; }
+    if (cache.has(url)) {
+      const local = cache.get(url) || '';
+      if (local) { setSrc(local); return () => { alive = false; }; }
+      cache.delete(url);
+    }
     setSrc('');
     const bridge = window.terminal;
     if (!bridge) { setFailed(true); return () => { alive = false; }; }
     bridge.assets([{ url }]).then((res) => {
       const local = (res && res[0]) || '';
-      cache.set(url, local);
+      if (local) cache.set(url, local); else cache.delete(url);
       if (alive) { setSrc(local); setFailed(!local); }
     }).catch(() => {
-      cache.set(url, '');
+      cache.delete(url);
       if (alive) setFailed(true);
     });
     return () => { alive = false; };

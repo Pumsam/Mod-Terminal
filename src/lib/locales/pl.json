@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "Skopiuj kod",
   "settings.modioDeviceCopied": "Kod skopiowany. Wklej to na mod.io.",
   "settings.modioDeviceOpen": "Otwórz mod.io / connect",
-  "settings.modioNoGame": "Najpierw wybierz grę mod.io, a następnie ponownie naciśnij Zaloguj."
+  "settings.modioNoGame": "Najpierw wybierz grę mod.io, a następnie ponownie naciśnij Zaloguj.",
+  "modio.subscriptions": "Subskrypcje",
+  "modio.subscriptionsHint": "Mody, które subskrybujesz na mod.io. Anuluj lub przywróć subskrypcję.",
+  "modio.noSubscriptions": "Nie masz jeszcze aktywnych subskrypcji mod.io.",
+  "tray.canceled": "Anulowano"
 }

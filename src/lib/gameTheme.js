@@ -38,7 +38,7 @@ function styleFromHsl(h, s, l, art) {
     '--accent-ink': `hsl(${h} ${clamp(s, 42, 78)}% ${clamp(l + 14, 66, 82)}%)`,
     '--accent-soft': `hsl(${h} ${clamp(s, 40, 75)}% 70%)`,
     '--tint': `hsl(${h} 28% 11%)`,
-    '--game-art': art ? `url("${art}")` : 'none',
+    '--game-art': art ? `url("${String(art).replace(/"/g, '%22')}")` : 'none',
   };
 }
 
@@ -102,17 +102,17 @@ async function sampleIcon(url) {
 /** Тема игры: цвет извлекается из её иконки, если её удаётся прочитать. */
 export function useGameTheme(iconUrl, game, gameId) {
   const fallback = nameHue(game);
-  const [style, setStyle] = useState(() => styleFromHsl(...fallback, iconUrl));
+  const [style, setStyle] = useState(() => styleFromHsl(...fallback, ''));
 
   useEffect(() => {
     let alive = true;
-    setStyle(styleFromHsl(...fallback, iconUrl));
+    setStyle(styleFromHsl(...fallback, ''));
     if (iconUrl) {
       (async () => {
         const bridge = window.terminal;
-        let art = iconUrl;
-        let source = iconUrl;
-        // Сначала получаем локальную копию иконки через общий кэш приложения.
+        let art = '';
+        let source = '';
+        // Shared app cache returns a local file/data URL; renderer CSP blocks remote artwork.
         if (bridge && bridge.assets) {
           try {
             const res = await bridge.assets([{ url: iconUrl }]);
@@ -124,11 +124,12 @@ export function useGameTheme(iconUrl, game, gameId) {
                 source = (await bridge.assetData(local)) || local;
               }
             }
-          } catch (_) { /* остаётся исходный URL */ }
+          } catch (_) { /* keep generated artwork */ }
         }
         if (!alive) return;
+        if (!art) { setStyle(styleFromHsl(...fallback, '')); return; }
         setStyle(styleFromHsl(...fallback, art));
-        const color = await sampleIcon(source);
+        const color = await sampleIcon(source || art);
         if (alive && color) setStyle(styleFromHsl(...color, art));
       })().catch(() => {});
     }

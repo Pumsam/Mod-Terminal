@@ -4,12 +4,14 @@ import { clock } from '../lib/format';
 
 const PHASES = {
   queued: 'tray.queued', resolving: 'tray.resolving', downloading: 'tray.downloading',
-  extracting: 'tray.extracting', done: 'tray.done', error: 'tray.error',
+  extracting: 'tray.extracting', done: 'tray.done', error: 'tray.error', canceled: 'tray.canceled',
 };
 
-export default function InstallTray({ queue, log, open, setOpen, t = (k) => k }) {
+const TERMINAL = new Set(['done', 'error', 'canceled']);
+
+export default function InstallTray({ queue, log, open, setOpen, onCancel, t = (k) => k }) {
   const items = Object.entries(queue || {});
-  const active = items.filter(([, v]) => !['done', 'error'].includes(v.phase)).length;
+  const active = items.filter(([, v]) => !TERMINAL.has(v.phase)).length;
   if (!open) return null;
 
   return (
@@ -29,6 +31,19 @@ export default function InstallTray({ queue, log, open, setOpen, t = (k) => k })
               </div>
               <div className="job-bar"><i className={v.percent < 0 ? 'indet' : ''} style={{ width: v.percent >= 0 ? `${v.percent}%` : '100%' }} /></div>
               {v.detail && <small>{v.detail}</small>}
+              {!TERMINAL.has(v.phase) && (
+                <div className="job-actions">
+                  <button
+                    type="button"
+                    className="job-cancel"
+                    onClick={() => { if (onCancel) onCancel(key); }}
+                    title={t('common.cancel')}
+                    aria-label={`${t('common.cancel')}: ${v.name || key}`}
+                  >
+                    <Icon name="close" size={12} />{t('common.cancel')}
+                  </button>
+                </div>
+              )}
             </div>
           ))}
         </div>

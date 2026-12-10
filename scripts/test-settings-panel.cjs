@@ -79,9 +79,9 @@ async function run() {
     assert.ok(appSource.includes('onModioConnectToken={modioConnectToken}'), 'manual token login is wired');
     assert.ok(appSource.includes('onModioEmailRequest={modioEmailRequest}'), 'email code request is wired');
     assert.ok(appSource.includes('onModioEmailExchange={modioEmailExchange}'), 'email code exchange is wired');
-    assert.ok(appSource.includes("{r.source === 'modio' && ("), 'every installed mod.io mod gets a subscription action');
-    assert.ok(!appSource.includes("{r.source === 'modio' && modioSubscribedSet.has(String(r.id)) && ("), 'installed unsubscribe is not hidden by stale subscription state');
-    assert.ok(appSource.includes('setModioSubscription({ ...r, source: \'modio\', id: r.id }, false)'), 'installed button always unsubscribes');
+    assert.ok(appSource.includes("{r.source === 'modio' && (() => {"), 'every installed mod.io mod gets a subscription action');
+    assert.ok(appSource.includes('const subscribed = modioSubscribedSet.has(String(r.id));'), 'installed subscription state is reactive');
+    assert.ok(appSource.includes('setModioSubscription({ ...r, source: \'modio\', id: r.id }, !subscribed)'), 'installed button can unsubscribe and re-subscribe');
 
     const connectedHtml = renderToString(React.createElement(SettingsPanel, {
       config: {
@@ -96,7 +96,7 @@ async function run() {
     }));
     assert.ok(connectedHtml.includes('mod.io account connected.'), 'connection state means connected');
     assert.ok(connectedHtml.includes(t('settings.modioLogout')), 'logout remains available');
-    assert.ok(connectedHtml.includes(t('settings.modioQuickLogin')), 'reconnect button remains available when a token may be stale');
+    assert.ok(!connectedHtml.includes(t('settings.modioQuickLogin')), 'login button is removed when already connected');
 
     const staleProfileHtml = renderToString(React.createElement(SettingsPanel, {
       config: { modioConnected: false, modioUser: 'old-user', language: 'en' },

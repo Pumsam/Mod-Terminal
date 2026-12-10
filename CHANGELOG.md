@@ -4,13 +4,21 @@
 
 ### Interface
 - Full visual upgrade: deeper layered surfaces, gradient accents, refined masthead/hero/toolbar, richer card/live states, library + game sheets, settings + detail panels, toasts + transfers + lightbox, confirm/update/welcome dialogs, filters + profiles + summaries; smoother micro-animations; improved scrollbars, focus-visible, typography and spacing; responsive refinements; `prefers-reduced-motion`.
-- README rewritten: badges, icons, tables, bilingual RU/EN, troubleshooting, security notes, screenshot placeholders, release links for `v1.3.1` / `Mod-Terminal-Setup-1.3.1.exe`; repository topics + homepage metadata on GitHub.
+- README rewritten: badges, icons, tables, bilingual RU/EN, troubleshooting, security notes, real screenshots, release links for `v1.3.1` / `Mod-Terminal-Setup-1.3.1.exe`; repository topics + homepage metadata on GitHub.
 - App version bumped to `1.3.1`.
 
 ### Reliability / bug fixes
 - `fetchJson` now retries transient `429` / `502` / `503` / `504` and network failures for idempotent `GET`/`HEAD` requests with exponential backoff, jitter, `Retry-After`, clamped waits and per-attempt timeouts. `POST` requests (login, subscribe, etc.) are never retried automatically to avoid duplicate side effects.
 - `cachedJson` serves the last good cached snapshot when a refresh fails (e.g. mod.io rate limiting / network error) instead of emptying the catalog; cache write failures are tolerated, malformed cache is recovered.
 - Added regression test `scripts/test-net-retry.cjs` (wired into `npm test`).
+- `downloadFile` (actual mod archive downloads) retries transient `429` / `502` / `503` / `504` with backoff + `Retry-After`; per-download cancellation is honored; failed partial files are removed; retryable transient failures don't become permanent for one call.
+- **Per-mod cancellation:** every active mod in **Downloads** has its own visible **Cancel**; cancel aborts only that key; `DOWNLOAD_CANCELED` + `canceled` phase; partial temp archives are cleaned; already-installed files are not removed; dependencies aren't blamed on unrelated mods; cancelled jobs don't report success.
+- **`updateAll` correctness:** checks `ok`, reports `done` / `failed` / `canceled`, no false `updatesDone`, catches per-mod errors; `doInstall`, `doToggle`, `doUninstall`, `toggleAllMods`, `saveApiKey`, reset, reveal all hardened.
+- **mod.io account:** explicit **Show** can reveal a saved API key to the PC owner; no automatic exposure; secrets remain encrypted at rest and out of logs/telemetry; **remove login button when already connected**; `check-key` checks actual `/games/<id>/mods` read access, not just game metadata; transient `MODIO_GAME_UNAVAILABLE` shows `mioDetail`; `MODIO_LOGIN_REQUIRED` etc. preserved.
+- **mod.io Subscriptions** sub-tab under **Mods + mod.io**: lists active subscribed mods, counts, search/sort, unsubscribe; per-installed-mod **Unsubscribe / Subscribe** toggle restores accidental unsubscribe; optimistic state rolls back on failure; last-known subscriptions are not wiped on transient `429`; per-game scope; actual `modio.setSubscribed` subscribe/unsubscribe payload + already-subscribed races tested. Live mod.io verification attempted; external `429` can block it.
+- **Renderer artwork / images:** no remote renderer CSP artwork; cached `file:`/data artwork; library artwork rendered through local cache; `CachedImage`, `ModIcon`, hero/game artwork verified; failed image caches can retry; screenshot fetch has bounded concurrency.
+- **Renderer error safety:** catch rejected async actions in install/update/toggle/remove; canceled terminal states; no false completion.
+- **Repo:** real screenshots `docs/screenshots/{catalog,installed,settings}.png`; security + docs updated; no CSP/IPC/secrets regressions.
 
 ### Release verification
 - Full test suite, production build, packaged Windows release `Mod-Terminal-Setup-1.3.1.exe`, SHA-256 checksums `SHA256SUMS`, `VERIFICATION.md`, Ed25519-signed `latest.json`, public GitHub release `v1.3.1`, version checks.

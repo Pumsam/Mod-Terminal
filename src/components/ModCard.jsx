@@ -4,7 +4,7 @@ import ModIcon from './ModIcon';
 import { formatCount } from '../lib/format';
 
 export default function ModCard({ mod, index = 0, installed, isNew, queue, description, update, onSelect, onInstall, subscribed = false, onToggleModioSubscription, t = (k) => k }) {
-  const busy = queue && !['done', 'error'].includes(queue.phase);
+  const busy = queue && !['done', 'error', 'canceled'].includes(queue.phase);
   let label = t('card.install');
   let cls = '';
   if (busy) {

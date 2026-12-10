@@ -7,6 +7,13 @@ const { pipeline } = require('stream/promises');
 
 const UA = 'BONELAB-MOD-TERMINAL/1.0 (+desktop)';
 
+function canceledError() {
+  const err = new Error('DOWNLOAD_CANCELED');
+  err.code = 'DOWNLOAD_CANCELED';
+  err.canceled = true;
+  return err;
+}
+
 // Transient statuses that are worth retrying. 429 (rate limited) is the most
 // common one: mod.io returns it during bursty catalog refreshes.
 const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
@@ -19,7 +26,7 @@ function sleep(ms) {
 // long; clamp to a sane ceiling so the UI does not appear frozen.
 function retryAfterMs(res) {
   const raw = res.headers && res.headers.get && res.headers.get('retry-after');
-  if (!raw) return 0;
+  if (!raw) return null;
   const asNum = Number(raw);
   if (Number.isFinite(asNum) && asNum >= 0) return Math.min(asNum * 1000, 15000);
   const asDate = Date.parse(raw);
@@ -78,73 +85,99 @@ async function fetchJson(url, options = {}) {
         && (RETRYABLE_STATUS.has(status) || !status);
       if (!canRetry) throw err;
       const backoff = err.retryAfterMs
-        || Math.min(4000, 400 * 2 ** attempt) + Math.floor(Math.random() * 250);
+        ?? (Math.min(4000, 400 * 2 ** attempt) + Math.floor(Math.random() * 250));
       await sleep(backoff);
       attempt += 1;
     }
   }
 }
 
-async function downloadFile(url, dest, onProgress, headers = {}, options = {}) {
+async function downloadFileOnce(url, dest, onProgress, headers = {}, options = {}) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const controller = new AbortController();
+  const externalSignal = options.signal || null;
   const timeoutMs = Number(options.timeout || options.timeoutMs || 0);
   const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
   const maxBytes = Number(options.maxBytes || 0);
-  let res;
+  const removePartial = async () => { try { await fs.promises.unlink(dest); } catch (_) { /* ignore */ } };
+  const onExternalAbort = () => controller.abort();
+  let out = null;
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      if (timer) clearTimeout(timer);
+      await removePartial();
+      throw canceledError();
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
   try {
-    res = await fetch(url, {
+    const res = await fetch(url, {
       headers: Object.assign({ 'User-Agent': UA }, headers),
       redirect: 'follow',
       signal: controller.signal,
     });
-  } catch (err) {
-    if (timer) clearTimeout(timer);
-    throw err;
-  }
-  if (!res.ok) {
-    if (timer) clearTimeout(timer);
-    throw new Error(`Download failed: HTTP ${res.status}`);
-  }
-  if (!res.body) {
-    if (timer) clearTimeout(timer);
-    throw new Error('Download failed: empty response');
-  }
+    if (!res.ok) {
+      const err = new Error(`Download failed: HTTP ${res.status}`);
+      err.status = res.status;
+      err.retryable = RETRYABLE_STATUS.has(res.status);
+      err.retryAfterMs = retryAfterMs(res);
+      throw err;
+    }
+    if (!res.body) throw new Error('Download failed: empty response');
 
-  const total = Number(res.headers.get('content-length') || 0);
-  if (maxBytes > 0 && total > maxBytes) {
-    if (timer) clearTimeout(timer);
-    throw new Error('Download is too large');
-  }
-  let received = 0;
-  let lastTick = 0;
-  const meter = new Transform({
-    transform(chunk, _enc, cb) {
-      received += chunk.length;
-      const now = Date.now();
-      if (maxBytes > 0 && received > maxBytes) {
-        cb(new Error('Download is too large'));
-        return;
-      }
-      if (onProgress && (now - lastTick > 80 || received === total)) {
-        lastTick = now;
-        onProgress(total ? Math.min(100, Math.round((received / total) * 100)) : -1, received, total);
-      }
-      cb(null, chunk);
-    },
-  });
+    const total = Number(res.headers.get('content-length') || 0);
+    if (maxBytes > 0 && total > maxBytes) throw new Error('Download is too large');
+    let received = 0;
+    let lastTick = 0;
+    const meter = new Transform({
+      transform(chunk, _enc, cb) {
+        received += chunk.length;
+        const now = Date.now();
+        if (maxBytes > 0 && received > maxBytes) {
+          cb(new Error('Download is too large'));
+          return;
+        }
+        if (onProgress && (now - lastTick > 80 || received === total)) {
+          lastTick = now;
+          onProgress(total ? Math.min(100, Math.round((received / total) * 100)) : -1, received, total);
+        }
+        cb(null, chunk);
+      },
+    });
 
-  const out = fs.createWriteStream(dest);
-  try {
+    out = fs.createWriteStream(dest);
     await pipeline(Readable.fromWeb(res.body), meter, out);
+    return { bytes: received, total, finalUrl: res.url || url };
   } catch (err) {
-    out.destroy();
-    try { fs.unlinkSync(dest); } catch (_) { /* ignore */ }
+    if (out) { out.destroy(); await removePartial(); }
+    if (externalSignal && externalSignal.aborted) throw canceledError();
     throw err;
   } finally {
     if (timer) clearTimeout(timer);
+    if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
   }
-  return { bytes: received, total, finalUrl: res.url || url };
+}
+
+async function downloadFile(url, dest, onProgress, headers = {}, options = {}) {
+  const externalSignal = options.signal || null;
+  const maxRetries = Math.max(0, Number(options.retries ?? 2));
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await downloadFileOnce(url, dest, onProgress, headers, options);
+    } catch (err) {
+      if (!err || !err.retryable) throw err;
+      if (externalSignal && externalSignal.aborted) throw canceledError();
+      if (attempt >= maxRetries) throw err;
+      const backoff = err.retryAfterMs
+        ?? (Math.min(8000, 600 * 2 ** attempt) + Math.floor(Math.random() * 250));
+      await sleep(backoff);
+      if (externalSignal && externalSignal.aborted) throw canceledError();
+      attempt += 1;
+    }
+  }
 }
 
 function cachePath(name) {

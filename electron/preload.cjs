@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('terminal', {
   modioDetail: (id) => ipcRenderer.invoke('modio:detail', id),
   modioImages: (id) => ipcRenderer.invoke('modio:images', id),
   modioCheckKey: () => ipcRenderer.invoke('modio:check-key'),
+  modioRevealApiKey: () => ipcRenderer.invoke('modio:reveal-api-key'),
   modioDeviceLogin: () => ipcRenderer.invoke('modio:device-login'),
   modioConnectToken: (token) => ipcRenderer.invoke('modio:connect-token', token),
   modioEmailRequest: (email) => ipcRenderer.invoke('modio:email-request', email),
@@ -36,6 +37,7 @@ contextBridge.exposeInMainWorld('terminal', {
   refresh: (source, force) => ipcRenderer.invoke('catalog:refresh', source, !!force),
 
   install: (source, id) => ipcRenderer.invoke('install:start', source, id),
+  cancelInstall: (key) => ipcRenderer.invoke('install:cancel', key),
   uninstall: (key) => ipcRenderer.invoke('install:remove', key),
   removeMany: (keys) => ipcRenderer.invoke('install:remove-many', keys),
   toggle: (key) => ipcRenderer.invoke('install:toggle', key),

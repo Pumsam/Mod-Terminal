@@ -18,7 +18,7 @@ function resultError(result, fallback) {
   return (result && result.error) || fallback;
 }
 
-export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioConnectToken, onModioEmailRequest, onModioEmailExchange, onModioCheckKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
+export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioConnectToken, onModioEmailRequest, onModioEmailExchange, onModioCheckKey, onModioRevealApiKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
   const [reveal, setReveal] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [modioBusy, setModioBusy] = useState(false);
@@ -39,12 +39,29 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
   const modioLoggedIn = !!c.modioConnected;
   const apiKeyConfigured = !!c.apiKeySet;
 
+  async function toggleRevealApiKey() {
+    if (reveal) { setReveal(false); return; }
+    if (!apiKeyDraft.trim() && apiKeyConfigured && onModioRevealApiKey) {
+      try {
+        const savedKey = String(await onModioRevealApiKey() || '').trim();
+        if (savedKey) setApiKeyDraft(savedKey);
+      } catch (_) { /* keep field hidden on failure */ }
+    }
+    setReveal(true);
+  }
+
   async function saveApiKey() {
     const value = apiKeyDraft.trim();
     if (!value) return;
     setKeyStatus(''); setModioError('');
-    await onChange({ apiKey: value });
+    try {
+      await onChange({ apiKey: value });
+    } catch (e) {
+      setModioError(t('settings.keyBad', { error: e.message || String(e) }));
+      return;
+    }
     setApiKeyDraft('');
+    setReveal(false);
     if (onModioCheckKey) {
       setKeyBusy(true);
       try {
@@ -205,9 +222,13 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                   autoComplete="off"
                   spellCheck={false}
                 />
-                <button className="btn-ghost compact" onClick={() => setReveal(!reveal)}>{reveal ? t('common.hide') : t('common.show')}</button>
+                <button className="btn-ghost compact" type="button" onClick={toggleRevealApiKey}>{reveal ? t('common.hide') : t('common.show')}</button>
                 {apiKeyDraft.trim() && <button className="btn-ghost compact accent" type="button" disabled={keyBusy} onClick={saveApiKey}>{t('common.save')}</button>}
-                {apiKeyConfigured && <button className="btn-ghost compact" type="button" disabled={keyBusy} onClick={async () => { setKeyStatus(''); await onChange({ apiKey: '' }); }}>{t('common.reset')}</button>}
+                {apiKeyConfigured && <button className="btn-ghost compact" type="button" disabled={keyBusy} onClick={async () => {
+                  setKeyStatus(''); setModioError(''); setApiKeyDraft(''); setReveal(false);
+                  try { await onChange({ apiKey: '' }); }
+                  catch (e) { setModioError(t('settings.keyBad', { error: e.message || String(e) })); }
+                }}>{t('common.reset')}</button>}
                 {apiKeyConfigured && <button className="btn-ghost compact" type="button" disabled={keyBusy} onClick={async () => {
                   setKeyBusy(true); setModioError(''); setKeyStatus('');
                   try {
@@ -228,9 +249,6 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                 <div className="notice-card modio-login-state">
                   <Icon name="check" size={18} />
                   <p>{c.modioUser ? t('settings.modioLoggedInAs', { user: c.modioUser }) : t('settings.modioConnected')}</p>
-                  <button className="btn-ghost compact" type="button" disabled={modioBusy || fallbackBusy} onClick={quickModioLogin}>
-                    <Icon name="refresh" size={14} />{t('settings.modioQuickLogin')}
-                  </button>
                   <button className="btn-ghost compact" onClick={onModioLogout}>{t('settings.modioLogout')}</button>
                 </div>
               ) : (

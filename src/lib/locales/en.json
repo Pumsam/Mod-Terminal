@@ -318,5 +318,9 @@
   "format.kb": "{n} KB",
   "format.mb": "{n} MB",
   "format.gb": "{n} GB",
-  "format.tb": "{n} TB"
+  "format.tb": "{n} TB",
+  "modio.subscriptions": "Subscriptions",
+  "modio.subscriptionsHint": "Mods you are subscribed to on mod.io. Unsubscribe or restore your subscription.",
+  "modio.noSubscriptions": "You have no active mod.io subscriptions yet.",
+  "tray.canceled": "Cancelled"
 }

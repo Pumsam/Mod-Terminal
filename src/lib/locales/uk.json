@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "Скопіюйте код",
   "settings.modioDeviceCopied": "Код скопійовано. Вставте його на mod.io.",
   "settings.modioDeviceOpen": "Відкрийте mod.io / підключення",
-  "settings.modioNoGame": "Спочатку виберіть гру mod.io, а потім знову натисніть «Увійти»."
+  "settings.modioNoGame": "Спочатку виберіть гру mod.io, а потім знову натисніть «Увійти».",
+  "modio.subscriptions": "Підписки",
+  "modio.subscriptionsHint": "Моди, на які ви підписані в mod.io. Можна відписатися або підписатися знову.",
+  "modio.noSubscriptions": "Ще немає активних підписок mod.io.",
+  "tray.canceled": "Скасовано"
 }

@@ -318,5 +318,9 @@
   "settings.modioDeviceCopy": "코드 복사",
   "settings.modioDeviceCopied": "코드가 복사되었습니다. mod.io에 붙여넣으세요.",
   "settings.modioDeviceOpen": "mod.io 열기 / 연결",
-  "settings.modioNoGame": "먼저 mod.io 게임을 선택한 다음 로그인을 다시 누르세요."
+  "settings.modioNoGame": "먼저 mod.io 게임을 선택한 다음 로그인을 다시 누르세요.",
+  "modio.subscriptions": "구독",
+  "modio.subscriptionsHint": "mod.io에서 구독 중인 모드입니다. 구독을 취소하거나 다시 등록할 수 있습니다.",
+  "modio.noSubscriptions": "아직 활성 mod.io 구독이 없습니다.",
+  "tray.canceled": "취소됨"
 }

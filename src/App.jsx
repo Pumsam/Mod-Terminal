@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './components/Icons';
 import ModCard from './components/ModCard';
 import ModIcon from './components/ModIcon';
@@ -208,15 +208,22 @@ export default function App() {
 
   const items = useMemo(() => {
     let arr = [];
-    if (source !== 'modio' && catalog.ts) arr = arr.concat(catalog.ts.items || []);
-    if (source !== 'thunderstore' && catalog.mio) arr = arr.concat(catalog.mio.items || []);
+    const subscribedIds = new Set((modioSubscribed || []).map(String));
+    if (source === 'subscriptions') {
+      // A dedicated mod.io view for everything this account follows, not only
+      // locally installed mods. Query + sort still apply; catalog tag filters don't.
+      arr = ((catalog.mio && catalog.mio.items) || []).filter((m) => subscribedIds.has(String(m.id)));
+    } else {
+      if (source !== 'modio' && source !== 'subscriptions' && catalog.ts) arr = arr.concat(catalog.ts.items || []);
+      if (source !== 'thunderstore' && catalog.mio) arr = arr.concat(catalog.mio.items || []);
+    }
     // Защита от гонки: элементы другой игры в текущем списке не показываем.
     const activeId = (config && config.activeGame) || '';
     arr = arr.filter((m) => !m.gameId || m.gameId === activeId);
     const q = query.trim().toLowerCase();
     if (q) arr = arr.filter((m) => [m.name, m.owner, m.description, m.version, ...(m.tags || [])].join(' ').toLowerCase().includes(q));
     if (hideNsfw) arr = arr.filter((m) => !(Number(m.mature) > 0));
-    if (activeTags.length && source !== 'thunderstore') arr = arr.filter((m) => (m.tags || []).some((tag) => activeTags.includes(tag)));
+    if (activeTags.length && source !== 'thunderstore' && source !== 'subscriptions') arr = arr.filter((m) => (m.tags || []).some((tag) => activeTags.includes(tag)));
     const sorters = {
       new: (a, b) => (b.created || b.updated || 0) - (a.created || a.updated || 0),
       updated: (a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0),
@@ -225,7 +232,7 @@ export default function App() {
       name: (a, b) => String(a.name).localeCompare(String(b.name)),
     };
     return arr.slice().sort(sorters[sort] || sorters.new);
-  }, [catalog, source, query, sort, activeTags, hideNsfw, config && config.activeGame]);
+  }, [catalog, source, query, sort, activeTags, hideNsfw, modioSubscribed, config && config.activeGame]);
 
   useEffect(() => { setVisibleCount(48); }, [source, sort, query, activeTags]);
   useEffect(() => {
@@ -240,12 +247,20 @@ export default function App() {
     const needed = items.slice(0, visibleCount).filter((m) => m.source === 'modio' && !screenshots[m.key]);
     if (!needed.length) return undefined;
     let cancelled = false;
-    Promise.all(needed.map(async (m) => {
-      try { const images = await api.modioImages(m.id); return [m.key, images || []]; }
-      catch (_) { return [m.key, []]; }
-    })).then((pairs) => {
-      if (!cancelled) setScreenshots((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
-    });
+    (async () => {
+      const pairs = [];
+      let next = 0;
+      const worker = async () => {
+        while (next < needed.length) {
+          const m = needed[next++];
+          try { const images = await api.modioImages(m.id); pairs.push([m.key, images || []]); }
+          catch (_) { pairs.push([m.key, null]); }
+        }
+      };
+      // Bounded concurrency avoids mod.io 429 bursts on large catalogs.
+      await Promise.all(Array.from({ length: Math.min(4, needed.length) }, () => worker()));
+      if (!cancelled && pairs.length) setScreenshots((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+    })();
     return () => { cancelled = true; };
   }, [visibleCardsKey, visibleCount]);
 
@@ -255,17 +270,22 @@ export default function App() {
   const activeGame = games.find((g) => g.id === activeGameId) || games[0] || null;
   const modioConnected = !!(config && config.modioConnected);
   const modioSubscribedSet = useMemo(() => new Set(modioSubscribed.map(String)), [modioSubscribed]);
+  const subscribedGameRef = useRef('');
 
   const refreshModioSubscriptions = useCallback(async (connectedOverride) => {
     const canFetch = connectedOverride === undefined ? modioConnected : connectedOverride === true;
-    if (!api || !canFetch) { setModioSubscribed([]); return; }
+    if (!api || !canFetch) { setModioSubscribed([]); subscribedGameRef.current = ''; return false; }
+    if (subscribedGameRef.current && subscribedGameRef.current !== activeGameId) setModioSubscribed([]);
     try {
       const ids = await api.modioSubscriptions();
       setModioSubscribed((Array.isArray(ids) ? ids : []).map(String));
+      subscribedGameRef.current = activeGameId;
+      return true;
     } catch (_) {
-      setModioSubscribed([]);
+      // Transient mod.io failures (including 429) must not erase last-known state.
+      return false;
     }
-  }, [modioConnected]);
+  }, [modioConnected, activeGameId]);
 
   useEffect(() => { refreshModioSubscriptions(); }, [refreshModioSubscriptions, activeGameId, catalog.mio]);
 
@@ -293,7 +313,7 @@ export default function App() {
     if (!api || view !== 'installed' || !installedList.length) return;
     api.sizes().then(setSizeInfo).catch(() => {});
   }, [view, installedSig]);
-  const activeJobs = Object.values(queue).filter((v) => !['done', 'error'].includes(v.phase)).length;
+  const activeJobs = Object.values(queue).filter((v) => !['done', 'error', 'canceled'].includes(v.phase)).length;
   const hasModioKeyOrLogin = !!(config && (config.apiKeySet || config.modioConnected));
   const rawMioError = errors.mio;
   // An API key is enough for reading. Never turn "not logged in" into a
@@ -302,6 +322,7 @@ export default function App() {
     ? 'MODIO_KEY_MISSING'
     : rawMioError === 'MODIO_KEY_MISSING' ? null
       : rawMioError === 'MODIO_LOGIN_REQUIRED' && !!(config && config.apiKeySet) ? null : rawMioError;
+  const mioErrorDetail = mioError && errors.mioDetail ? String(errors.mioDetail) : '';
 
   const melonMod = useMemo(() => {
     const list = (catalog.ts && catalog.ts.items) || [];
@@ -316,20 +337,36 @@ export default function App() {
   const doInstall = useCallback(async (mod) => {
     if (!api) return;
     setTrayOpen(true);
-    const r = await api.install(mod.source, mod.key);
-    if (!r.ok) toast(t('toast.installFailed'), r.error || t('toast.tryAgain'), 'bad');
-    else {
-      // mod.io installs also attempt a subscription in the main process when
-      // logged in. Re-read actual state instead of assuming it succeeded.
-      await refreshModioSubscriptions();
+    try {
+      const r = await api.install(mod.source, mod.key);
+      if (!r || !r.ok) toast(t('toast.installFailed'), (r && r.error) || t('toast.tryAgain'), 'bad');
+      else {
+        // mod.io installs also attempt a subscription in the main process when
+        // logged in. Re-read actual state instead of assuming it succeeded.
+        await refreshModioSubscriptions();
+      }
+    } catch (e) {
+      toast(t('toast.installFailed'), e.message || String(e), 'bad');
     }
   }, [toast, t, refreshModioSubscriptions]);
 
   const updateAll = useCallback(async () => {
     if (!api || !updates.length) return;
     setTrayOpen(true);
-    for (const item of updates) await api.install('all', item.key);
-    toast(t('toast.updatesDone'), t('toast.updatesDoneText', { count: updates.length }), 'good');
+    let done = 0;
+    let failed = 0;
+    let canceled = 0;
+    for (const item of updates) {
+      try {
+        const r = await api.install('all', item.key);
+        if (r && r.ok) done++;
+        else if (r && r.canceled) canceled++;
+        else failed++;
+      } catch (_) { failed++; }
+    }
+    if (done > 0) toast(t('toast.updatesDone'), t('toast.updatesDoneText', { count: done }), 'good');
+    if (failed > 0) toast(t('toast.updateError'), `${failed}/${updates.length}: ${t('toast.tryAgain')}`, 'bad');
+    if (canceled > 0) toast(t('tray.canceled'), String(canceled), 'info');
     await refreshModioSubscriptions();
   }, [updates, toast, t, refreshModioSubscriptions]);
 
@@ -345,23 +382,29 @@ export default function App() {
 
   const doUninstall = async (key) => {
     if (!api) return;
-    const r = await api.uninstall(key);
-    if (!r.ok) toast(t('toast.error'), r.error, 'bad');
-    else { setSelected(null); toast(t('toast.modRemoved'), t('toast.filesDeleted'), 'good'); }
+    try {
+      const r = await api.uninstall(key);
+      if (!r || !r.ok) toast(t('toast.error'), (r && r.error) || t('toast.tryAgain'), 'bad');
+      else { setSelected(null); toast(t('toast.modRemoved'), t('toast.filesDeleted'), 'good'); }
+    } catch (e) { toast(t('toast.error'), e.message || String(e), 'bad'); }
   };
 
   const doToggle = async (key) => {
     if (!api) return;
-    const r = await api.toggle(key);
-    if (r.ok === false) toast(t('toast.error'), r.error, 'bad');
-    else toast(r.enabled ? t('toast.modOn') : t('toast.modOff'), t('toast.stateChanged'), 'info');
+    try {
+      const r = await api.toggle(key);
+      if (!r || r.ok === false) toast(t('toast.error'), (r && r.error) || t('toast.tryAgain'), 'bad');
+      else toast(r.enabled ? t('toast.modOn') : t('toast.modOff'), t('toast.stateChanged'), 'info');
+    } catch (e) { toast(t('toast.error'), e.message || String(e), 'bad'); }
   };
 
   const toggleAllMods = async (enabled) => {
     if (!api) return;
-    const r = await api.toggleAll(enabled);
-    if (!r.ok) toast(t('toast.error'), r.error, 'bad');
-    else toast(enabled ? t('toast.allOn') : t('toast.allOff'), t('installed.changedCount', { count: r.changed }), 'info');
+    try {
+      const r = await api.toggleAll(enabled);
+      if (!r || !r.ok) toast(t('toast.error'), (r && r.error) || t('toast.tryAgain'), 'bad');
+      else toast(enabled ? t('toast.allOn') : t('toast.allOff'), t('installed.changedCount', { count: r.changed }), 'info');
+    } catch (e) { toast(t('toast.error'), e.message || String(e), 'bad'); }
   };
 
   const detectAsset = async () => {
@@ -479,12 +522,19 @@ export default function App() {
     }
     const id = String(mod.id || '').trim();
     if (!id) { toast(t('toast.error'), 'MODIO_MOD_ID_MISSING', 'bad'); return; }
-    setModioSubscribed((prev) => (subscribed
-      ? [...prev.map(String).filter((x) => x !== id), id]
-      : prev.map(String).filter((x) => x !== id)));
+    const wasSubscribed = modioSubscribedSet.has(id);
+    const setSubscriptionState = (on) => setModioSubscribed((prev) => {
+      const list = prev.map(String).filter((x) => x !== id);
+      return on ? [...list, id] : list;
+    });
+    const restoreKnownState = () => setSubscriptionState(wasSubscribed);
+
+    // Optimistic immediate feedback; server truth replaces it when reachable.
+    setSubscriptionState(subscribed);
     try {
       const result = await (subscribed ? api.modioSubscribe(id) : api.modioUnsubscribe(id));
       if (result && !result.ok && result.error === 'MODIO_LOGIN_REQUIRED') {
+        restoreKnownState();
         setSettings(true);
         await refreshModioSubscriptions();
         return;
@@ -493,15 +543,16 @@ export default function App() {
       toast(t('toast.done'), subscribed ? t('modio.subscribed') : t('modio.unsubscribed'), 'good');
       await refreshModioSubscriptions();
     } catch (e) {
+      restoreKnownState();
       if (e && e.message === 'MODIO_LOGIN_REQUIRED') {
         setSettings(true);
         await refreshModioSubscriptions();
         return;
       }
       toast(t('toast.error'), e.message || String(e), 'bad');
-      await refreshModioSubscriptions();
+      await refreshModioSubscriptions(); // when available, server truth wins; on failure restored known state stays
     }
-  }, [modioConnected, refreshModioSubscriptions, toast, t]);
+  }, [modioConnected, modioSubscribedSet, refreshModioSubscriptions, toast, t]);
 
   const toggleModioSubscription = useCallback(async (mod) => {
     if (!api || !mod || mod.source !== 'modio') return;
@@ -562,6 +613,7 @@ export default function App() {
     const result = await api.modioLogout();
     if (result && result.ok) setConfig(result.config);
     setModioSubscribed([]);
+    subscribedGameRef.current = '';
     return result;
   }, []);
 
@@ -738,7 +790,7 @@ export default function App() {
                 <button onClick={() => view === 'library' ? setGameQuery('') : view === 'feed' ? setQuery('') : setInstalledQuery('')} aria-label={t('search.clear')}><Icon name="close" size={14} /></button>
               )}
             </div>
-            {view === 'feed' && source !== 'thunderstore' && (
+            {view === 'feed' && source === 'modio' && (
               <button className={`tool-btn ${activeTags.length || filtersOpen ? 'on' : ''}`} onClick={() => setFiltersOpen(!filtersOpen)}>
                 <Icon name="grid" size={15} />{t('filters.button')}{activeTags.length > 0 && <em>{activeTags.length}</em>}
               </button>
@@ -763,6 +815,7 @@ export default function App() {
                   ['all', t('source.all'), tsCount + mioCount],
                   ...(activeGame && activeGame.tsCommunity ? [['thunderstore', t('source.thunderstore'), tsCount]] : []),
                   ...(activeGame && activeGame.modioGameId ? [['modio', t('source.modio'), mioCount]] : []),
+                  ...(activeGame && activeGame.modioGameId && modioConnected ? [['subscriptions', t('modio.subscriptions'), modioSubscribed.length]] : []),
                 ].map(([id, label, count]) => (
                   <button key={id} className={`source-tab ${source === id ? 'on' : ''}`} onClick={() => setSource(id)}>{label}<span>{count}</span></button>
                 ))}
@@ -820,7 +873,7 @@ export default function App() {
           </section>
         ) : view === 'feed' ? (
           <section className="content">
-            {filtersOpen && source !== 'thunderstore' && (
+            {filtersOpen && source === 'modio' && (
               <div className="filter-panel">
                 <div className="filter-head">
                   <div><Icon name="grid" size={15} /><b>{t('filters.title')}</b><span>{t('filters.subtitle')}</span></div>
@@ -847,7 +900,16 @@ export default function App() {
             )}
 
             {updates.length > 0 && <div className="notice"><span className="notice-label">UPDATE</span><span>{t('updates.available', { count: updates.length })}</span><button className="text-btn" onClick={updateAll}>{t('updates.updateAll')}</button></div>}
-            {mioError && <div className="notice"><span className="notice-label">mod.io</span><span>{mioError === 'MODIO_KEY_MISSING' ? t('mio.keyMissing') : mioError === 'MODIO_GAME_UNAVAILABLE' ? t('mio.gameUnavailable') : `mod.io: ${mioError}`}</span><button className="text-btn" onClick={() => setSettings(true)}>{t('mio.openSettings')}</button></div>}
+            {mioError && (
+              <div className="notice">
+                <span className="notice-label">mod.io</span>
+                <span>
+                  {mioError === 'MODIO_KEY_MISSING' ? t('mio.keyMissing') : mioError === 'MODIO_GAME_UNAVAILABLE' ? t('mio.gameUnavailable') : `mod.io: ${mioError}`}
+                  {mioErrorDetail && <small className="mio-error-detail"> {mioErrorDetail}</small>}
+                </span>
+                <button className="text-btn" onClick={() => setSettings(true)}>{t('mio.openSettings')}</button>
+              </div>
+            )}
             {activeGame && activeGame.tsCommunity && melonMod && config && config.gameFolder && !config.melonLoader && (
               <div className="notice"><span className="notice-label">MELONLOADER</span><span>{t('melon.text')}</span><button className="text-btn" onClick={installMelonLoader}>{t('melon.install')}</button></div>
             )}
@@ -857,9 +919,10 @@ export default function App() {
             ) : items.length ? (
               <>
                 <div className="section-head big">
-                  <div><span className="section-kicker">{t('catalog.eyebrow')}</span><h2>{t('nav.mods')}</h2></div>
+                  <div><span className="section-kicker">{source === 'subscriptions' ? 'mod.io' : t('catalog.eyebrow')}</span><h2>{source === 'subscriptions' ? t('modio.subscriptions') : t('nav.mods')}</h2></div>
                   <span className="section-count mono">{String(items.length).padStart(2, '0')}</span>
                 </div>
+                {source === 'subscriptions' && <p className="subscriptions-hint">{t('modio.subscriptionsHint')}</p>}
                 <div className="card-grid">
                   {items.slice(0, visibleCount).map((m, i) => (
                     <ModCard
@@ -883,6 +946,10 @@ export default function App() {
                 </div>
                 {items.length > visibleCount && <div className="load-more"><button className="tool-btn" onClick={() => setVisibleCount((v) => v + 48)}>{t('feed.loadMore', { shown: Math.min(48, items.length - visibleCount), left: items.length - visibleCount })}</button></div>}
               </>
+            ) : source === 'subscriptions' && modioSubscribed.length === 0 ? (
+              <div className="empty"><div className="empty-icon"><Icon name="check" size={28} /></div><h3>{t('modio.subscriptions')}</h3><p>{t('modio.noSubscriptions')}</p><button className="tool-btn" onClick={() => setSource('modio')}>{t('source.modio')}</button></div>
+            ) : source === 'subscriptions' ? (
+              <div className="empty"><div className="empty-icon"><Icon name="search" size={28} /></div><h3>{t('modio.subscriptions')}</h3><p>{t('empty.text')}</p><button className="tool-btn" onClick={() => setQuery('')}>{t('empty.reset')}</button></div>
             ) : (
               <div className="empty"><div className="empty-icon"><Icon name="search" size={28} /></div><h3>{t('empty.title')}</h3><p>{t('empty.text')}</p><button className="tool-btn" onClick={() => { setQuery(''); setSource('all'); }}>{t('empty.reset')}</button></div>
             )}
@@ -920,15 +987,19 @@ export default function App() {
                       <div className="card-body"><h3 className="card-title">{r.name}</h3><p className="card-by">{r.owner || '—'}</p><div className="card-tags"><span>{t('installed.version', { version: r.version || '—' })}</span><span className={r.disabled ? 'state-off' : 'state-on'}>{r.disabled ? t('installed.disabled') : t('installed.active')}</span></div></div>
                       <div className="card-actions">
                         <button className="mini-btn" onClick={() => doToggle(r.key)} title={r.disabled ? t('common.enable') : t('common.disable')}><Icon name="off" size={14} />{r.disabled ? t('common.enable') : t('common.disable')}</button>
-                        {r.source === 'modio' && (
-                          <button
-                            className={`mini-btn modio-unsubscribe ${modioSubscribedSet.has(String(r.id)) ? 'on' : ''}`}
-                            onClick={() => setModioSubscription({ ...r, source: 'modio', id: r.id }, false)}
-                            title={t('modio.unsubscribe')}
-                          >
-                            <Icon name="close" size={14} />{t('modio.unsubscribe')}
-                          </button>
-                        )}
+                        {r.source === 'modio' && (() => {
+                          const subscribed = modioSubscribedSet.has(String(r.id));
+                          const label = subscribed ? t('modio.unsubscribe') : t('modio.subscribe');
+                          return (
+                            <button
+                              className={`mini-btn modio-unsubscribe ${subscribed ? 'on' : ''}`}
+                              onClick={() => setModioSubscription({ ...r, source: 'modio', id: r.id }, !subscribed)}
+                              title={label}
+                            >
+                              <Icon name={subscribed ? 'close' : 'plus'} size={14} />{label}
+                            </button>
+                          );
+                        })()}
                         <button className="mini-btn" onClick={() => openFolder(r)} title={t('common.folder')}><Icon name="folder" size={14} />{t('common.folder')}</button>
                         <button className="mini-btn danger" onClick={() => doUninstall(r.key)} title={t('common.delete')}><Icon name="trash" size={14} /></button>
                       </div>
@@ -978,6 +1049,10 @@ export default function App() {
           onModioEmailRequest={modioEmailRequest}
           onModioEmailExchange={modioEmailExchange}
           onModioCheckKey={checkModioKey}
+          onModioRevealApiKey={async () => {
+            if (!api || !api.modioRevealApiKey) return '';
+            try { return String(await api.modioRevealApiKey() || ''); } catch (_) { return ''; }
+          }}
           onModioLogout={modioLogout}
           onResetSeen={async () => { await changeConfig({ firstSeen: {}, onboarded: false }); toast(t('toast.done'), t('toast.markersReset'), 'info'); }}
           onForceRefresh={async () => { await sync(true); setSettings(false); toast(t('toast.done'), t('toast.catalogUpdated'), 'good'); }}
@@ -997,7 +1072,14 @@ export default function App() {
         </div>
       )}
 
-      <InstallTray queue={queue} log={log} open={trayOpen} setOpen={setTrayOpen} t={t} />
+      <InstallTray
+        queue={queue}
+        log={log}
+        open={trayOpen}
+        setOpen={setTrayOpen}
+        onCancel={(key) => { if (api && api.cancelInstall) api.cancelInstall(key).catch(() => {}); }}
+        t={t}
+      />
       {config && !config.welcomed && <Welcome onDone={() => changeConfig({ welcomed: true })} t={t} />}
       <UpdatePanel info={appUpdate} percent={updatePercent} busy={updateBusy} onClose={() => setAppUpdate(null)} onInstall={installAppUpdate} t={t} />
 

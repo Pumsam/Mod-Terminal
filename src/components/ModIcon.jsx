@@ -16,28 +16,28 @@ export default function ModIcon({ mod, large = false }) {
 
   useEffect(() => {
     setFailed(false);
+    setSrc((url && cache.get(url)) || '');
     if (!url) { setSrc(''); return undefined; }
     if (cache.has(url)) {
       const local = cache.get(url);
-      setSrc(local || '');
-      setFailed(!local);
-      return undefined;
+      if (local) { setSrc(local); return undefined; }
+      cache.delete(url);
     }
     let alive = true;
     const bridge = window.terminal;
     if (!bridge) { setFailed(true); return undefined; }
     bridge.assets([{ url, key: mod.key }]).then((res) => {
       const local = (res && res[0]) || '';
-      cache.set(url, local);
+      if (local) cache.set(url, local); else cache.delete(url);
       if (alive) { setSrc(local); setFailed(!local); }
     }).catch(() => {
-      cache.set(url, '');
+      cache.delete(url);
       if (alive) setFailed(true);
     });
     return () => { alive = false; };
   }, [url, mod.key]);
 
-  if (src) return <img src={src} alt="" onError={() => setFailed(true)} />;
+  if (src) return <img src={src} alt="" onError={() => { cache.delete(url); setSrc(''); setFailed(true); }} />;
   const hue = [...String(mod.name || '?')].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 360;
   return (
     <div
