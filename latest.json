@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.1/Mod-Terminal-Setup-1.3.1.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.1/Mod-Terminal-Setup-1.3.1.exe",
   "assetName": "Mod-Terminal-Setup-1.3.1.exe",
-  "sha256": "304e14cd5518fbbdd7ab42b6693d8ef7ac9c6647b7229a79452b71aef0f8d5a0",
-  "signature": "rwTEu9z4C8BpuoCbVkT9/NUoEt9pI5vRkUKyU1IkG5XTd9cjMPf2EwIFSnukG/95EAn3vNr+CVpWJhT0S6BCCQ==",
-  "notes": "1.3.1 - full visual upgrade; reliability fixes for mod.io rate limiting (429) with retry + stale-cache fallback; README + docs."
+  "sha256": "cd8410fdb521f8e449984beec44b3ce6372753e0eabcde80ddd2f3fa81284582",
+  "signature": "JM8YspufOIctY3llrkmzF4tUDGPKRsoxoD5gryhEmo7lgZAb+6pZzigpb+DMxAGt1qIamJwzvxb2Prbdyge9Bg==",
+  "notes": "1.3.1 - complete visual upgrade; mod.io Subscriptions + reversible unsubscribe; saved key reveal; per-mod cancellation; 429 + update reliability; fixed CSP/images; repo screenshots. Full tests + packaged build verified."
 }
