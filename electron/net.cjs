@@ -7,11 +7,31 @@ const { pipeline } = require('stream/promises');
 
 const UA = 'BONELAB-MOD-TERMINAL/1.0 (+desktop)';
 
-async function fetchJson(url, options = {}) {
+// Transient statuses that are worth retrying. 429 (rate limited) is the most
+// common one: mod.io returns it during bursty catalog refreshes.
+const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Honour a Retry-After header (seconds or HTTP date) but never wait absurdly
+// long; clamp to a sane ceiling so the UI does not appear frozen.
+function retryAfterMs(res) {
+  const raw = res.headers && res.headers.get && res.headers.get('retry-after');
+  if (!raw) return 0;
+  const asNum = Number(raw);
+  if (Number.isFinite(asNum) && asNum >= 0) return Math.min(asNum * 1000, 15000);
+  const asDate = Date.parse(raw);
+  if (Number.isFinite(asDate)) return Math.min(Math.max(0, asDate - Date.now()), 15000);
+  return 0;
+}
+
+async function fetchJsonOnce(url, options) {
+  const method = String(options.method || 'GET').toUpperCase();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeout || 30000);
   try {
-    const method = String(options.method || 'GET').toUpperCase();
     const res = await fetch(url, {
       method,
       headers: Object.assign({ 'User-Agent': UA, Accept: 'application/json' }, options.headers || {}),
@@ -31,12 +51,37 @@ async function fetchJson(url, options = {}) {
       err.status = res.status;
       err.errorRef = details && details.error && details.error.error_ref;
       err.response = details;
+      err.retryAfterMs = retryAfterMs(res);
       throw err;
     }
     if (!text.trim()) return null;
     return JSON.parse(text);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function fetchJson(url, options = {}) {
+  // Retries are only safe for idempotent requests; POSTs (login, subscribe)
+  // are never retried automatically to avoid duplicate side effects.
+  const method = String(options.method || 'GET').toUpperCase();
+  const retryable = method === 'GET' || method === 'HEAD';
+  const maxRetries = retryable ? Math.max(0, Number(options.retries ?? 2)) : 0;
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await fetchJsonOnce(url, options);
+    } catch (err) {
+      const status = err && err.status;
+      const canRetry = retryable
+        && attempt < maxRetries
+        && (RETRYABLE_STATUS.has(status) || !status);
+      if (!canRetry) throw err;
+      const backoff = err.retryAfterMs
+        || Math.min(4000, 400 * 2 ** attempt) + Math.floor(Math.random() * 250);
+      await sleep(backoff);
+      attempt += 1;
+    }
   }
 }
 
@@ -110,12 +155,24 @@ function cachePath(name) {
 
 async function cachedJson(name, ttlMs, producer) {
   const file = cachePath(name);
+  let stale = null;
   try {
     const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-    if (Date.now() - raw._at < ttlMs && raw.data) return { data: raw.data, fresh: true, at: raw._at };
+    if (raw && raw.data) {
+      stale = { data: raw.data, at: raw._at };
+      if (Date.now() - raw._at < ttlMs) return { data: raw.data, fresh: true, at: raw._at };
+    }
   } catch (_) { /* stale or missing */ }
-  const data = await producer();
-  fs.writeFileSync(file, JSON.stringify({ _at: Date.now(), data }));
+  let data;
+  try {
+    data = await producer();
+  } catch (err) {
+    // Network failure or rate limit (e.g. mod.io 429): serving the last good
+    // snapshot is far better than showing an empty catalog. Mark it stale.
+    if (stale) return { data: stale.data, fresh: false, at: stale.at, stale: true };
+    throw err;
+  }
+  try { fs.writeFileSync(file, JSON.stringify({ _at: Date.now(), data })); } catch (_) { /* read-only fs */ }
   return { data, fresh: false, at: Date.now() };
 }
 

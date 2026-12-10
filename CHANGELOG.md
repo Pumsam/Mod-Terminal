@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.1 — visual upgrade + reliability
+
+### Interface
+- Full visual upgrade: deeper layered surfaces, gradient accents, refined masthead/hero/toolbar, richer card/live states, library + game sheets, settings + detail panels, toasts + transfers + lightbox, confirm/update/welcome dialogs, filters + profiles + summaries; smoother micro-animations; improved scrollbars, focus-visible, typography and spacing; responsive refinements; `prefers-reduced-motion`.
+- README rewritten: badges, icons, tables, bilingual RU/EN, troubleshooting, security notes, screenshot placeholders, release links for `v1.3.1` / `Mod-Terminal-Setup-1.3.1.exe`; repository topics + homepage metadata on GitHub.
+- App version bumped to `1.3.1`.
+
+### Reliability / bug fixes
+- `fetchJson` now retries transient `429` / `502` / `503` / `504` and network failures for idempotent `GET`/`HEAD` requests with exponential backoff, jitter, `Retry-After`, clamped waits and per-attempt timeouts. `POST` requests (login, subscribe, etc.) are never retried automatically to avoid duplicate side effects.
+- `cachedJson` serves the last good cached snapshot when a refresh fails (e.g. mod.io rate limiting / network error) instead of emptying the catalog; cache write failures are tolerated, malformed cache is recovered.
+- Added regression test `scripts/test-net-retry.cjs` (wired into `npm test`).
+
+### Release verification
+- Full test suite, production build, packaged Windows release `Mod-Terminal-Setup-1.3.1.exe`, SHA-256 checksums `SHA256SUMS`, `VERIFICATION.md`, Ed25519-signed `latest.json`, public GitHub release `v1.3.1`, version checks.
+
+### Notes
+- Update signing key was re-created for this release because no previous private key was available; already-installed `1.3.0` users need a one-time manual install of `1.3.1`. After that, signed auto-updates continue.
+- Known limitation: OS-level Windows Authenticode requires an external trusted certificate; app-level Ed25519 + SHA-256 + trusted-source verification is not a claim of SmartScreen trust. No telemetry.
+
 ## 1.3.0 — ready release
 
 ### Security and correctness

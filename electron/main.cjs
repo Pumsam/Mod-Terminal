@@ -321,7 +321,7 @@ async function fillGameIcons() {
 
 const UPDATE_REPOSITORY = 'https://github.com/Pumsam/Mod-Terminal';
 const UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MCowBQYDK2VwAyEAlnxlLIt20h+GQO7G8sI0JqFqnQkJm/Xdo2nZ8r0KsWg=
+MCowBQYDK2VwAyEAw7b6KJCd/gUQ5neogSKbZCvYQUsXpMRXAub4YRCMvuY=
 -----END PUBLIC KEY-----`;
 
 function canonicalUpdatePayload(version, installerUrl, sha256) {
