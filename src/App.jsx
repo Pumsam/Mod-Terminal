@@ -8,6 +8,7 @@ import InstallTray from './components/InstallTray';
 import Welcome from './components/Welcome';
 import Lightbox from './components/Lightbox';
 import UpdatePanel from './components/UpdatePanel';
+import LaunchOverlay from './components/LaunchOverlay';
 import { clock, formatCount, formatBytes } from './lib/format';
 import { useGameTheme } from './lib/gameTheme';
 import { makeT } from './lib/i18n';
@@ -67,6 +68,7 @@ export default function App() {
   const [gamesVisible, setGamesVisible] = useState(60);
   const [profileName, setProfileName] = useState('');
   const [appUpdate, setAppUpdate] = useState(null);
+  const [launchOverlay, setLaunchOverlay] = useState('');
   const [updateBusy, setUpdateBusy] = useState(false);
   const [updatePercent, setUpdatePercent] = useState(-1);
   const [modioSubscribed, setModioSubscribed] = useState([]);
@@ -334,6 +336,8 @@ export default function App() {
     : rawMioError === 'MODIO_KEY_MISSING' ? null
       : rawMioError === 'MODIO_LOGIN_REQUIRED' && !!(config && config.apiKeySet) ? null : rawMioError;
   const mioErrorDetail = mioError && errors.mioDetail ? String(errors.mioDetail) : '';
+  const mioNoticeText = mioError === 'MODIO_KEY_MISSING' ? t('mio.keyMissing')
+    : mioErrorDetail || (mioError === 'MODIO_GAME_UNAVAILABLE' ? t('mio.gameUnavailable') : `mod.io: ${mioError}`);
 
   const melonMod = useMemo(() => {
     const list = (catalog.ts && catalog.ts.items) || [];
@@ -650,7 +654,14 @@ export default function App() {
   const launch = async () => {
     if (!api) return;
     const r = await api.launchGame();
-    toast(r.ok ? t('toast.launching') : t('toast.launchFailed'), r.ok ? t('toast.launched') : r.error, r.ok ? 'good' : 'bad');
+    const gameName = String((activeGame && activeGame.name) || (config && config.activeGameName) || '').trim()
+      || t('header.launch');
+    if (!r.ok) toast(t('toast.launchFailed'), r.error, 'bad');
+    else {
+      toast(t('toast.launching'), t('toast.launched', { game: gameName }), 'good');
+      setLaunchOverlay(gameName);
+      setTimeout(() => setLaunchOverlay(''), 2600);
+    }
   };
 
   const checkAppUpdate = useCallback(async (announce = false) => {
@@ -915,10 +926,7 @@ export default function App() {
             {mioError && (
               <div className="notice">
                 <span className="notice-label">mod.io</span>
-                <span>
-                  {mioError === 'MODIO_KEY_MISSING' ? t('mio.keyMissing') : mioError === 'MODIO_GAME_UNAVAILABLE' ? t('mio.gameUnavailable') : `mod.io: ${mioError}`}
-                  {mioErrorDetail && <small className="mio-error-detail"> {mioErrorDetail}</small>}
-                </span>
+                <span>{mioNoticeText}</span>
                 <button className="text-btn" onClick={() => setSettings(true)}>{t('mio.openSettings')}</button>
               </div>
             )}
@@ -1094,6 +1102,7 @@ export default function App() {
       />
       {config && !config.welcomed && <Welcome onDone={() => changeConfig({ welcomed: true })} t={t} />}
       <UpdatePanel info={appUpdate} percent={updatePercent} busy={updateBusy} onClose={() => setAppUpdate(null)} onInstall={installAppUpdate} t={t} />
+      <LaunchOverlay game={launchOverlay} onClose={() => setLaunchOverlay('')} t={t} />
 
       {gallery && <Lightbox images={gallery.images} index={gallery.index} onClose={() => setGallery(null)} onChange={(i) => setGallery((g) => ({ ...g, index: i }))} t={t} />}
 

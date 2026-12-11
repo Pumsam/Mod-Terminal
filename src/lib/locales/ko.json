@@ -107,7 +107,7 @@
   "toast.pickManually": "폴더를 수동으로 선택하세요",
   "toast.launching": "게임 출시",
   "toast.launchFailed": "실행 실패",
-  "toast.launched": "본랩 출시",
+  "toast.launched": "실행됨: {game}",
   "toast.updateAvailable": "관리자 업데이트",
   "toast.updateVersion": "버전 {version}을 사용할 수 있습니다.",
   "toast.updateCheck": "업데이트",

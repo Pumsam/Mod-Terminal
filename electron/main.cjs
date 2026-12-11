@@ -819,6 +819,37 @@ function modioError(error) {
   return raw;
 }
 
+function modioCatalogError(error) {
+  const raw = redactSecrets((error && error.message) || String(error || 'MODIO_ERROR'));
+  const status = Number(error && error.status || 0);
+  const ref = Number(error && (error.errorRef || error.error_ref ||
+    (error.response && error.response.error && error.response.error.error_ref)) || 0);
+  if (status === 429 || status === 502 || status === 503 || status === 504
+      || ref === 11008 || ref === 11009 || /too many requests|ratelimit/i.test(raw)) {
+    return {
+      code: 'MODIO_RATE_LIMITED',
+      detail: tr(
+        'mod.io is rate limiting requests. Wait 2–5 minutes, then retry the catalog.',
+        'mod.io временно ограничивает запросы. Подождите 2–5 минут и попробуйте обновить каталог снова.'),
+    };
+  }
+  if (status === 401 || status === 403 || status === 404 || ref === 14000 || /14000|invalid key|not authorized/i.test(raw)) {
+    return {
+      code: 'MODIO_GAME_UNAVAILABLE',
+      detail: tr(
+        'This API key has no read access to this game on mod.io. Create a key for this game or use the Thunderstore tab.',
+        'Этот API-ключ не имеет доступа к модам этой игры на mod.io. Создай ключ для этой игры или открой вкладку Thunderstore.'),
+    };
+  }
+  if (/timeout|aborted|closed|fetch failed|network/i.test(raw) || status === 0) {
+    return {
+      code: 'MODIO_UNAVAILABLE',
+      detail: tr('mod.io did not answer in time. Try again in a minute.', 'mod.io не ответил вовремя. Попробуйте ещё раз через минуту.'),
+    };
+  }
+  return { code: 'MODIO_ERROR', detail: raw.slice(0, 500) };
+}
+
 function modioAuth() {
   return {
     apiKey: String(store.get('apiKey') || '').trim(),
@@ -1736,9 +1767,10 @@ function registerHandlers() {
               send('catalog:updated', catalogSnapshot());
             })
             .catch((e) => {
-              errors.mio = 'MODIO_GAME_UNAVAILABLE';
-              errors.mioDetail = modioError(e);
-              line(`${tr('SYNC', 'СИНХРОНИЗАЦИЯ')}  mod.io: ${e.message}`, 'bad');
+              const classified = modioCatalogError(e);
+              errors.mio = classified.code;
+              errors.mioDetail = classified.detail;
+              line(`${tr('SYNC', 'СИНХРОНИЗАЦИЯ')}  mod.io: ${classified.detail}`, 'bad');
             }));
         }
         if (!catalogState.tags.length) {

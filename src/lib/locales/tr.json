@@ -107,7 +107,7 @@
   "toast.pickManually": "Klasörü manuel olarak seçin",
   "toast.launching": "Oyun başlatılıyor",
   "toast.launchFailed": "Başlatma başarısız oldu",
-  "toast.launched": "BONELAB piyasaya sürüldü",
+  "toast.launched": "Başlatıldı: {game}",
   "toast.updateAvailable": "Yönetici güncellemesi",
   "toast.updateVersion": "Sürüm {version} mevcut",
   "toast.updateCheck": "Güncelleme",

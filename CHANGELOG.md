@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.3 — correct launch game + clearer mod.io + launch theatre
+
+- Fixed launch toast: no longer hardcoded `BONELAB`; it now shows the **selected game name** in all 13 languages (`Launched: {game}`).
+- Added a short cinematic **Launch Overlay** with the selected game name, animated glyph/rings/progress; respects motion level and reduced-motion.
+- Fixed duplicated/incorrect mod.io notice: catalog errors are now classified (rate limit / invalid key / unavailable) and show **one** accurate message instead of a generic “invalid key for this game” text combined with a login rate-limit message.
+- Extra polish: animated brand wordmark, launch button beam, section underlines, notice-label pulse, card title hover, install-button sheen.
+- Full tests, build, runtime check, packaged smoke verified.
+
 ## 1.3.2 — signature motion + type systems
 
 - **Full interface refresh:** new layered atmosphere (aurora ambients, drifting grid, scan sweep), spring-eased hover/focus/active states, hero gradient title + orbit animations, staggered card entrance, richer mod/library/game cards, animated progress bars, spring toasts/transfers, blur-in sheets/dialogs, icon pops, pulsing live badges and badges with animated gradient accents.

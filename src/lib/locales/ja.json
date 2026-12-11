@@ -107,7 +107,7 @@
   "toast.pickManually": "フォルダーを手動で選択する",
   "toast.launching": "ゲームの起動",
   "toast.launchFailed": "起動に失敗しました",
-  "toast.launched": "ボーンラボ発売",
+  "toast.launched": "起動: {game}",
   "toast.updateAvailable": "マネージャーの更新",
   "toast.updateVersion": "バージョン {version} が利用可能です",
   "toast.updateCheck": "アップデート",

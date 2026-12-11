@@ -107,7 +107,7 @@
   "toast.pickManually": "Виберіть папку вручну",
   "toast.launching": "Запуск гри",
   "toast.launchFailed": "Не вдалося запустити",
-  "toast.launched": "BONELAB запущено",
+  "toast.launched": "Запущено: {game}",
   "toast.updateAvailable": "Оновлення менеджера",
   "toast.updateVersion": "Доступна версія {version}",
   "toast.updateCheck": "оновлення",

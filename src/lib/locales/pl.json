@@ -107,7 +107,7 @@
   "toast.pickManually": "Wybierz folder ręcznie",
   "toast.launching": "Uruchamianie gry",
   "toast.launchFailed": "Uruchomienie nie powiodło się",
-  "toast.launched": "Uruchomiono firmę BONELAB",
+  "toast.launched": "Uruchomiono: {game}",
   "toast.updateAvailable": "Aktualizacja menedżera",
   "toast.updateVersion": "Dostępna jest wersja {version}",
   "toast.updateCheck": "Aktualizacja",

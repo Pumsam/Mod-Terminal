@@ -107,7 +107,7 @@
   "toast.pickManually": "手动选择文件夹",
   "toast.launching": "启动游戏",
   "toast.launchFailed": "启动失败",
-  "toast.launched": "BONELAB 推出",
+  "toast.launched": "已启动：{game}",
   "toast.updateAvailable": "经理更新",
   "toast.updateVersion": "版本 {version} 可用",
   "toast.updateCheck": "更新",

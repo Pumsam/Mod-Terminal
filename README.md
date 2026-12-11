@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.2">
-    <img alt="Version" src="https://img.shields.io/badge/version-1.3.2-6C5CE7?style=for-the-badge&logo=github&logoColor=white">
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.3">
+    <img alt="Version" src="https://img.shields.io/badge/version-1.3.3-6C5CE7?style=for-the-badge&logo=github&logoColor=white">
   </a>
   <a href="https://github.com/Pumsam/Mod-Terminal/releases/latest">
     <img alt="Latest release" src="https://img.shields.io/github/v/release/Pumsam/Mod-Terminal?style=for-the-badge&label=latest&color=00B894">
@@ -80,7 +80,7 @@
 
 | Шаг | Действие |
 |:---:|---|
-| **1** | Скачай **[`Mod-Terminal-Setup-1.3.2.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.2). |
+| **1** | Скачай **[`Mod-Terminal-Setup-1.3.3.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.3/Mod-Terminal-Setup-1.3.3.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.3). |
 | **2** | Запусти установщик — выбери **язык** и **папку**. Дальше он сделает всё сам, ярлык появится на рабочем столе. |
 | **3** | Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**. |
 
@@ -95,7 +95,7 @@
 | 🎮 | **Быстрые игры** | До 15 игр в ленте; любую игру можно убрать крестиком. |
 | 👤 | **Профили и запуск** | Профили, запуск игры, проверка обновлений самих модов и менеджера. |
 | 🌍 | **13 языков** | Перевод описания мода — **только по кнопке**, автоматически ничего не отправляется. |
-| 🎨 | **Шрифты + анимации** | 6 локальных шрифтовых наборов; уровни анимации Full / Calm / Off; поддержка уменьшенного движения. |
+| 🎨 | **Шрифты + анимации** | 6 локальных шрифтовых наборов; уровни анимации Full / Calm / Off; кинематографичный запуск игры; поддержка уменьшенного движения. |
 | 🔄 | **Автообновление** | Ставится кнопкой; файл проверяется подписью и контрольной суммой (SHA-256). |
 
 ### 🔑 mod.io: ключ и вход
@@ -152,7 +152,7 @@
 
 | Step | Action |
 |:---:|---|
-| **1** | Download **[`Mod-Terminal-Setup-1.3.2.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.2). |
+| **1** | Download **[`Mod-Terminal-Setup-1.3.3.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.3/Mod-Terminal-Setup-1.3.3.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.3). |
 | **2** | Run the installer — pick a **language** and a **folder**. A desktop shortcut appears. |
 | **3** | Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**. |
 
@@ -167,7 +167,7 @@
 | 🎮 | **Quick games** | Up to 15 games in the list, each removable with the × button. |
 | 👤 | **Profiles & launch** | Profiles, launching the game, update checks for both mods and the manager. |
 | 🌍 | **13 languages** | Descriptions are translated **only when you press Translate** — nothing is sent automatically. |
-| 🎨 | **Fonts + motion** | Six bundled local type systems; Full / Calm / Off motion levels; reduced-motion aware. |
+| 🎨 | **Fonts + motion** | Six bundled local type systems; Full / Calm / Off motion levels; cinematic launch overlay; reduced-motion aware. |
 | 🔄 | **Self-update** | Installed with a button; the file is verified with a signature and SHA-256 checksum. |
 
 ### 🔑 mod.io: key and login

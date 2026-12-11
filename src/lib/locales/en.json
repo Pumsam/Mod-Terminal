@@ -115,7 +115,7 @@
   "toast.pickManually": "Choose the folder manually",
   "toast.launching": "Launching game",
   "toast.launchFailed": "Launch failed",
-  "toast.launched": "BONELAB launched",
+  "toast.launched": "Launched: {game}",
   "toast.updateAvailable": "Manager update",
   "toast.updateVersion": "Version {version} is available",
   "toast.updateCheck": "Update",
