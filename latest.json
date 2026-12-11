@@ -1,9 +1,9 @@
 {
-  "version": "1.3.1",
-  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.1/Mod-Terminal-Setup-1.3.1.exe",
-  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.1/Mod-Terminal-Setup-1.3.1.exe",
-  "assetName": "Mod-Terminal-Setup-1.3.1.exe",
-  "sha256": "cd8410fdb521f8e449984beec44b3ce6372753e0eabcde80ddd2f3fa81284582",
-  "signature": "JM8YspufOIctY3llrkmzF4tUDGPKRsoxoD5gryhEmo7lgZAb+6pZzigpb+DMxAGt1qIamJwzvxb2Prbdyge9Bg==",
-  "notes": "1.3.1 - complete visual upgrade; mod.io Subscriptions + reversible unsubscribe; saved key reveal; per-mod cancellation; 429 + update reliability; fixed CSP/images; repo screenshots. Full tests + packaged build verified."
+  "version": "1.3.2",
+  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe",
+  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe",
+  "assetName": "Mod-Terminal-Setup-1.3.2.exe",
+  "sha256": "6b70cb280bd3ce4b93520d6622772cce1f27150eb4715945c0ef9df05377698c",
+  "signature": "c+VCFKGuHuawuDJviwFYIA4sAQc4VP3t60Me6qMk29M42Y7HVMXHTwf0N1BgU3t/d0ZE2mJKEdKsL+h4G1VBAw==",
+  "notes": "1.3.2 - signature motion system: full UI refresh, six local type presets, motion levels, new screenshots. All previous mod.io/cancel/reliability fixes retained."
 }
