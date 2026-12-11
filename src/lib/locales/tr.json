@@ -322,5 +322,18 @@
   "modio.subscriptions": "Abonelikler",
   "modio.subscriptionsHint": "mod.io’da abone olduğunuz modlar. Aboneliği iptal edin veya geri yükleyin.",
   "modio.noSubscriptions": "Henüz aktif mod.io aboneliğiniz yok.",
-  "tray.canceled": "İptal edildi"
+  "tray.canceled": "İptal edildi",
+  "settings.font": "Yazı tipi sistemi",
+  "settings.fontHint": "Bir yazı tipi sistemi seçin. Tüm fontlar yerel — ağ isteği yok.",
+  "settings.motion": "Animasyon",
+  "settings.motionHint": "Tam, sakin veya kapalı. Sistemdeki hareketi azalt tercihi her zaman önceliklidir.",
+  "settings.motionFull": "Tam",
+  "settings.motionCalm": "Sakin",
+  "settings.motionOff": "Kapalı",
+  "fontPreset.terminal": "Terminal",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "Eş aralıklı",
+  "fontPreset.system": "Sistem"
 }

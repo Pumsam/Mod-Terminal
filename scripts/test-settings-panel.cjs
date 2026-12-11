@@ -79,9 +79,15 @@ async function run() {
     assert.ok(appSource.includes('onModioConnectToken={modioConnectToken}'), 'manual token login is wired');
     assert.ok(appSource.includes('onModioEmailRequest={modioEmailRequest}'), 'email code request is wired');
     assert.ok(appSource.includes('onModioEmailExchange={modioEmailExchange}'), 'email code exchange is wired');
+    assert.ok(appSource.includes('fontPresetStyle(config && config.fontPreset)'), 'root font variables follow the saved preset');
+    assert.ok(appSource.includes("'motion-off'") && appSource.includes("'motion-calm'"), 'motion level is applied to app shell');
     assert.ok(appSource.includes("{r.source === 'modio' && (() => {"), 'every installed mod.io mod gets a subscription action');
     assert.ok(appSource.includes('const subscribed = modioSubscribedSet.has(String(r.id));'), 'installed subscription state is reactive');
     assert.ok(appSource.includes('setModioSubscription({ ...r, source: \'modio\', id: r.id }, !subscribed)'), 'installed button can unsubscribe and re-subscribe');
+    assert.ok(source.includes('font-grid'), 'font preset chooser is rendered');
+    assert.ok(source.includes('FONT_PRESETS.map('), 'all curated type systems are offered');
+    assert.ok(source.includes("'--font'"), 'interface font variable is set');
+    assert.ok(source.includes('segmented-btn'), 'motion level selector is rendered');
 
     const connectedHtml = renderToString(React.createElement(SettingsPanel, {
       config: {

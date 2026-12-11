@@ -322,5 +322,18 @@
   "modio.subscriptions": "Assinaturas",
   "modio.subscriptionsHint": "Mods aos quais você está inscrito no mod.io. Cancele ou restaure sua inscrição.",
   "modio.noSubscriptions": "Você ainda não tem assinaturas ativas no mod.io.",
-  "tray.canceled": "Cancelado"
+  "tray.canceled": "Cancelado",
+  "settings.font": "Sistema tipográfico",
+  "settings.fontHint": "Escolha um sistema de fontes. Todas são locais — sem requisições de rede.",
+  "settings.motion": "Animação",
+  "settings.motionHint": "Completa, suave ou desativada. A preferência do sistema de reduzir movimento sempre vence.",
+  "settings.motionFull": "Completa",
+  "settings.motionCalm": "Suave",
+  "settings.motionOff": "Desativada",
+  "fontPreset.terminal": "Terminal",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "Monoespaço",
+  "fontPreset.system": "Sistema"
 }

@@ -322,5 +322,18 @@
   "modio.subscriptions": "订阅",
   "modio.subscriptionsHint": "你在 mod.io 上订阅的模组。可取消订阅或恢复订阅。",
   "modio.noSubscriptions": "暂时没有活跃的 mod.io 订阅。",
-  "tray.canceled": "已取消"
+  "tray.canceled": "已取消",
+  "settings.font": "字体方案",
+  "settings.fontHint": "选择字体方案。所有字体均内置，不会发起网络请求。",
+  "settings.motion": "动效",
+  "settings.motionHint": "完整、舒缓或关闭。系统的“减少动态效果”设置始终优先。",
+  "settings.motionFull": "完整",
+  "settings.motionCalm": "舒缓",
+  "settings.motionOff": "关闭",
+  "fontPreset.terminal": "终端",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "等宽",
+  "fontPreset.system": "系统"
 }

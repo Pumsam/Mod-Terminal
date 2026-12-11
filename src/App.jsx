@@ -11,6 +11,7 @@ import UpdatePanel from './components/UpdatePanel';
 import { clock, formatCount, formatBytes } from './lib/format';
 import { useGameTheme } from './lib/gameTheme';
 import { makeT } from './lib/i18n';
+import { fontPresetStyle } from './lib/fonts';
 
 const api = window.terminal;
 
@@ -77,6 +78,16 @@ export default function App() {
 
   // При смене языка старые переводы не должны оставаться на экране.
   useEffect(() => { setDescriptions({}); }, [lang]);
+
+  // Type presets are CSS variables on :root so body + overlays update too.
+  useEffect(() => {
+    const root = document.documentElement;
+    const style = fontPresetStyle(config && config.fontPreset);
+    for (const [name, value] of Object.entries(style)) root.style.setProperty(name, value);
+    return () => {
+      for (const name of Object.keys(style)) root.style.removeProperty(name);
+    };
+  }, [config && config.fontPreset]);
 
   const toast = useCallback((title, text, tone = 'info') => {
     const id = Math.random().toString(36).slice(2);
@@ -695,8 +706,9 @@ export default function App() {
   const selectedRec = installed[selected] || null;
 
   return (
-    <div className="app-shell" style={themeStyle}>
-      <div className="ambient ambient-a" /><div className="ambient ambient-b" />
+    <div className={`app-shell ${config && config.motion === 'off' ? 'motion-off' : config && config.motion === 'calm' ? 'motion-calm' : ''}`} style={themeStyle}>
+      <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
+      <div className="hero-scan" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
       <header className="masthead">

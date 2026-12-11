@@ -20,6 +20,8 @@ function safeStorageRef() {
 }
 
 const SECRET_KEYS = ['apiKey', 'modioToken', 'modioRefreshToken'];
+const FONT_PRESET_IDS = new Set(['terminal', 'inter', 'grotesk', 'orbitron', 'mono', 'system']);
+const MOTION_IDS = new Set(['full', 'calm', 'off']);
 
 function setApp(app) {
   appRef = app;
@@ -144,6 +146,8 @@ function defaults() {
     modioUser: '',
     language: 'en',
     languageExplicit: false,
+    fontPreset: 'terminal',
+    motion: 'full',
     games: [legacyGame()],
     activeGame: '',
     profiles: [],
@@ -245,6 +249,8 @@ function init() {
   delete stored.prototype;
 
   config = Object.assign(base, stored);
+  if (!FONT_PRESET_IDS.has(config.fontPreset)) config.fontPreset = base.fontPreset;
+  if (!MOTION_IDS.has(config.motion)) config.motion = base.motion;
   if (!Array.isArray(config.games) || !config.games.length) config.games = [legacyGame()];
   if (legacyFolder) config.games[0].gameFolder = legacyFolder;
   if (legacyAsset) config.games[0].assetModsFolder = legacyAsset;

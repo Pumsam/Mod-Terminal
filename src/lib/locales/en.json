@@ -322,5 +322,18 @@
   "modio.subscriptions": "Subscriptions",
   "modio.subscriptionsHint": "Mods you are subscribed to on mod.io. Unsubscribe or restore your subscription.",
   "modio.noSubscriptions": "You have no active mod.io subscriptions yet.",
-  "tray.canceled": "Cancelled"
+  "tray.canceled": "Cancelled",
+  "settings.font": "Type system",
+  "settings.fontHint": "Choose a type system. Every font is bundled locally — no network requests.",
+  "settings.motion": "Motion",
+  "settings.motionHint": "Full cinematic animation, calmer motion, or none. Reduced-motion system preference always wins.",
+  "settings.motionFull": "Full",
+  "settings.motionCalm": "Calm",
+  "settings.motionOff": "Off",
+  "fontPreset.terminal": "Terminal",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "Monospace",
+  "fontPreset.system": "System"
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Icon from './Icons';
 import { LANGS } from '../lib/i18n';
+import { FONT_PRESETS, fontPresetStyle, normalizeFontPreset } from '../lib/fonts';
 
 const api = typeof window !== 'undefined' ? window.terminal : null;
 
@@ -336,6 +337,49 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
               <select className="plain-input" value={c.language || 'en'} onChange={(e) => onChange({ language: e.target.value })}>
                 {LANGS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
               </select>
+            </Field>
+          </div>
+
+          <div className="setting-section">
+            <h4>{t('settings.font')}</h4>
+            <Field label={t('settings.font')} hint={t('settings.fontHint')}>
+              <div className="font-grid">
+                {FONT_PRESETS.map((preset) => {
+                  const active = normalizeFontPreset(c.fontPreset).id === preset.id;
+                  const style = fontPresetStyle(preset.id);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`font-card ${active ? 'on' : ''}`}
+                      onClick={() => onChange({ fontPreset: preset.id })}
+                      aria-pressed={active}
+                    >
+                      <span className="font-card-sample" style={{ fontFamily: style['--font'] }}>Aa Bb 123</span>
+                      <span className="font-card-name">{t('fontPreset.' + preset.id)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </Field>
+          </div>
+
+          <div className="setting-section">
+            <h4>{t('settings.motion')}</h4>
+            <Field label={t('settings.motion')} hint={t('settings.motionHint')}>
+              <div className="segmented">
+                {['full', 'calm', 'off'].map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`segmented-btn ${(c.motion || 'full') === mode ? 'on' : ''}`}
+                    onClick={() => onChange({ motion: mode })}
+                    aria-pressed={(c.motion || 'full') === mode}
+                  >
+                    {t('settings.motion' + mode[0].toUpperCase() + mode.slice(1))}
+                  </button>
+                ))}
+              </div>
             </Field>
           </div>
 

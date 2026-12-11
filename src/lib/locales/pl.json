@@ -322,5 +322,18 @@
   "modio.subscriptions": "Subskrypcje",
   "modio.subscriptionsHint": "Mody, które subskrybujesz na mod.io. Anuluj lub przywróć subskrypcję.",
   "modio.noSubscriptions": "Nie masz jeszcze aktywnych subskrypcji mod.io.",
-  "tray.canceled": "Anulowano"
+  "tray.canceled": "Anulowano",
+  "settings.font": "System czcionek",
+  "settings.fontHint": "Wybierz system czcionek. Wszystkie są lokalne — bez zapytań sieciowych.",
+  "settings.motion": "Animacje",
+  "settings.motionHint": "Pełne, łagodne lub wyłączone. Ustawienie systemu „ogranicz ruch” zawsze ma pierwszeństwo.",
+  "settings.motionFull": "Pełne",
+  "settings.motionCalm": "Łagodne",
+  "settings.motionOff": "Wyłączone",
+  "fontPreset.terminal": "Terminal",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "Monospace",
+  "fontPreset.system": "Systemowy"
 }

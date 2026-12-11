@@ -12,7 +12,7 @@
 
 ### Как начать за 3 шага
 
-1. Скачай **`Mod-Terminal-Setup-1.3.1.exe`** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.1).
+1. Скачай **`Mod-Terminal-Setup-1.3.2.exe`** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.2).
 2. Запусти установщик, выбери язык и папку — дальше он сделает всё сам. Ярлык появится на рабочем столе.
 3. Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**.
 
@@ -72,7 +72,7 @@
 
 ### Get started in 3 steps
 
-1. Download **`Mod-Terminal-Setup-1.3.1.exe`** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.1).
+1. Download **`Mod-Terminal-Setup-1.3.2.exe`** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.2).
 2. Run the installer, pick a language and a folder. A desktop shortcut appears.
 3. Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**.
 

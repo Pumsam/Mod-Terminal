@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2 — signature motion + type systems
+
+- **Full interface refresh:** new layered atmosphere (aurora ambients, drifting grid, scan sweep), spring-eased hover/focus/active states, hero gradient title + orbit animations, staggered card entrance, richer mod/library/game cards, animated progress bars, spring toasts/transfers, blur-in sheets/dialogs, icon pops, pulsing live badges and badges with animated gradient accents.
+- **Type system selection** in Settings → Interface: six curated presets (Terminal, Inter, Grotesk, Orbitron, Monospace, System). All fonts are bundled locally (`Inter`, `Space Grotesk`, `Orbitron` woff2 + licenses) — no runtime CDN requests. Interface/display/mono CSS variables update globally and persist in config.
+- **Motion level** setting: Full / Calm / Off; system `prefers-reduced-motion` always wins. Animations are transform/opacity-based with reduced-motion and calm/off safeguards.
+- Real screenshots re-captured from the updated build; README + release notes updated.
+- Verification: full tests, new font-preset test, locale parity (337 keys × 13), build, package, runtime CSP/console check, packaged smoke.
+
 ## 1.3.1 — visual upgrade + reliability
 
 ### Interface

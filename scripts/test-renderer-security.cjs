@@ -77,6 +77,9 @@ assert.ok(!/\n\s*apiKey:\s*store\.get\('apiKey'\)(?:\s*\|\|\s*'')?\s*,/.test(pub
 assert.ok(!/\n\s*modioToken:\s*store\.get\('modioToken'\)(?:\s*\|\|\s*'')?\s*,/.test(publicConfig));
 assert.ok(!/\n\s*modioRefreshToken\s*:/.test(publicConfig));
 assert.ok(/\n\s*apiKeySet:/.test(publicConfig));
+assert.ok(/\n\s*fontPreset:/.test(publicConfig), 'font preset is exposed to renderer');
+assert.ok(/\n\s*motion:/.test(publicConfig), 'motion level is exposed to renderer');
+assert.ok(main.includes("if (has('fontPreset'))") && main.includes("if (has('motion'))"), 'appearance settings are whitelisted in checked IPC');
 assert.ok(/\n\s*modioConnected:/.test(publicConfig));
 assert.ok(!publicConfig.includes('apiKey: store.get'));
 assert.ok(!publicConfig.includes('modioToken: store.get'));

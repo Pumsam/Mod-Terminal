@@ -322,5 +322,18 @@
   "modio.subscriptions": "購読",
   "modio.subscriptionsHint": "mod.io で購読中の Mod。購読解除または復元できます。",
   "modio.noSubscriptions": "アクティブな mod.io 購読はまだありません。",
-  "tray.canceled": "キャンセル済み"
+  "tray.canceled": "キャンセル済み",
+  "settings.font": "書体セット",
+  "settings.fontHint": "書体セットを選択。フォントはすべて内蔵で、ネットワーク要求はありません。",
+  "settings.motion": "アニメーション",
+  "settings.motionHint": "フル、控えめ、オフ。OS の「動きを減らす」設定が常に優先されます。",
+  "settings.motionFull": "フル",
+  "settings.motionCalm": "控えめ",
+  "settings.motionOff": "オフ",
+  "fontPreset.terminal": "ターミナル",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "等幅",
+  "fontPreset.system": "システム"
 }

@@ -322,5 +322,18 @@
   "modio.subscriptions": "구독",
   "modio.subscriptionsHint": "mod.io에서 구독 중인 모드입니다. 구독을 취소하거나 다시 등록할 수 있습니다.",
   "modio.noSubscriptions": "아직 활성 mod.io 구독이 없습니다.",
-  "tray.canceled": "취소됨"
+  "tray.canceled": "취소됨",
+  "settings.font": "글꼴 세트",
+  "settings.fontHint": "글꼴 세트를 선택하세요. 모든 글꼴은 내장되어 네트워크 요청이 없습니다.",
+  "settings.motion": "애니메이션",
+  "settings.motionHint": "전체, 완화, 끄기. 시스템의 움직임 줄이기 설정이 항상 우선합니다.",
+  "settings.motionFull": "전체",
+  "settings.motionCalm": "완화",
+  "settings.motionOff": "끄기",
+  "fontPreset.terminal": "터미널",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "고정폭",
+  "fontPreset.system": "시스템"
 }

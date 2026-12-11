@@ -19,6 +19,8 @@ app.setPath('userData', path.join(app.getPath('appData'), 'BONE-LAB-MOD-TERMINAL
 
 // Ссылка на манифест обновлений, зашитая в приложение: пользователю ничего настраивать не нужно.
 const UPDATE_URL = 'https://raw.githubusercontent.com/Pumsam/Mod-Terminal/main/latest.json';
+const FONT_PRESET_IDS = new Set(['terminal', 'inter', 'grotesk', 'orbitron', 'mono', 'system']);
+const MOTION_IDS = new Set(['full', 'calm', 'off']);
 
 let mainWindow = null;
 let catalogState = { ts: null, mio: null, tags: [], errors: {} };
@@ -764,6 +766,8 @@ function publicConfig() {
     modioUser: store.get('modioUser') || '',
     modioTokenExpires: store.get('modioTokenExpires') || 0,
     language: store.get('language') || 'en',
+    fontPreset: FONT_PRESET_IDS.has(store.get('fontPreset')) ? store.get('fontPreset') : 'terminal',
+    motion: MOTION_IDS.has(store.get('motion')) ? store.get('motion') : 'full',
     games,
     activeGame: active.id || '',
     activeGameName: active.name || '',
@@ -1480,6 +1484,8 @@ function registerHandlers() {
 
     if (has('apiKey')) rest.apiKey = String(patch.apiKey || '').trim().slice(0, 4096);
     if (has('language')) rest.language = String(patch.language || 'en').slice(0, 32);
+    if (has('fontPreset')) rest.fontPreset = FONT_PRESET_IDS.has(patch.fontPreset) ? patch.fontPreset : 'terminal';
+    if (has('motion')) rest.motion = MOTION_IDS.has(patch.motion) ? patch.motion : 'full';
     if (has('notifyNew')) rest.notifyNew = patch.notifyNew === true;
     if (has('onboarded')) rest.onboarded = patch.onboarded === true;
     if (has('welcomed')) rest.welcomed = patch.welcomed === true;

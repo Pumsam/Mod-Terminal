@@ -322,5 +322,18 @@
   "modio.subscriptions": "Подписки",
   "modio.subscriptionsHint": "Моды, на которые вы подписаны в mod.io. Можно отписаться или подписаться снова.",
   "modio.noSubscriptions": "Пока нет активных подписок mod.io.",
-  "tray.canceled": "Отменено"
+  "tray.canceled": "Отменено",
+  "settings.font": "Шрифты",
+  "settings.fontHint": "Выбери шрифтовую пару. Все шрифты локальные — без запросов в сеть.",
+  "settings.motion": "Анимации",
+  "settings.motionHint": "Полные кинематографичные, спокойные или выключенные. Системная настройка «меньше движения» всегда приоритетнее.",
+  "settings.motionFull": "Полные",
+  "settings.motionCalm": "Спокойные",
+  "settings.motionOff": "Выключены",
+  "fontPreset.terminal": "Терминал",
+  "fontPreset.inter": "Inter",
+  "fontPreset.grotesk": "Grotesk",
+  "fontPreset.orbitron": "Orbitron",
+  "fontPreset.mono": "Моноширинный",
+  "fontPreset.system": "Системный"
 }
