@@ -17,6 +17,17 @@ const { startDeviceLogin, DEVICE_LOGIN_URL } = require('./modio-device.cjs');
 
 app.setPath('userData', path.join(app.getPath('appData'), 'BONE-LAB-MOD-TERMINAL'));
 
+// A second launcher click must focus the existing window, not create another
+// full Electron process with its own catalog and renderer heap.
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) app.quit();
+app.on('second-instance', () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+});
+
 // Ссылка на манифест обновлений, зашитая в приложение: пользователю ничего настраивать не нужно.
 const UPDATE_URL = 'https://raw.githubusercontent.com/Pumsam/Mod-Terminal/main/latest.json';
 const FONT_PRESET_IDS = new Set(['terminal', 'inter', 'grotesk', 'orbitron', 'mono', 'system']);
@@ -232,6 +243,10 @@ async function cacheAsset(url) {
       return pathToFileURL(file).href;
     } catch (e) {
       assetFailures.set(url, Date.now() + 60 * 1000);
+      if (assetFailures.size > 500) {
+        const oldest = assetFailures.keys().next().value;
+        if (oldest !== undefined) assetFailures.delete(oldest);
+      }
       try { fs.unlinkSync(file); } catch (_) { /* ignore */ }
       return null;
     }

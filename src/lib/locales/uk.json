@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "Моноширинний",
-  "fontPreset.system": "Системний"
+  "fontPreset.system": "Системний",
+  "feed.prev": "Назад",
+  "feed.next": "Далі",
+  "feed.page": "Сторінка {page} із {total}"
 }

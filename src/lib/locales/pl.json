@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "Monospace",
-  "fontPreset.system": "Systemowy"
+  "fontPreset.system": "Systemowy",
+  "feed.prev": "Wstecz",
+  "feed.next": "Dalej",
+  "feed.page": "Strona {page} z {total}"
 }

@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "고정폭",
-  "fontPreset.system": "시스템"
+  "fontPreset.system": "시스템",
+  "feed.prev": "이전",
+  "feed.next": "다음",
+  "feed.page": "{page} / {total} 페이지"
 }

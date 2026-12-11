@@ -1312,3 +1312,7 @@ button:disabled { cursor: default; }
     animation: none !important;
   }
 }
+
+.pagination { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
+.pagination .tool-btn { min-width:0; }
+.pagination-label { font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }

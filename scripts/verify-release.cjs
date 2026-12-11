@@ -64,7 +64,7 @@ function verifyGithub(installerName, manifestName) {
 }
 
 const version = pkg.version;
-assert.strictEqual(version, '1.3.3');
+assert.strictEqual(version, '1.3.4');
 const installerName = `Mod-Terminal-Setup-${version}.exe`;
 const manifestName = 'latest.json';
 const installerPath = path.join(releaseDir, installerName);

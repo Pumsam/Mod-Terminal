@@ -30,6 +30,40 @@ const TAG_RU = {
 };
 
 const SORT_IDS = ['new', 'updated', 'popular', 'rating', 'name'];
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FIRST_SEEN_TTL = 2 * DAY_MS;
+const FIRST_SEEN_MAX = 1000;
+const PAGE_SIZE = 48;
+
+function compactFirstSeen(map, now) {
+  return Object.fromEntries(
+    Object.entries(map || {})
+      .filter(([, at]) => Number(at) > now - FIRST_SEEN_TTL)
+      .sort((a, b) => Number(b[1]) - Number(a[1]))
+      .slice(0, FIRST_SEEN_MAX),
+  );
+}
+
+function scrollFeedTop() {
+  document.querySelector('.feed-scroll')?.scrollTo?.({ top: 0, behavior: 'smooth' });
+}
+
+function capMap(map, max = 160) {
+  const keys = Object.keys(map || {});
+  if (keys.length <= max) return map || {};
+  const out = {};
+  for (const key of keys.slice(keys.length - max)) out[key] = map[key];
+  return out;
+}
+
+function compactQueue(queue) {
+  const entries = Object.entries(queue || {});
+  const terminal = (v) => ['done', 'error', 'canceled'].includes(v.phase);
+  return Object.fromEntries([
+    ...entries.filter(([, v]) => !terminal(v)),
+    ...entries.filter(([, v]) => terminal(v)).slice(-24),
+  ]);
+}
 
 export default function App() {
   const [config, setConfig] = useState(null);
@@ -54,12 +88,12 @@ export default function App() {
   const [hideNsfw, setHideNsfw] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(48);
+  const [feedOffset, setFeedOffset] = useState(0);
   const [sizeInfo, setSizeInfo] = useState({ sizes: {}, total: 0 });
   const [screenshots, setScreenshots] = useState({});
   const [gallery, setGallery] = useState(null);
   const [installedQuery, setInstalledQuery] = useState('');
-  const [installedVisible, setInstalledVisible] = useState(48);
+  const [installedOffset, setInstalledOffset] = useState(0);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [gamePicker, setGamePicker] = useState(false);
   const [gameQuery, setGameQuery] = useState('');
@@ -151,7 +185,7 @@ export default function App() {
     const offs = [
       api.on('terminal:line', (p) => setLog((l) => [...l.slice(-69), p])),
       api.on('install:progress', (p) => {
-        setQueue((q) => ({ ...q, [p.key]: p }));
+        setQueue((q) => compactQueue({ ...q, [p.key]: p }));
         if (p.phase === 'done') {
           toast(t('toast.done'), t('toast.installDone'), 'good');
           api.bootstrap().then(setConfig);
@@ -200,18 +234,22 @@ export default function App() {
     const all = [...(catalog.ts.items || []), ...((catalog.mio && catalog.mio.items) || [])];
     if (!all.length) return;
     const seen = config.firstSeen || {};
+    const now = Date.now();
     if (!config.onboarded) {
+      // Only genuinely recent mods are marked; no 17k-key timestamp map.
       const map = {};
-      // Базовая отметка в прошлом: при первом запуске ничего не считается новым.
-      all.forEach((m) => { map[m.key] = Date.now() - 25 * 60 * 60 * 1000; });
+      all.forEach((m) => {
+        const at = Number(m.created) || 0;
+        if (at > now - FIRST_SEEN_TTL) map[m.key] = at;
+      });
       api.setConfig({ firstSeen: map, onboarded: true }).then(setConfig);
       return;
     }
-    const fresh = all.filter((m) => !seen[m.key]);
+    const fresh = all.filter((m) => !seen[m.key] && (Number(m.created) || 0) > now - FIRST_SEEN_TTL);
     if (fresh.length) {
-      const map = { ...seen };
+      const map = { ...compactFirstSeen(seen, now) };
       fresh.forEach((m) => { map[m.key] = Date.now(); });
-      api.setConfig({ firstSeen: map }).then(setConfig);
+      api.setConfig({ firstSeen: compactFirstSeen(map, now) }).then(setConfig);
       if (config.notifyNew) {
         toast(t('toast.newMods'), t('toast.newModsText', { count: fresh.length }), 'cyan');
         api.notify({ title: t('toast.newMods'), body: t('toast.newModsText', { count: fresh.length }) });
@@ -247,17 +285,17 @@ export default function App() {
     return arr.slice().sort(sorters[sort] || sorters.new);
   }, [catalog, source, query, sort, activeTags, hideNsfw, modioSubscribed, config && config.activeGame]);
 
-  useEffect(() => { setVisibleCount(48); }, [source, sort, query, activeTags]);
+  useEffect(() => { setFeedOffset(0); }, [source, sort, query, activeTags]);
   useEffect(() => {
     if (source === 'thunderstore') { setFiltersOpen(false); setActiveTags([]); }
   }, [source]);
 
   // Third-party translation is never started automatically. DetailPanel asks
   // for it only after an explicit user action and passes userConsent=true.
-  const visibleCardsKey = items.slice(0, visibleCount).map((m) => m.key).join('|');
+  const visibleCardsKey = items.slice(feedOffset, feedOffset + PAGE_SIZE).map((m) => m.key).join('|');
   useEffect(() => {
     if (!api) return undefined;
-    const needed = items.slice(0, visibleCount).filter((m) => m.source === 'modio' && !screenshots[m.key]);
+    const needed = items.slice(feedOffset, feedOffset + PAGE_SIZE).filter((m) => m.source === 'modio' && !screenshots[m.key]);
     if (!needed.length) return undefined;
     let cancelled = false;
     (async () => {
@@ -272,10 +310,10 @@ export default function App() {
       };
       // Bounded concurrency avoids mod.io 429 bursts on large catalogs.
       await Promise.all(Array.from({ length: Math.min(4, needed.length) }, () => worker()));
-      if (!cancelled && pairs.length) setScreenshots((prev) => ({ ...prev, ...Object.fromEntries(pairs) }));
+      if (!cancelled && pairs.length) setScreenshots((prev) => capMap({ ...prev, ...Object.fromEntries(pairs) }));
     })();
     return () => { cancelled = true; };
-  }, [visibleCardsKey, visibleCount]);
+  }, [visibleCardsKey, feedOffset]);
 
   const installed = config && config.installed ? config.installed : {};
   const games = (config && config.games) || [];
@@ -321,7 +359,7 @@ export default function App() {
   const installedSig = installedList.map((r) => r.key).join('|');
   const filteredInstalled = installedList.filter((r) => !installedQuery
     || [r.name, r.owner, r.source, r.version].join(' ').toLowerCase().includes(installedQuery.toLowerCase()));
-  useEffect(() => { setInstalledVisible(48); }, [installedQuery, view]);
+  useEffect(() => { setInstalledOffset(0); }, [installedQuery, view]);
   useEffect(() => {
     if (!api || view !== 'installed' || !installedList.length) return;
     api.sizes().then(setSizeInfo).catch(() => {});
@@ -944,7 +982,7 @@ export default function App() {
                 </div>
                 {source === 'subscriptions' && <p className="subscriptions-hint">{t('modio.subscriptionsHint')}</p>}
                 <div className="card-grid">
-                  {items.slice(0, visibleCount).map((m, i) => (
+                  {items.slice(feedOffset, feedOffset + PAGE_SIZE).map((m, i) => (
                     <ModCard
                       key={m.key}
                       index={i}
@@ -964,7 +1002,21 @@ export default function App() {
                     />
                   ))}
                 </div>
-                {items.length > visibleCount && <div className="load-more"><button className="tool-btn" onClick={() => setVisibleCount((v) => v + 48)}>{t('feed.loadMore', { shown: Math.min(48, items.length - visibleCount), left: items.length - visibleCount })}</button></div>}
+                {(feedOffset > 0 || feedOffset + PAGE_SIZE < items.length) && (
+                  <div className="load-more pagination">
+                    {feedOffset > 0 && (
+                      <button className="tool-btn" onClick={() => { setFeedOffset((v) => Math.max(0, v - PAGE_SIZE)); scrollFeedTop(); }}>
+                        <Icon name="chevron" size={14} />{t('feed.prev')}
+                      </button>
+                    )}
+                    <span className="pagination-label">{t('feed.page', { page: Math.floor(feedOffset / PAGE_SIZE) + 1, total: Math.ceil(items.length / PAGE_SIZE) })}</span>
+                    {feedOffset + PAGE_SIZE < items.length && (
+                      <button className="tool-btn" onClick={() => { setFeedOffset((v) => v + PAGE_SIZE); scrollFeedTop(); }}>
+                        {t('feed.next')}<Icon name="chevron" size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </>
             ) : source === 'subscriptions' && modioSubscribed.length === 0 ? (
               <div className="empty"><div className="empty-icon"><Icon name="check" size={28} /></div><h3>{t('modio.subscriptions')}</h3><p>{t('modio.noSubscriptions')}</p><button className="tool-btn" onClick={() => setSource('modio')}>{t('source.modio')}</button></div>
@@ -1001,7 +1053,7 @@ export default function App() {
                 </div>
                 <div className="section-head big"><div><span className="section-kicker">{activeGame ? activeGame.name : ''}</span><h2>{t('installed.title')}</h2></div><span className="section-count mono">{String(filteredInstalled.length).padStart(2, '0')}</span></div>
                 <div className="card-grid">
-                  {filteredInstalled.slice(0, installedVisible).map((r, i) => (
+                  {filteredInstalled.slice(installedOffset, installedOffset + PAGE_SIZE).map((r, i) => (
                     <article className={`mod-card installed-card ${r.disabled ? 'off' : ''}`} key={r.key} style={{ '--i': Math.min(i, 15) }}>
                       <div className="card-cover"><ModIcon mod={r} /><div className="cover-shade" /><span className={`cover-badge ${r.source === 'modio' ? 'blue' : ''}`}>{r.source === 'modio' ? 'mod.io' : 'Thunderstore'}</span>{r.detected && <span className="cover-badge fresh">{t('installed.found')}</span>}<span className="cover-count">{formatBytes(sizeInfo.sizes[r.key] || r.bytes || 0, t)}</span></div>
                       <div className="card-body"><h3 className="card-title">{r.name}</h3><p className="card-by">{r.owner || '—'}</p><div className="card-tags"><span>{t('installed.version', { version: r.version || '—' })}</span><span className={r.disabled ? 'state-off' : 'state-on'}>{r.disabled ? t('installed.disabled') : t('installed.active')}</span></div></div>
@@ -1026,7 +1078,21 @@ export default function App() {
                     </article>
                   ))}
                 </div>
-                {filteredInstalled.length > installedVisible && <div className="load-more"><button className="tool-btn" onClick={() => setInstalledVisible((v) => v + 48)}>{t('feed.loadMore', { shown: Math.min(48, filteredInstalled.length - installedVisible), left: filteredInstalled.length - installedVisible })}</button></div>}
+                {(installedOffset > 0 || installedOffset + PAGE_SIZE < filteredInstalled.length) && (
+                  <div className="load-more pagination">
+                    {installedOffset > 0 && (
+                      <button className="tool-btn" onClick={() => { setInstalledOffset((v) => Math.max(0, v - PAGE_SIZE)); scrollFeedTop(); }}>
+                        <Icon name="chevron" size={14} />{t('feed.prev')}
+                      </button>
+                    )}
+                    <span className="pagination-label">{t('feed.page', { page: Math.floor(installedOffset / PAGE_SIZE) + 1, total: Math.ceil(filteredInstalled.length / PAGE_SIZE) })}</span>
+                    {installedOffset + PAGE_SIZE < filteredInstalled.length && (
+                      <button className="tool-btn" onClick={() => { setInstalledOffset((v) => v + PAGE_SIZE); scrollFeedTop(); }}>
+                        {t('feed.next')}<Icon name="chevron" size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </section>

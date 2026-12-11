@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "等幅",
-  "fontPreset.system": "システム"
+  "fontPreset.system": "システム",
+  "feed.prev": "前へ",
+  "feed.next": "次へ",
+  "feed.page": "{page} / {total} ページ"
 }

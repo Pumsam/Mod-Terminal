@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.4 — memory reduction with everything retained
+
+- **Single instance:** second app launches focus the existing window instead of creating another full Electron process.
+- **Bounded rendering:** catalog + installed lists are paginated in fixed 48-item pages instead of appending unlimited DOM cards. All filters, sort, search, animations, actions and existing lists still work; **Prev / Next + page count** added in 13 languages.
+- **Bounded caches:** capped renderer screenshots, mod-icon + cached-image LRU caches, job history, image failures; preserved translation cache bound.
+- **Smaller `firstSeen`:** no longer writes a timestamp for every catalog key. Only recently new mods are tracked, expired entries are pruned, max 1,000. First-run “new” logic no longer floods.
+- **Reclaim-ready:** offscreen cards are no longer kept mounted; page changes swap DOM. No animation sacrifices.
+- Regression test `scripts/test-memory-bounds.cjs`.
+- Verified full tests, build, runtime + memory sampling + second-launch test, `npm audit` / `npm audit --omit=dev`, packaged release.
+
 ## 1.3.3 — correct launch game + clearer mod.io + launch theatre
 
 - Fixed launch toast: no longer hardcoded `BONELAB`; it now shows the **selected game name** in all 13 languages (`Launched: {game}`).

@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from 'react';
 
 const cache = new Map();
+const CACHE_LIMIT = 180;
+
+function remember(url, local) {
+  if (!local) { cache.delete(url); return; }
+  if (cache.has(url)) cache.delete(url);
+  else if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value);
+  cache.set(url, local);
+}
 
 function initials(name) {
   const parts = String(name || '?').trim().split(/[\s_\-.]+/).filter(Boolean);
@@ -20,7 +28,7 @@ export default function ModIcon({ mod, large = false }) {
     if (!url) { setSrc(''); return undefined; }
     if (cache.has(url)) {
       const local = cache.get(url);
-      if (local) { setSrc(local); return undefined; }
+      if (local) { cache.delete(url); cache.set(url, local); setSrc(local); return undefined; }
       cache.delete(url);
     }
     let alive = true;
@@ -28,7 +36,7 @@ export default function ModIcon({ mod, large = false }) {
     if (!bridge) { setFailed(true); return undefined; }
     bridge.assets([{ url, key: mod.key }]).then((res) => {
       const local = (res && res[0]) || '';
-      if (local) cache.set(url, local); else cache.delete(url);
+      if (local) remember(url, local); else cache.delete(url);
       if (alive) { setSrc(local); setFailed(!local); }
     }).catch(() => {
       cache.delete(url);

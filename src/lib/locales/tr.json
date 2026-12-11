@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "Eş aralıklı",
-  "fontPreset.system": "Sistem"
+  "fontPreset.system": "Sistem",
+  "feed.prev": "Geri",
+  "feed.next": "İleri",
+  "feed.page": "Sayfa {page} / {total}"
 }

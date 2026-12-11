@@ -335,5 +335,8 @@
   "fontPreset.grotesk": "Grotesk",
   "fontPreset.orbitron": "Orbitron",
   "fontPreset.mono": "等宽",
-  "fontPreset.system": "系统"
+  "fontPreset.system": "系统",
+  "feed.prev": "上一页",
+  "feed.next": "下一页",
+  "feed.page": "第 {page} 页，共 {total} 页"
 }
