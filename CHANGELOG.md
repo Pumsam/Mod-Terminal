@@ -2,6 +2,9 @@
 
 ## 1.3.1 — visual upgrade + reliability
 
+### Re-release: auto-update reliability
+- Auto-update installer download: timeout raised from 2 to 5 minutes and transient failures retried up to 3 times; stale `relaunch.flag` is removed before a new attempt. Previously a slow GitHub download could abort with `This operation was aborted` even though the update check and signature verification succeeded.
+
 ### Interface
 - Full visual upgrade: deeper layered surfaces, gradient accents, refined masthead/hero/toolbar, richer card/live states, library + game sheets, settings + detail panels, toasts + transfers + lightbox, confirm/update/welcome dialogs, filters + profiles + summaries; smoother micro-animations; improved scrollbars, focus-visible, typography and spacing; responsive refinements; `prefers-reduced-motion`.
 - README rewritten: badges, icons, tables, bilingual RU/EN, troubleshooting, security notes, real screenshots, release links for `v1.3.1` / `Mod-Terminal-Setup-1.3.1.exe`; repository topics + homepage metadata on GitHub.

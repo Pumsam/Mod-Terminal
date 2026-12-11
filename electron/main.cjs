@@ -1375,7 +1375,10 @@ function registerHandlers() {
     if (!/^[a-f0-9]{64}$/.test(expectedSha)) return { ok: false, error: 'UPDATE_CHECKSUM_MISSING' };
 
     const file = path.join(downloadsDir(), `mod-terminal-update-${info.latest}.exe`);
+    const flag = path.join(downloadsDir(), 'relaunch.flag');
+    // A stale flag from a previous failed attempt can relaunch the wrong build.
     try { fs.unlinkSync(file); } catch (_) { /* no stale update */ }
+    try { fs.unlinkSync(flag); } catch (_) { /* no stale flag */ }
 
     async function sha256File(target) {
       const hash = crypto.createHash('sha256');
@@ -1394,7 +1397,9 @@ function registerHandlers() {
     try {
       const downloaded = await net.downloadFile(installerUrl, file, (pct) => send('update:progress', { percent: pct }), {}, {
         maxBytes: 512 * 1024 * 1024,
-        timeout: 120000,
+        // GitHub downloads can stall on a slow link; retry transient failures.
+        timeout: 5 * 60 * 1000,
+        retries: 3,
       });
       if (downloaded.finalUrl && !trustedDownloadRedirect(downloaded.finalUrl)) throw new Error('UPDATE_REDIRECT_UNTRUSTED');
       const actual = await sha256File(file);
@@ -1406,7 +1411,6 @@ function registerHandlers() {
 
     line(tr('UPDATE  downloaded, starting installer', 'ОБНОВЛЕНИЕ  загружено, запускаем установщик'), 'good');
     // Метка для установщика: после обновления снова открыть приложение.
-    const flag = path.join(downloadsDir(), 'relaunch.flag');
     try { fs.writeFileSync(flag, String(Date.now())); } catch (_) { /* best effort */ }
 
     // NSIS проверяет, не запущено ли приложение, и в тихом режиме просто
