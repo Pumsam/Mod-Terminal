@@ -1,9 +1,9 @@
 {
-  "version": "1.3.2",
-  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe",
-  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.2/Mod-Terminal-Setup-1.3.2.exe",
-  "assetName": "Mod-Terminal-Setup-1.3.2.exe",
-  "sha256": "6b70cb280bd3ce4b93520d6622772cce1f27150eb4715945c0ef9df05377698c",
-  "signature": "c+VCFKGuHuawuDJviwFYIA4sAQc4VP3t60Me6qMk29M42Y7HVMXHTwf0N1BgU3t/d0ZE2mJKEdKsL+h4G1VBAw==",
-  "notes": "1.3.2 - signature motion system: full UI refresh, six local type presets, motion levels, new screenshots. All previous mod.io/cancel/reliability fixes retained."
+  "version": "1.3.3",
+  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.3/Mod-Terminal-Setup-1.3.3.exe",
+  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.3/Mod-Terminal-Setup-1.3.3.exe",
+  "assetName": "Mod-Terminal-Setup-1.3.3.exe",
+  "sha256": "69d350d492aeda14dbbbab3a38e74485ca49701b3030d945c7445e2b33d53be9",
+  "signature": "+/A2uDM4uo49K6G5cVhG0XslWZHP6OrTKBRWSxNw7n/1ugprXuc+MEZuraSLtprvJ7EVFbz8QKgSQOmK7CV8Bw==",
+  "notes": "1.3.3 - correct selected game name on launch + launch overlay; accurate mod.io notices; extra motion polish."
 }
