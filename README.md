@@ -38,20 +38,6 @@
 
 ---
 
-<!-- Real screenshots captured from MOD TERMINAL. -->
-<p align="center">
-  <img src="docs/screenshots/catalog.png" width="270" alt="Каталог модов" />
-  <img src="docs/screenshots/installed.png" width="270" alt="Установленные моды" />
-  <img src="docs/screenshots/settings.png" width="270" alt="Настройки" />
-  <img src="docs/screenshots/fonts.png" width="270" alt="Шрифты и анимации" />
-</p>
-
-<p align="center">
-  <sub>📦 Каталог &nbsp;·&nbsp; ✅ Установлено &nbsp;·&nbsp; ⚙️ Настройки &nbsp;·&nbsp; 🎨 Шрифты и анимации</sub>
-</p>
-
----
-
 ## 📑 Содержание / Table of contents
 
 - [🇷🇺 Русский](#-русский)

@@ -34,7 +34,7 @@
 - **mod.io Subscriptions** sub-tab under **Mods + mod.io**: lists active subscribed mods, counts, search/sort, unsubscribe; per-installed-mod **Unsubscribe / Subscribe** toggle restores accidental unsubscribe; optimistic state rolls back on failure; last-known subscriptions are not wiped on transient `429`; per-game scope; actual `modio.setSubscribed` subscribe/unsubscribe payload + already-subscribed races tested. Live mod.io verification attempted; external `429` can block it.
 - **Renderer artwork / images:** no remote renderer CSP artwork; cached `file:`/data artwork; library artwork rendered through local cache; `CachedImage`, `ModIcon`, hero/game artwork verified; failed image caches can retry; screenshot fetch has bounded concurrency.
 - **Renderer error safety:** catch rejected async actions in install/update/toggle/remove; canceled terminal states; no false completion.
-- **Repo:** real screenshots `docs/screenshots/{catalog,installed,settings}.png`; security + docs updated; no CSP/IPC/secrets regressions.
+- **Repo:** security + docs updated; no CSP/IPC/secrets regressions (README screenshot block was later removed).
 
 ### Release verification
 - Full test suite, production build, packaged Windows release `Mod-Terminal-Setup-1.3.1.exe`, SHA-256 checksums `SHA256SUMS`, `VERIFICATION.md`, Ed25519-signed `latest.json`, public GitHub release `v1.3.1`, version checks.
