@@ -3,6 +3,7 @@
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
@@ -49,7 +50,7 @@ function verifyAuthenticode(file) {
   return result;
 }
 
-function verifyGithub(installerName, manifestName) {
+function verifyGithub(installerName, manifestName, expectedSha) {
   const tag = `v${pkg.version}`;
   const release = JSON.parse(run('gh', ['release', 'view', tag, '--repo', repo, '--json', 'tagName,isDraft,isPrerelease,url,assets,targetCommitish']));
   assert.strictEqual(release.tagName, tag);
@@ -60,11 +61,19 @@ function verifyGithub(installerName, manifestName) {
   const tagCommit = run('git', ['rev-parse', `${tag}^{commit}`], { cwd: root });
   const headCommit = run('git', ['rev-parse', 'HEAD'], { cwd: root });
   assert.strictEqual(tagCommit, headCommit, 'tag and source match');
+
+  // Confirm the actual GitHub asset matches the local artifact, not just its name.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mod-terminal-github-verify-'));
+  try {
+    run('gh', ['release', 'download', tag, '--repo', repo, '--pattern', installerName, '--dir', dir]);
+    const downloaded = path.join(dir, installerName);
+    assert.strictEqual(sha256(downloaded), expectedSha, 'GitHub installer checksum matches local artifact');
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
   return release;
 }
 
 const version = pkg.version;
-assert.strictEqual(version, '1.3.4');
+assert.strictEqual(version, '1.4.0');
 const installerName = `Mod-Terminal-Setup-${version}.exe`;
 const manifestName = 'latest.json';
 const installerPath = path.join(releaseDir, installerName);
@@ -100,7 +109,7 @@ for (const requiredSource of [
 let authenticode = null;
 if (requireAuthenticode) authenticode = verifyAuthenticode(installerPath);
 let github = null;
-if (checkGithub) github = verifyGithub(installerName, manifestName);
+if (checkGithub) github = verifyGithub(installerName, manifestName, installerChecksum);
 
 const report = {
   version,

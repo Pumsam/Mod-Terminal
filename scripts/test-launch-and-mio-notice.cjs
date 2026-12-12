@@ -23,7 +23,12 @@ async function run() {
     if (!file.endsWith('.json')) continue;
     const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     assert.ok(String(data['toast.launched']).includes('{game}'), file + ' launched toast is game-specific');
+    assert.ok(String(data['toast.pickGameFolder']).includes('{game}'), file + ' folder picker is game-specific');
+    assert.ok(String(data['detail.targetTs']).includes('{game}') && String(data['detail.targetTs']).includes('{folder}'), file + ' detail path is game-specific');
   }
+  const detail = fs.readFileSync('src/components/DetailPanel.jsx', 'utf8');
+  assert.ok(detail.includes("t('detail.targetModio', { game, folder: assetFolder"), 'detail shows selected game mod.io path');
+  assert.ok(detail.includes("t('detail.targetTs', { game, folder: gameFolder"), 'detail shows selected game folder');
 
   const vite = await createServer({ root: process.cwd(), appType: 'custom', server: { middlewareMode: true }, logLevel: 'silent' });
   try {

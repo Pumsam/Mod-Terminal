@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 const cache = new Map();
 const CACHE_LIMIT = 180;
 
+export function clearModIconCache() { cache.clear(); }
+
 function remember(url, local) {
   if (!local) { cache.delete(url); return; }
   if (cache.has(url)) cache.delete(url);

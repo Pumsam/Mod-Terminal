@@ -4,6 +4,8 @@ import Icon from './Icons';
 const cache = new Map();
 const CACHE_LIMIT = 180;
 
+export function clearCachedImageCache() { cache.clear(); }
+
 function remember(url, local) {
   if (!local) { cache.delete(url); return; }
   if (cache.has(url)) cache.delete(url);

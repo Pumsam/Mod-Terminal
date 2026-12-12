@@ -175,6 +175,7 @@ assert.ok(!main.includes("store.get('demoNewUser')"));
 assert.ok(!store.includes('demoNewUser:'));
 assert.match(main, /function isSafeAssetUrl/);
 assert.match(main, /if \(!isSafeAssetUrl\(url\)\) return null/);
-assert.match(main, /path\.dirname\(file\) !== ICON_DIR_REAL/);
+assert.match(main, /fs\.lstatSync\(file\)\.isSymbolicLink\(\)/);
+assert.match(main, /fs\.realpathSync\(file\)/);
 
 console.log('PASS  renderer CSP + sandbox + navigation + sender + minimal IPC + secrets + signed update checks');

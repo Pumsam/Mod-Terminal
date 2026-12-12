@@ -1,7 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './components/Icons';
 import ModCard from './components/ModCard';
 import ModIcon from './components/ModIcon';
+import { clearModIconCache } from './components/ModIcon';
+import CachedImage from './components/CachedImage';
+import { clearCachedImageCache } from './components/CachedImage';
 import DetailPanel from './components/DetailPanel';
 import SettingsPanel from './components/SettingsPanel';
 import InstallTray from './components/InstallTray';
@@ -257,6 +260,8 @@ export default function App() {
     }
   }, [catalog, config && config.onboarded, loading, toast, t]);
 
+  const deferredQuery = useDeferredValue(query);
+
   const items = useMemo(() => {
     let arr = [];
     const subscribedIds = new Set((modioSubscribed || []).map(String));
@@ -271,7 +276,7 @@ export default function App() {
     // Защита от гонки: элементы другой игры в текущем списке не показываем.
     const activeId = (config && config.activeGame) || '';
     arr = arr.filter((m) => !m.gameId || m.gameId === activeId);
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     if (q) arr = arr.filter((m) => [m.name, m.owner, m.description, m.version, ...(m.tags || [])].join(' ').toLowerCase().includes(q));
     if (hideNsfw) arr = arr.filter((m) => !(Number(m.mature) > 0));
     if (activeTags.length && source !== 'thunderstore' && source !== 'subscriptions') arr = arr.filter((m) => (m.tags || []).some((tag) => activeTags.includes(tag)));
@@ -283,9 +288,10 @@ export default function App() {
       name: (a, b) => String(a.name).localeCompare(String(b.name)),
     };
     return arr.slice().sort(sorters[sort] || sorters.new);
-  }, [catalog, source, query, sort, activeTags, hideNsfw, modioSubscribed, config && config.activeGame]);
+  }, [catalog, source, deferredQuery, sort, activeTags, hideNsfw, modioSubscribed, config && config.activeGame]);
 
-  useEffect(() => { setFeedOffset(0); }, [source, sort, query, activeTags]);
+  useEffect(() => { setFeedOffset(0); }, [source, sort, deferredQuery, activeTags, hideNsfw]);
+  useEffect(() => { setFeedOffset((offset) => (offset >= items.length ? Math.max(0, Math.floor((items.length - 1) / PAGE_SIZE) * PAGE_SIZE) : offset)); }, [items.length]);
   useEffect(() => {
     if (source === 'thunderstore') { setFiltersOpen(false); setActiveTags([]); }
   }, [source]);
@@ -318,6 +324,13 @@ export default function App() {
   const installed = config && config.installed ? config.installed : {};
   const games = (config && config.games) || [];
   const activeGameId = (config && config.activeGame) || '';
+  // Game artwork/screenshot caches are per-game; release them when switching.
+  useEffect(() => {
+    setScreenshots({});
+    setDescriptions({});
+    clearModIconCache();
+    clearCachedImageCache();
+  }, [activeGameId]);
   const activeGame = games.find((g) => g.id === activeGameId) || games[0] || null;
   const modioConnected = !!(config && config.modioConnected);
   const modioSubscribedSet = useMemo(() => new Set(modioSubscribed.map(String)), [modioSubscribed]);
@@ -360,6 +373,7 @@ export default function App() {
   const filteredInstalled = installedList.filter((r) => !installedQuery
     || [r.name, r.owner, r.source, r.version].join(' ').toLowerCase().includes(installedQuery.toLowerCase()));
   useEffect(() => { setInstalledOffset(0); }, [installedQuery, view]);
+  useEffect(() => { setInstalledOffset((offset) => (offset >= filteredInstalled.length ? Math.max(0, Math.floor((filteredInstalled.length - 1) / PAGE_SIZE) * PAGE_SIZE) : offset)); }, [filteredInstalled.length]);
   useEffect(() => {
     if (!api || view !== 'installed' || !installedList.length) return;
     api.sizes().then(setSizeInfo).catch(() => {});
@@ -677,7 +691,10 @@ export default function App() {
 
   const browse = async (which) => {
     if (!api) return;
-    const title = which === 'gameFolder' ? t('toast.pickGameFolder') : t('toast.pickAssetFolder');
+    const gameName = String((activeGame && activeGame.name) || '').trim() || t('games.title');
+    const title = which === 'gameFolder'
+      ? t('toast.pickGameFolder', { game: gameName })
+      : t('toast.pickAssetFolder', { game: gameName });
     const p = await api.pickFolder(title);
     if (p) await changeConfig({ [which]: p });
   };
@@ -981,7 +998,7 @@ export default function App() {
                   <span className="section-count mono">{String(items.length).padStart(2, '0')}</span>
                 </div>
                 {source === 'subscriptions' && <p className="subscriptions-hint">{t('modio.subscriptionsHint')}</p>}
-                <div className="card-grid">
+                <div className="card-grid" key={`feed-${feedOffset}`}>
                   {items.slice(feedOffset, feedOffset + PAGE_SIZE).map((m, i) => (
                     <ModCard
                       key={m.key}
@@ -1052,7 +1069,7 @@ export default function App() {
                   </div>
                 </div>
                 <div className="section-head big"><div><span className="section-kicker">{activeGame ? activeGame.name : ''}</span><h2>{t('installed.title')}</h2></div><span className="section-count mono">{String(filteredInstalled.length).padStart(2, '0')}</span></div>
-                <div className="card-grid">
+                <div className="card-grid" key={`installed-${installedOffset}`}>
                   {filteredInstalled.slice(installedOffset, installedOffset + PAGE_SIZE).map((r, i) => (
                     <article className={`mod-card installed-card ${r.disabled ? 'off' : ''}`} key={r.key} style={{ '--i': Math.min(i, 15) }}>
                       <div className="card-cover"><ModIcon mod={r} /><div className="cover-shade" /><span className={`cover-badge ${r.source === 'modio' ? 'blue' : ''}`}>{r.source === 'modio' ? 'mod.io' : 'Thunderstore'}</span>{r.detected && <span className="cover-badge fresh">{t('installed.found')}</span>}<span className="cover-count">{formatBytes(sizeInfo.sizes[r.key] || r.bytes || 0, t)}</span></div>
@@ -1116,6 +1133,9 @@ export default function App() {
           onOpenFolder={openFolder}
           subscribed={selectedMod.source === 'modio' && modioSubscribedSet.has(String(selectedMod.id))}
           onToggleModioSubscription={toggleModioSubscription}
+          gameName={activeGame && activeGame.name}
+          gameFolder={config && config.gameFolder}
+          assetFolder={config && config.assetModsFolder}
           t={t}
           lang={lang}
         />

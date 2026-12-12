@@ -128,13 +128,17 @@ function modioUrl(endpoint, query = {}, apiKey = '', gameId = 0) {
     if (value === undefined || value === null || value === '') continue;
     url.searchParams.set(key, String(value));
   }
-  if (String(apiKey || '').trim()) url.searchParams.set('api_key', String(apiKey).trim());
+  // API keys go in X-API-KEY headers, never in query strings.
   return url.toString();
 }
 
-function modioHeaders(token) {
-  const trimmed = String(token || '').trim();
-  return trimmed ? { Authorization: `Bearer ${trimmed}` } : {};
+function modioHeaders(token, apiKey) {
+  const headers = {};
+  const auth = String(token || '').trim();
+  if (auth) headers.Authorization = `Bearer ${auth}`;
+  const key = String(apiKey || '').trim();
+  if (key) headers['X-API-KEY'] = key;
+  return headers;
 }
 
 function modioTokenRejected(error) {
@@ -146,16 +150,15 @@ function modioTokenRejected(error) {
 // An expired/invalid OAuth token must not take away read-only access when a
 // working API key is still configured. mod.io prefers Bearer over api_key, so
 // retry without Bearer when mod.io explicitly rejects the token.
-async function fetchModioJson(url, options = {}, token = '') {
+async function fetchModioJson(url, options = {}, token = '', apiKey = '') {
   const baseHeaders = Object.assign({}, options.headers || {});
   try {
     return await fetchJson(url, Object.assign({}, options, {
-      headers: Object.assign({}, baseHeaders, modioHeaders(token)),
+      headers: Object.assign({}, baseHeaders, modioHeaders(token, apiKey)),
     }));
   } catch (e) {
     if (!token || !modioTokenRejected(e)) throw e;
-    const headers = Object.assign({}, baseHeaders);
-    delete headers.Authorization;
+    const headers = Object.assign({}, baseHeaders, modioHeaders('', apiKey));
     return fetchJson(url, Object.assign({}, options, { headers }));
   }
 }
@@ -174,7 +177,7 @@ async function getModio(game, apiKey, force, onProgress, token = '') {
         _offset: page * 100,
         _sort: '-date_added',
       }, apiKey);
-      const res = await fetchModioJson(url, { timeout: 45000 }, token);
+      const res = await fetchModioJson(url, { timeout: 45000 }, token, apiKey);
       const batch = res && Array.isArray(res.data) ? res.data : [];
       for (const m of batch) {
         if (!seen.has(m.id)) {
@@ -192,7 +195,7 @@ async function getModio(game, apiKey, force, onProgress, token = '') {
 
 async function getModioImages(game, modId, apiKey, token = '') {
   const url = modioUrl(`/games/${encodeURIComponent(game.modioGameId)}/mods/${encodeURIComponent(modId)}`, {}, apiKey);
-  const res = await fetchModioJson(url, { timeout: 30000 }, token);
+  const res = await fetchModioJson(url, { timeout: 30000 }, token, apiKey);
   const m = res && (res.data || res.mod) ? (res.data || res.mod) : res;
   return ((m.media && m.media.images) || [])
     .map((i) => i.original || i.thumb_640x360 || i.thumb_320x180)
@@ -201,7 +204,7 @@ async function getModioImages(game, modId, apiKey, token = '') {
 
 async function getModioDetail(game, modId, apiKey, token = '') {
   const url = modioUrl(`/games/${encodeURIComponent(game.modioGameId)}/mods/${encodeURIComponent(modId)}`, {}, apiKey);
-  const res = await fetchModioJson(url, { timeout: 40000 }, token);
+  const res = await fetchModioJson(url, { timeout: 40000 }, token, apiKey);
   const m = res && (res.data || res.mod) ? (res.data || res.mod) : res;
   const logo = m.logo || {};
   const images = ((m.media && m.media.images) || [])
@@ -213,6 +216,7 @@ async function getModioDetail(game, modId, apiKey, token = '') {
       modioUrl(`/games/${encodeURIComponent(game.modioGameId)}/mods/${encodeURIComponent(modId)}/files`, { _limit: 5 }, apiKey),
       { timeout: 30000 },
       token,
+      apiKey,
     );
     const row = (files.data || []).find((f) => f.changelog) || (files.data || [])[0];
     if (row && row.changelog) changelog = htmlToText(row.changelog);
@@ -232,7 +236,7 @@ async function getModioTags(game, apiKey, token = '') {
   const cacheName = `modio-tags-${game.id}`;
   const result = await cachedJson(cacheName, 6 * 60 * 60 * 1000, async () => {
     const url = modioUrl(`/games/${encodeURIComponent(game.modioGameId)}/tags`, { _limit: 100 }, apiKey);
-    const res = await fetchModioJson(url, { timeout: 30000 }, token);
+    const res = await fetchModioJson(url, { timeout: 30000 }, token, apiKey);
     return (res && res.data) || [];
   });
   return result.data;
@@ -243,7 +247,7 @@ async function getModioFiles(game, modId, apiKey, token = '') {
     _limit: 30,
     _sort: '-date_added',
   }, apiKey);
-  const res = await fetchModioJson(url, { timeout: 40000 }, token);
+  const res = await fetchModioJson(url, { timeout: 40000 }, token, apiKey);
   const files = (res && res.data) || [];
   const live = (f) => (f.platforms && f.platforms.length
     ? f.platforms.some((p) => String(p.platform || '').toLowerCase() === 'windows')
@@ -287,7 +291,10 @@ async function getModioGameDetail(gameId, apiKey) {
   const key = String(apiKey || '').trim();
   if (!key || !gameId) return null;
   const result = await cachedJson(`modio-game-${gameId}`, 12 * 60 * 60 * 1000, () =>
-    fetchJson(modioUrl(`/games/${encodeURIComponent(gameId)}`, {}, key, gameId), { timeout: 20000 }));
+    fetchJson(modioUrl(`/games/${encodeURIComponent(gameId)}`, {}, key, gameId), {
+      timeout: 20000,
+      headers: { 'X-API-KEY': key },
+    }));
   return result.data;
 }
 
@@ -300,7 +307,10 @@ async function getModioGames(apiKey) {
       const url = modioUrl('/games', { _limit: 100, _offset: page * 100 }, key);
       let batch = [];
       try {
-        const res = await fetchJson(url, { timeout: 10000 });
+        const res = await fetchJson(url, {
+          timeout: 10000,
+          headers: key ? { 'X-API-KEY': key } : {},
+        });
         batch = (res && res.data) || [];
       } catch (e) {
         // Лимит запросов: отдаём то, что уже получили, но не кэшируем неполный список надолго.

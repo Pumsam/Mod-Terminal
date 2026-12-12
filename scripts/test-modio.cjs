@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const net = require('../electron/net.cjs');
 const modio = require('../electron/modio.cjs');
 
@@ -22,7 +24,8 @@ async function run() {
     const subscribeUrl = new URL(calls[0].url);
     assert.strictEqual(subscribeUrl.origin, 'https://g-3809.modapi.io');
     assert.strictEqual(subscribeUrl.pathname, '/v1/games/3809/mods/123/subscribe');
-    assert.strictEqual(subscribeUrl.searchParams.get('api_key'), 'api-key');
+    assert.strictEqual(calls[0].options.headers['X-API-KEY'], 'api-key');
+    assert.strictEqual(subscribeUrl.searchParams.get('api_key'), null, 'api key never in URL');
 
     calls.length = 0;
     await modio.setSubscribed('api-key', 'oauth-token', '3809', '123', false);
@@ -67,6 +70,12 @@ async function run() {
   } finally {
     net.fetchJson = originalFetchJson;
   }
+
+  const catalog = fs.readFileSync(path.join(__dirname, '..', 'electron', 'catalog.cjs'), 'utf8');
+  const modioSource = fs.readFileSync(path.join(__dirname, '..', 'electron', 'modio.cjs'), 'utf8');
+  assert.ok(!catalog.includes("url.searchParams.set('api_key'"), 'catalog never puts API key in URL');
+  assert.ok(catalog.includes("'X-API-KEY': key"), 'catalog sends API key in header');
+  assert.ok(!modioSource.includes("url.searchParams.set('api_key'"), 'modio client never puts API key in URL');
 
   console.log('PASS  mod.io subscribe payload');
   console.log('PASS  mod.io unsubscribe payload');

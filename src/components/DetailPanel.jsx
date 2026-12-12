@@ -9,7 +9,7 @@ function dateText(ts, lang) {
   return new Date(ts).toLocaleDateString(lang === 'ru' ? 'ru-RU' : lang, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export default function DetailPanel({ mod, installed, isNew, update, onClose, onInstall, onUninstall, onToggle, onOpenUrl, onOpenFolder, onTranslate, onLoadDetail, onOpenGallery, subscribed = false, onToggleModioSubscription, t = (k) => k, lang = 'en' }) {
+export default function DetailPanel({ mod, installed, isNew, update, onClose, onInstall, onUninstall, onToggle, onOpenUrl, onOpenFolder, onTranslate, onLoadDetail, onOpenGallery, subscribed = false, onToggleModioSubscription, gameName = '', gameFolder = '', assetFolder = '', t = (k) => k, lang = 'en' }) {
   const [translated, setTranslated] = useState('');
   const [showOriginal, setShowOriginal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -46,7 +46,10 @@ export default function DetailPanel({ mod, installed, isNew, update, onClose, on
 
   if (!mod) return null;
 
-  const target = mod.source === 'modio' ? t('detail.targetModio') : t('detail.targetTs');
+  const game = String(gameName || t('games.title'));
+  const target = mod.source === 'modio'
+    ? t('detail.targetModio', { game, folder: assetFolder || '—' })
+    : t('detail.targetTs', { game, folder: gameFolder || '—' });
   const text = translated && !showOriginal ? translated : (sourceText || t('detail.noDescription') || '');
   const canToggle = !!translated && translated !== sourceText;
   const images = (detail && detail.images) || [];

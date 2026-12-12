@@ -142,10 +142,14 @@ async function startDeviceLogin(gameId, options = {}) {
         const successResponse = ctx.code === 200 || ctx.code === '200';
         if (rawCode && !successResponse && !codeSent) {
           codeSent = true;
-          const payload = {
-            code: rawCode,
-            loginUrl: String(ctx.login_url || ctx.loginUrl || DEVICE_LOGIN_URL),
-          };
+          let loginUrl = DEVICE_LOGIN_URL;
+          try {
+            const candidate = new URL(String(ctx.login_url || ctx.loginUrl || ''));
+            if (candidate.protocol === 'https:'
+              && (candidate.hostname === 'mod.io' || candidate.hostname === 'www.mod.io')
+              && ['/connect', '/connect/'].includes(candidate.pathname)) loginUrl = candidate.toString();
+          } catch (_) { /* keep the pinned URL */ }
+          const payload = { code: rawCode, loginUrl };
           if (onCode) {
             try { Promise.resolve(onCode(payload)).catch(() => {}); }
             catch (_) { /* code display/opening is best effort */ }

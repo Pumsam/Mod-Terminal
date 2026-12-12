@@ -3,6 +3,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 const listeners = new Map();
+const ALLOWED_EVENTS = new Set([
+  'terminal:line', 'install:progress', 'app:state', 'update:progress',
+  'catalog:updated', 'modio:device-login-code',
+]);
 
 contextBridge.exposeInMainWorld('terminal', {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
@@ -53,6 +57,7 @@ contextBridge.exposeInMainWorld('terminal', {
   checkUpdates: () => ipcRenderer.invoke('install:check-updates'),
 
   on: (channel, handler) => {
+    if (!ALLOWED_EVENTS.has(channel)) return () => {};
     if (!listeners.has(channel)) {
       listeners.set(channel, new Set());
       ipcRenderer.on(channel, (_event, payload) => {

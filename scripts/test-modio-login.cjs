@@ -30,7 +30,8 @@ async function run() {
     calls.length = 0;
     await modio.getMe('api-key', 'oauth-token');
     assert.strictEqual(calls[0].options.headers.Authorization, 'Bearer oauth-token');
-    assert.strictEqual(new URL(calls[0].url).searchParams.get('api_key'), 'api-key');
+    assert.strictEqual(calls[0].options.headers['X-API-KEY'], 'api-key');
+    assert.strictEqual(new URL(calls[0].url).searchParams.get('api_key'), null);
   } finally {
     net.fetchJson = originalFetchJson;
   }

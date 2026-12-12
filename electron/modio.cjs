@@ -34,7 +34,7 @@ function apiUrl(endpoint, query = {}, apiKey = '', gameId = 0) {
     if (value === undefined || value === null || value === '') continue;
     url.searchParams.set(key, String(value));
   }
-  if (apiKey) url.searchParams.set('api_key', String(apiKey));
+  // API keys go in headers, never in URLs (proxy/server logs, history, dumps).
   return url.toString();
 }
 
@@ -47,7 +47,8 @@ async function request(endpoint, options = {}) {
     body = options.params === undefined ? '' : form(options.params);
   }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
-  return net.fetchJson(apiUrl(endpoint, options.query || {}, options.apiKey || '', options.gameId || 0), {
+  if (options.apiKey) headers['X-API-KEY'] = String(options.apiKey).trim();
+  return net.fetchJson(apiUrl(endpoint, options.query || {}, '', options.gameId || 0), {
     method,
     headers,
     body,

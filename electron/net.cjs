@@ -99,8 +99,20 @@ async function downloadFileOnce(url, dest, onProgress, headers = {}, options = {
   const timeoutMs = Number(options.timeout || options.timeoutMs || 0);
   const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
   const maxBytes = Number(options.maxBytes || 0);
+  const allowedHosts = Array.isArray(options.allowedHosts) ? options.allowedHosts : [];
   const removePartial = async () => { try { await fs.promises.unlink(dest); } catch (_) { /* ignore */ } };
   const onExternalAbort = () => controller.abort();
+
+  const hostAllowed = (value) => {
+    if (!allowedHosts.length) return true;
+    try {
+      const host = new URL(String(value)).hostname.toLowerCase();
+      return allowedHosts.some((rule) => {
+        const expected = String(rule).toLowerCase();
+        return expected.startsWith('.') ? host.endsWith(expected) || host === expected.slice(1) : host === expected;
+      });
+    } catch (_) { return false; }
+  };
   let out = null;
 
   if (externalSignal) {
@@ -113,15 +125,30 @@ async function downloadFileOnce(url, dest, onProgress, headers = {}, options = {
   }
 
   try {
-    const res = await fetch(url, {
-      headers: Object.assign({ 'User-Agent': UA }, headers),
-      redirect: 'follow',
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      const err = new Error(`Download failed: HTTP ${res.status}`);
-      err.status = res.status;
-      err.retryable = RETRYABLE_STATUS.has(res.status);
+    let currentUrl = String(url);
+    if (!hostAllowed(currentUrl)) throw new Error('DOWNLOAD_HOST_UNTRUSTED');
+    let origin = new URL(currentUrl).origin;
+    let activeHeaders = Object.assign({ 'User-Agent': UA }, headers);
+    let res = null;
+    for (let hop = 0; hop <= 5; hop++) {
+      res = await fetch(currentUrl, { headers: activeHeaders, redirect: 'manual', signal: controller.signal });
+      const location = res.headers.get('location');
+      if (res.status < 300 || res.status >= 400 || !location) break;
+      if (hop === 5) throw new Error('Too many redirects');
+      const next = new URL(location, currentUrl);
+      const nextUrl = next.toString();
+      if (!hostAllowed(nextUrl)) throw new Error('DOWNLOAD_HOST_UNTRUSTED');
+      if (next.origin !== origin) {
+        // Never forward API keys or tokens to a different origin.
+        activeHeaders = { 'User-Agent': UA };
+        origin = next.origin;
+      }
+      currentUrl = nextUrl;
+    }
+    if (!res || !res.ok) {
+      const err = new Error(`Download failed: HTTP ${res ? res.status : 0}`);
+      err.status = res ? res.status : 0;
+      err.retryable = RETRYABLE_STATUS.has(err.status);
       err.retryAfterMs = retryAfterMs(res);
       throw err;
     }
@@ -149,7 +176,7 @@ async function downloadFileOnce(url, dest, onProgress, headers = {}, options = {
 
     out = fs.createWriteStream(dest);
     await pipeline(Readable.fromWeb(res.body), meter, out);
-    return { bytes: received, total, finalUrl: res.url || url };
+    return { bytes: received, total, finalUrl: currentUrl };
   } catch (err) {
     if (out) { out.destroy(); await removePartial(); }
     if (externalSignal && externalSignal.aborted) throw canceledError();

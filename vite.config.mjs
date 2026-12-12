@@ -22,7 +22,10 @@ function productionCsp() {
     name: 'mod-terminal-production-csp',
     apply: 'build',
     transformIndexHtml(html) {
-      return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+      const replacement = `<meta http-equiv="Content-Security-Policy" content="${CSP}" />`;
+      return /<meta http-equiv="Content-Security-Policy"[^>]*\/?>/.test(html)
+        ? html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*\/?>/, replacement)
+        : html.replace('<head>', `<head>\n    ${replacement}`);
     },
   };
 }

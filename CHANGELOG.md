@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.0 — audited, safer, lighter, more consistent
+
+### Bugs fixed
+- Launch/folder/detail UI no longer hardcodes `BONELAB`: selected game name is used in launch toast, folder pickers and mod detail paths; all 13 locales updated.
+- Catalog/installed pagination now resets on every filter change (including Hide NSFW) and clamps stale pages; page transitions re-trigger card entrance animations.
+- Search filtering is deferred (`useDeferredValue`) so typing stays responsive on an 18k-item catalog.
+- Cache/image state is cleared on game switch; per-game icon caches released.
+- `findMod()` now respects the active game, preventing a stale catalog from installing/updating a same-id mod into the wrong game.
+- Empty extraction plans are treated as errors instead of false successful installs.
+
+### Security audit fixes
+- Download allowlist + manual redirect handling: every hop is checked against trusted hosts; `X-API-KEY` / `Authorization` are dropped on cross-origin redirects. Covers mod archives, icon cache and update installer.
+- mod.io API keys always sent via `X-API-KEY` header, never in URLs (no proxy/server-log leaks).
+- `asset:data` rejects symlinks and real paths outside the icon cache.
+- `asset:batch` capped at 100 URLs; cached images limited to 20 MB / 30 s.
+- Device-login URL pinned to `https://mod.io/connect`.
+- `install:cancel` no longer grows `cancellationRequests` for unknown keys.
+- `app:set-config` writes folders/settings atomically via one `store.setMany()`.
+- Preload `on()` only accepts known IPC event channels.
+- Dev index.html now has a CSP; production build replaces it with the strict CSP.
+- `games:sources` timeout is cleared after use.
+- `verify-release --github` now downloads the actual GitHub asset and compares its SHA-256 with the local artifact.
+- Bundled catalog files are included in packaged app.
+- Second instance quits immediately at module load (no duplicate initialization).
+- Existing protections retained: Ed25519 + SHA-256 + pinned URL, sandbox/CSP, checked IPC, DPAPI secrets, archive validation, redaction.
+
+### Memory / animations
+- Previous memory work retained: single instance, paged DOM, bounded caches, compact `firstSeen`.
+- All signature animations and `Full / Calm / Off` + reduced-motion retained.
+
+### Verification
+Full tests incl. new host-allowlist + audit regression tests, locale parity (340 keys × 13), build, runtime CSP/console check, packaged smoke, audit 0 vulnerabilities, `verify-release` / `--github`, downloaded artifacts SHA-256 + Ed25519.
+
 ## 1.3.4 — memory reduction with everything retained
 
 - **Single instance:** second app launches focus the existing window instead of creating another full Electron process.

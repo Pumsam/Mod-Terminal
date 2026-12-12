@@ -20,7 +20,10 @@ app.setPath('userData', path.join(app.getPath('appData'), 'BONE-LAB-MOD-TERMINAL
 // A second launcher click must focus the existing window, not create another
 // full Electron process with its own catalog and renderer heap.
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
-if (!gotSingleInstanceLock) app.quit();
+if (!gotSingleInstanceLock) {
+  app.quit();
+  return; // CommonJS top-level return: skip all initialization in duplicate process.
+}
 app.on('second-instance', () => {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   if (mainWindow.isMinimized()) mainWindow.restore();
@@ -32,6 +35,9 @@ app.on('second-instance', () => {
 const UPDATE_URL = 'https://raw.githubusercontent.com/Pumsam/Mod-Terminal/main/latest.json';
 const FONT_PRESET_IDS = new Set(['terminal', 'inter', 'grotesk', 'orbitron', 'mono', 'system']);
 const MOTION_IDS = new Set(['full', 'calm', 'off']);
+const UPDATE_DOWNLOAD_HOSTS = ['github.com', 'www.github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
+const ASSET_DOWNLOAD_HOSTS = ['.modcdn.io', '.mod.io', '.modapi.io', '.thunderstore.io', '.steamstatic.com', 'githubusercontent.com'];
+const MOD_DOWNLOAD_HOSTS = ['.thunderstore.io', 'thunderstore.io', '.modcdn.io', '.mod.io', '.modapi.io'];
 
 let mainWindow = null;
 let catalogState = { ts: null, mio: null, tags: [], errors: {} };
@@ -53,8 +59,9 @@ function throwIfDownloadCancelled(key) {
 function cancelDownload(key) {
   const id = String(key || '').trim();
   if (!id) return { ok: false, error: 'MOD_ID_MISSING' };
-  cancellationRequests.add(id);
   const active = activeDownloads.get(id);
+  if (!active && !busy.has(id)) return { ok: false, error: 'NO_ACTIVE_DOWNLOAD', canceled: false };
+  cancellationRequests.add(id);
   if (active) {
     active.canceled = true;
     try { active.controller.abort(); } catch (_) { /* already settled */ }
@@ -238,7 +245,12 @@ async function cacheAsset(url) {
       if (fs.statSync(file).size > 0) return pathToFileURL(file).href;
     } catch (_) { /* need download */ }
     try {
-      await net.downloadFile(url, file);
+      await net.downloadFile(url, file, null, {}, {
+        maxBytes: 20 * 1024 * 1024,
+        timeout: 30 * 1000,
+        retries: 2,
+        allowedHosts: ASSET_DOWNLOAD_HOSTS,
+      });
       assetFailures.delete(url);
       return pathToFileURL(file).href;
     } catch (e) {
@@ -917,9 +929,13 @@ function broadcastConfig() {
 }
 
 function findMod(key) {
+  const activeId = String(store.get('activeGame') || '');
   for (const list of [catalogState.ts, catalogState.mio]) {
     if (!list || !list.items) continue;
-    const hit = list.items.find((m) => m.key === key || String(m.id) === String(key));
+    const hit = list.items.find((m) => {
+      if (activeId && m.gameId && m.gameId !== activeId) return false;
+      return m.key === key || String(m.id) === String(key);
+    });
     if (hit) return hit;
   }
   return null;
@@ -1020,6 +1036,7 @@ async function installOne(mod, key, done, options = {}) {
     maxBytes: installer.ARCHIVE_LIMITS.maxArchiveBytes,
     timeout: 10 * 60 * 1000,
     signal: downloadController.signal,
+    allowedHosts: isTs ? ['.thunderstore.io', 'thunderstore.io'] : MOD_DOWNLOAD_HOSTS,
   };
   const activeKey = String(key || '');
   activeDownloads.set(activeKey, { controller: downloadController, canceled: false, tmp });
@@ -1082,6 +1099,10 @@ async function installOne(mod, key, done, options = {}) {
       line(`${tr('REPLACING', 'ЗАМЕНА')}  ${mod.name}${tr(' - old files removed', ' — старые файлы удалены')}`, 'info');
     },
   );
+  if (!result.files.length) {
+    try { fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
+    throw new Error(tr('Archive contained no installable files', 'В архиве нет файлов для установки'));
+  }
   try { fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
 
   let bytes = 0;
@@ -1444,7 +1465,9 @@ function registerHandlers() {
     try {
       const downloaded = await net.downloadFile(installerUrl, file, (pct) => send('update:progress', { percent: pct }), {}, {
         maxBytes: 512 * 1024 * 1024,
-        timeout: 120000,
+        timeout: 5 * 60 * 1000,
+        retries: 3,
+        allowedHosts: UPDATE_DOWNLOAD_HOSTS,
       });
       if (downloaded.finalUrl && !trustedDownloadRedirect(downloaded.finalUrl)) throw new Error('UPDATE_REDIRECT_UNTRUSTED');
       const actual = await sha256File(file);
@@ -1551,8 +1574,8 @@ function registerHandlers() {
       rest.firstSeen = firstSeen;
     }
 
-    if (has('language')) store.set('languageExplicit', true);
-    for (const [k, v] of Object.entries(rest)) store.set(k, v);
+    if (has('language')) rest.languageExplicit = true;
+    if (Object.keys(rest).length) store.setMany(rest);
 
     const game = store.activeGame();
     if (game) {
@@ -1572,8 +1595,10 @@ function registerHandlers() {
     let mio = [];
     if (key) {
       const request = catalog.getModioGames(key).catch(() => []);
-      const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 8000));
-      mio = (await Promise.race([request, timeout])) || [];
+      let timeoutId = null;
+      const timeout = new Promise((resolve) => { timeoutId = setTimeout(() => resolve(null), 8000); });
+      try { mio = (await Promise.race([request, timeout])) || []; }
+      finally { if (timeoutId) clearTimeout(timeoutId); }
     }
     const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const remaining = new Map();
@@ -1808,7 +1833,8 @@ function registerHandlers() {
   // catalog:get removed; renderer receives catalog snapshots from catalog:refresh/updated.
 
   handle('asset:batch', async (_e, items) => {
-    return Promise.all((Array.isArray(items) ? items : []).map((item) => cacheAsset(item && item.url)));
+    const batch = Array.isArray(items) ? items.slice(0, 100) : [];
+    return Promise.all(batch.map((item) => cacheAsset(item && item.url)));
   });
 
   // data-URL локальной картинки: canvas в рендерере не «загрязняется» при чтении пикселей.
@@ -1816,9 +1842,12 @@ function registerHandlers() {
     if (!url || typeof url !== 'string' || !url.startsWith('file:')) return null;
     try {
       const file = path.resolve(fileURLToPath(url));
-      // Только файлы из кэша иконок: рендерер не должен читать конфиг/секреты.
-      if (path.dirname(file) !== ICON_DIR_REAL) return null;
-      const buf = fs.readFileSync(file);
+      const dirname = path.dirname(file);
+      // Reject symlinks and anything whose real path escapes the icon cache.
+      if (dirname !== ICON_DIR_REAL || fs.lstatSync(file).isSymbolicLink()) return null;
+      const real = fs.realpathSync(file);
+      if (path.dirname(real) !== ICON_DIR_REAL) return null;
+      const buf = fs.readFileSync(real);
       const ext = path.extname(file).toLowerCase();
       const mime = ext === '.png' ? 'image/png'
         : ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg'
