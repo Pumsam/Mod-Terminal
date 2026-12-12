@@ -15,6 +15,8 @@ assert.ok(main.includes("app.on('second-instance'"), 'second instance focuses ex
 assert.ok(main.includes('mainWindow.focus()'), 'existing window is reused');
 assert.ok(app.includes('<nav className="app-rail"'), 'redesigned left command rail exists');
 assert.ok(styles.includes('.app-rail') && styles.includes('--rail:'), 'command rail styling is applied');
+assert.ok(!app.includes('className="rail-launch"'), 'duplicate launch action removed from rail');
+assert.ok(styles.includes('.search {\n  flex: 1 1 380px;'), 'installed search layout is fixed');
 
 // DOM stays paged, not infinite; all existing views remain rendered/paged.
 assert.ok(app.includes('const PAGE_SIZE = 48'), 'page size cap');

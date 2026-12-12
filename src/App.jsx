@@ -796,9 +796,6 @@ export default function App() {
             <Icon name="download" size={19} /><span>{t('header.downloads')}</span>
             {activeJobs > 0 && <em>{activeJobs}</em>}
           </button>
-          <button onClick={launch} title={t('header.launch')} className="rail-launch">
-            <Icon name="launch" size={19} /><span>{t('header.launch')}</span>
-          </button>
           <button onClick={() => setSettings(true)} title={t('header.settings')}>
             <Icon name="settings" size={19} /><span>{t('header.settings')}</span>
           </button>
