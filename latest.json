@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "assetName": "Mod-Terminal-Setup-1.3.4.exe",
-  "sha256": "943c774c3d3c5321f49e86644ccc987d5155ab8484be13138d56e92aa0709dc9",
-  "signature": "YIOZPneNacH/4DjrLQ5Vl1d2DuOCkmiNYinQJv3PPpGAP1QK8bX63pRxDPuprurdRg7QdUMvDyLqLrhmjdwZBQ==",
-  "notes": "1.3.4 UI polish - readable rail labels, clean installed search, no duplicate launch button."
+  "sha256": "eeced110580dc49877fd604a744a0b06e2578cd2dd9d81efe2f6a6019a0614f8",
+  "signature": "KnVVKvIgVx6IQ3rd5p8G7U/kotfaG6IdKGowrR0zY9QqxRYWGvivmMJgfhV+wD2JundaQE0K3EmPfCdWAxiIAw==",
+  "notes": "1.3.4 UI polish - no duplicate downloads/settings on desktop, readable rail, clean installed search."
 }
