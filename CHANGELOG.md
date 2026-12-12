@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.4.0 — audited, safer, lighter, more consistent
+## 1.3.4 — audited, safer, lighter, more consistent
+
+### Interface rework
+- New left command rail with icon+label navigation and launch/downloads/settings; masthead becomes a compact command bar on desktop (fallback nav retained for narrow windows).
+- Redesigned hero, toolbar, cards, summary, filters and notices: rounder surfaces, layered gradients, animated rail accents; all previous animations retained.
 
 ### Bugs fixed
 - Launch/folder/detail UI no longer hardcodes `BONELAB`: selected game name is used in launch toast, folder pickers and mod detail paths; all 13 locales updated.
@@ -33,7 +37,7 @@
 ### Verification
 Full tests incl. new host-allowlist + audit regression tests, locale parity (340 keys × 13), build, runtime CSP/console check, packaged smoke, audit 0 vulnerabilities, `verify-release` / `--github`, downloaded artifacts SHA-256 + Ed25519.
 
-## 1.3.4 — memory reduction with everything retained
+## Earlier 1.3.4 patch — memory reduction with everything retained
 
 - **Single instance:** second app launches focus the existing window instead of creating another full Electron process.
 - **Bounded rendering:** catalog + installed lists are paginated in fixed 48-item pages instead of appending unlimited DOM cards. All filters, sort, search, animations, actions and existing lists still work; **Prev / Next + page count** added in 13 languages.

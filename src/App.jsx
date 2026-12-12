@@ -777,6 +777,34 @@ export default function App() {
       <div className="hero-scan" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
+      <nav className="app-rail" aria-label="Navigation">
+        <div className="rail-logo" title="MOD TERMINAL"><Icon name="logo" size={22} /></div>
+        <div className="rail-nav">
+          <button className={view === 'library' ? 'on' : ''} onClick={openLibrary} title={t('nav.library')}>
+            <Icon name="grid" size={19} /><span>{t('nav.library')}</span>
+          </button>
+          <button className={view === 'feed' ? 'on' : ''} onClick={() => setView('feed')} disabled={!activeGameId} title={t('nav.mods')}>
+            <Icon name="bolt" size={19} /><span>{t('nav.mods')}</span>
+          </button>
+          <button className={view === 'installed' ? 'on' : ''} onClick={() => setView('installed')} title={t('nav.installed')}>
+            <Icon name="box" size={19} /><span>{t('nav.installed')}</span>
+            {installedList.length > 0 && <em>{installedList.length}</em>}
+          </button>
+        </div>
+        <div className="rail-bottom">
+          <button onClick={() => setTrayOpen(!trayOpen)} title={t('header.downloads')}>
+            <Icon name="download" size={19} /><span>{t('header.downloads')}</span>
+            {activeJobs > 0 && <em>{activeJobs}</em>}
+          </button>
+          <button onClick={launch} title={t('header.launch')} className="rail-launch">
+            <Icon name="launch" size={19} /><span>{t('header.launch')}</span>
+          </button>
+          <button onClick={() => setSettings(true)} title={t('header.settings')}>
+            <Icon name="settings" size={19} /><span>{t('header.settings')}</span>
+          </button>
+        </div>
+      </nav>
+
       <header className="masthead">
         <div className="mast-brand"><span className="mast-mark"><Icon name="logo" size={20} /></span><b>MOD TERMINAL</b></div>
         <nav className="mast-nav">

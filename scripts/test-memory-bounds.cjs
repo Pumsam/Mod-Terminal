@@ -13,6 +13,8 @@ const styles = fs.readFileSync('src/styles.css', 'utf8');
 assert.ok(main.includes('app.requestSingleInstanceLock()'), 'single instance lock');
 assert.ok(main.includes("app.on('second-instance'"), 'second instance focuses existing window');
 assert.ok(main.includes('mainWindow.focus()'), 'existing window is reused');
+assert.ok(app.includes('<nav className="app-rail"'), 'redesigned left command rail exists');
+assert.ok(styles.includes('.app-rail') && styles.includes('--rail:'), 'command rail styling is applied');
 
 // DOM stays paged, not infinite; all existing views remain rendered/paged.
 assert.ok(app.includes('const PAGE_SIZE = 48'), 'page size cap');

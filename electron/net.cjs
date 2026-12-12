@@ -34,18 +34,46 @@ function retryAfterMs(res) {
   return 0;
 }
 
+function authHeadersForRedirect(headers, nextUrl) {
+  const out = Object.assign({}, headers);
+  const host = new URL(String(nextUrl)).hostname.toLowerCase();
+  const trustedModio = host === 'api.mod.io' || host === 'mod.io' || host === 'www.mod.io'
+    || host === 'modapi.io' || host.endsWith('.mod.io') || host.endsWith('.modapi.io');
+  if (!trustedModio) {
+    for (const key of Object.keys(out)) {
+      if (/^(authorization|x-api-key|api-key|cookie)$/i.test(key)) delete out[key];
+    }
+  }
+  return out;
+}
+
 async function fetchJsonOnce(url, options) {
   const method = String(options.method || 'GET').toUpperCase();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), options.timeout || 30000);
   try {
-    const res = await fetch(url, {
-      method,
-      headers: Object.assign({ 'User-Agent': UA, Accept: 'application/json' }, options.headers || {}),
-      body: options.body,
-      signal: controller.signal,
-      redirect: 'follow',
-    });
+    let currentUrl = String(url);
+    let origin = new URL(currentUrl).origin;
+    let activeHeaders = Object.assign({ 'User-Agent': UA, Accept: 'application/json' }, options.headers || {});
+    let res = null;
+    for (let hop = 0; hop <= 5; hop++) {
+      res = await fetch(currentUrl, {
+        method,
+        headers: activeHeaders,
+        body: options.body,
+        signal: controller.signal,
+        redirect: 'manual',
+      });
+      const location = res.headers.get('location');
+      if (res.status < 300 || res.status >= 400 || !location) break;
+      if (hop === 5) throw new Error('Too many redirects');
+      const next = new URL(location, currentUrl);
+      if (next.origin !== origin) {
+        activeHeaders = authHeadersForRedirect(activeHeaders, next.toString());
+        origin = next.origin;
+      }
+      currentUrl = next.toString();
+    }
     const text = await res.text();
     if (!res.ok) {
       let msg = `HTTP ${res.status}`;
