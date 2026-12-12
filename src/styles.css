@@ -1486,3 +1486,8 @@ button:disabled { cursor: default; }
 }
 .toolbar-tabs { padding-top: 12px; }
 .content { padding-top: 18px; }
+
+/* hide duplicate masthead downloads/settings when rail is visible */
+.mast-icon.rail-dup { display: none; }
+@media (max-width: 1000px) { .mast-icon.rail-dup { display: grid; } }
+

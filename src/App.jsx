@@ -813,8 +813,8 @@ export default function App() {
           {appUpdate && <button className="mast-pill mint" onClick={() => setAppUpdate(appUpdate)}>{t('header.manager', { version: appUpdate.latest })}</button>}
           {updates.length > 0 && <button className="mast-pill" onClick={() => setView('feed')}>{t('header.updates', { count: updates.length })}</button>}
           <span className="mast-status"><i />{refreshing ? t('header.refreshing') : t('header.online')}</span>
-          <button className="mast-icon" onClick={() => setTrayOpen(!trayOpen)} title={t('header.downloads')}><Icon name="download" size={18} />{activeJobs > 0 && <em>{activeJobs}</em>}</button>
-          <button className="mast-icon" onClick={() => setSettings(true)} title={t('header.settings')}><Icon name="settings" size={18} /></button>
+          <button className="mast-icon rail-dup" onClick={() => setTrayOpen(!trayOpen)} title={t('header.downloads')}><Icon name="download" size={18} />{activeJobs > 0 && <em>{activeJobs}</em>}</button>
+          <button className="mast-icon rail-dup" onClick={() => setSettings(true)} title={t('header.settings')}><Icon name="settings" size={18} /></button>
           <button className="mast-support" onClick={() => openUrl('https://dalink.to/pumsamm')}><Icon name="heart" size={13} />{t('donate.button')}</button>
           <button className="mast-launch" onClick={launch}><Icon name="launch" size={15} />{t('header.launch')}</button>
         </div>

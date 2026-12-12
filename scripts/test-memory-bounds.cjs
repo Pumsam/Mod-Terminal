@@ -16,6 +16,8 @@ assert.ok(main.includes('mainWindow.focus()'), 'existing window is reused');
 assert.ok(app.includes('<nav className="app-rail"'), 'redesigned left command rail exists');
 assert.ok(styles.includes('.app-rail') && styles.includes('--rail:'), 'command rail styling is applied');
 assert.ok(!app.includes('className="rail-launch"'), 'duplicate launch action removed from rail');
+assert.ok(app.includes('mast-icon rail-dup'), 'duplicate masthead downloads/settings are hidden on desktop when rail is visible');
+assert.ok(styles.includes('.mast-icon.rail-dup { display: none; }'), 'rail-dup icons hidden by default for desktop rail layout');
 assert.ok(styles.includes('.search {\n  flex: 1 1 380px;'), 'installed search layout is fixed');
 
 // DOM stays paged, not infinite; all existing views remain rendered/paged.
