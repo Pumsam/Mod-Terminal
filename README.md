@@ -260,3 +260,18 @@ npm run tauri:build
 ```
 
 На Linux сначала установите libwebkit2gtk-4.1-dev, libgtk-3-dev, libayatana-appindicator3-dev, librsvg2-dev, libxdo-dev и patchelf. CI-процесс в .github/workflows/tauri.yml делает это автоматически и публикует пакеты по каждому тегу v*.
+
+---
+
+## Download all builds / Скачать все сборки
+
+| Platform | File |
+|---|---|
+| Windows (classic Electron, signed updater) | [Mod-Terminal-Setup-1.3.4.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe) |
+| Windows (Tauri, Rust + WebView2) | [MOD-Terminal-Tauri-1.3.4-x64-setup.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe) |
+| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-amd64.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb) |
+| Linux (universal) | [MOD-Terminal-1.3.4-x86_64.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage) |
+| Checksums / Контрольные суммы | [SHA256SUMS](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS) · [VERIFICATION.md](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/VERIFICATION.md) |
+
+Install the .deb with sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; the AppImage needs chmod +x and FUSE (or --appimage-extract).
+.deb ставится командой sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; для AppImage нужны chmod +x и FUSE (или --appimage-extract).
