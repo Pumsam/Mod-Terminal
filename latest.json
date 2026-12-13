@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "assetName": "Mod-Terminal-Setup-1.3.4.exe",
-  "sha256": "1a7b05213783c81e9da5bfee45ad6d0574382c79e133577983274b2785be33dc",
-  "signature": "/DD4j8j8kFmG+AuWfXzvndJ2iQWlqcaJc2pixKfHLeK+Xz5l1DhL0CYJMx37Kfk6jESuGdwwjOjsqBIcBGLcBQ==",
-  "notes": "1.3.4 final - in-app panel resizing, per-game sizes, lower memory."
+  "sha256": "47ee12cf75c55489727d8c87aee3cfe99d77db044573be77d3a7d39b90c1c7c8",
+  "signature": "0TxYNj5dOFahlRkFuaMYZ1CWNH2KKo7vYj6vsYgTXocnrq5KU4evh7Eyow+jSLGX39ynI8RbixKtXG4Wju74BA==",
+  "notes": "UI updates and fixes. / Обновления интерфейса и исправления."
 }
