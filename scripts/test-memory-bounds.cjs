@@ -21,7 +21,7 @@ assert.ok(styles.includes('.mast-icon.rail-dup { display: none; }'), 'rail-dup i
 assert.ok(styles.includes('.search {\n  flex: 1 1 380px;'), 'installed search layout is fixed');
 
 // DOM stays paged, not infinite; all existing views remain rendered/paged.
-assert.ok(app.includes('const PAGE_SIZE = 36'), 'page size cap');
+assert.ok(app.includes('const PAGE_SIZE = 24'), 'page size cap');
 assert.ok(app.includes('items.slice(feedOffset, feedOffset + PAGE_SIZE).map'), 'catalog renders a bounded page');
 assert.ok(app.includes('filteredInstalled.slice(installedOffset, installedOffset + PAGE_SIZE).map'), 'installed renders a bounded page');
 assert.ok(app.includes("t('feed.prev')") && app.includes("t('feed.next')"), 'pagination navigation preserves access');
@@ -33,16 +33,16 @@ assert.ok(app.includes('function capMap('), 'bounded app cache helper');
 assert.ok(app.includes('setScreenshots((prev) => capMap('), 'screenshots cache is capped');
 assert.ok(app.includes('function compactQueue('), 'job queue compaction');
 assert.ok(app.includes('setQueue((q) => compactQueue('), 'job queue uses compaction');
-assert.ok(modIcon.includes('CACHE_LIMIT = 64'), 'mod icon cache is bounded');
+assert.ok(modIcon.includes('CACHE_LIMIT = 32'), 'mod icon cache is bounded');
 assert.ok(modIcon.includes('cache.keys().next().value'), 'mod icon cache evicts old entries');
-assert.ok(cachedImage.includes('CACHE_LIMIT = 64'), 'cached image cache is bounded');
+assert.ok(cachedImage.includes('CACHE_LIMIT = 32'), 'cached image cache is bounded');
 assert.ok(cachedImage.includes('cache.keys().next().value'), 'cached image cache evicts old entries');
 assert.ok(app.includes('assetFailures') === false, 'renderer has no assetFailures'); // main owns it; checked below
 assert.ok(main.includes('assetFailures.size > 200'), 'assetFailures is bounded');
 assert.ok(main.includes('translationCache.size >= 200'), 'translation cache is bounded');
 
 // Smaller firstSeen persistence instead of a timestamp for every catalog key.
-assert.ok(app.includes('FIRST_SEEN_MAX = 400'), 'firstSeen cap');
+assert.ok(app.includes('FIRST_SEEN_MAX = 200'), 'firstSeen cap');
 assert.ok(app.includes('FIRST_SEEN_TTL'), 'firstSeen expiry');
 assert.ok(app.includes('function compactFirstSeen('), 'firstSeen pruning');
 assert.ok(app.includes('compactFirstSeen(map, now)'), 'firstSeen writes pruned map');
@@ -65,7 +65,10 @@ assert.ok(app.includes('activeGameId, installedSig'), 'size effect reruns when t
 assert.ok(app.includes('startPanelDrag') && app.includes('rail-grip') && app.includes('hero-grip'), 'in-app panel drag handles exist');
 assert.ok(main.includes("has('railWidth')") && main.includes("has('heroHeight')"), 'layout sizes are whitelisted in checked IPC');
 assert.ok(styles.includes('.panel-grip') && styles.includes('var(--hero-h'), 'panel grip + variable hero height styling present');
-assert.ok(main.includes("m.description.slice(0, 240)"), 'long catalog descriptions are trimmed before IPC');
+assert.ok(main.includes("m.description.slice(0, 160)"), 'long catalog descriptions are trimmed before IPC');
 assert.ok(main.includes('pruneOldUpdates()'), 'stale update installers are pruned on startup');
+assert.ok(main.includes('--max-old-space-size=128'), 'renderer V8 heap is capped');
+assert.ok(main.includes('items.slice(0, 48)'), 'asset batches are capped low');
+assert.ok(main.includes('maxBytes: 4 * 1024 * 1024'), 'cached image reads are capped at 4 MB');
 
 console.log('PASS  memory bounds + pagination + single instance + animations retained');

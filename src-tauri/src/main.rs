@@ -94,6 +94,7 @@ fn launch_sidecar(app: &tauri::AppHandle) -> Result<Child, String> {
     std::fs::create_dir_all(&user_data).map_err(|e| e.to_string())?;
 
     Command::new(node)
+        .arg("--max-old-space-size=96")
         .arg(&js)
         .current_dir(cwd)
         .env("MOD_TERMINAL_USER_DATA", &user_data)

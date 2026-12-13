@@ -35,8 +35,8 @@ const TAG_RU = {
 const SORT_IDS = ['new', 'updated', 'popular', 'rating', 'name'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FIRST_SEEN_TTL = 2 * DAY_MS;
-const FIRST_SEEN_MAX = 400;
-const PAGE_SIZE = 36;
+const FIRST_SEEN_MAX = 200;
+const PAGE_SIZE = 24;
 
 function compactFirstSeen(map, now) {
   return Object.fromEntries(
@@ -51,7 +51,7 @@ function scrollFeedTop() {
   document.querySelector('.feed-scroll')?.scrollTo?.({ top: 0, behavior: 'smooth' });
 }
 
-function capMap(map, max = 64) {
+function capMap(map, max = 32) {
   const keys = Object.keys(map || {});
   if (keys.length <= max) return map || {};
   const out = {};
@@ -188,7 +188,7 @@ export default function App() {
       return undefined;
     }
     const offs = [
-      api.on('terminal:line', (p) => setLog((l) => [...l.slice(-39), p])),
+      api.on('terminal:line', (p) => setLog((l) => [...l.slice(-23), p])),
       api.on('install:progress', (p) => {
         setQueue((q) => compactQueue({ ...q, [p.key]: p }));
         if (p.phase === 'done') {

@@ -8,6 +8,11 @@ const { spawn } = require('child_process');
 const WebSocket = require('ws');
 const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard } = require('electron');
 
+// Bound the renderer V8 heap so a large catalog can never grow without limit.
+// The cap is far above normal usage (~45-60 MB) and keeps animations intact.
+try { app.commandLine.appendSwitch('js-flags', '--max-old-space-size=128'); } catch (_) { /* sidecar shim */ }
+
+
 const store = require('./store.cjs');
 const net = require('./net.cjs');
 const catalog = require('./catalog.cjs');
@@ -246,7 +251,7 @@ async function cacheAsset(url) {
     } catch (_) { /* need download */ }
     try {
       await net.downloadFile(url, file, null, {}, {
-        maxBytes: 8 * 1024 * 1024,
+        maxBytes: 4 * 1024 * 1024,
         timeout: 30 * 1000,
         retries: 2,
         allowedHosts: ASSET_DOWNLOAD_HOSTS,
@@ -337,8 +342,8 @@ function normalizeItems(items, gameId) {
     }
     // Cards/search only need a short snippet; the full text is fetched from
     // the API when a mod is opened. Long markdown for ~18k mods is pure heap.
-    if (m && typeof m.description === 'string' && m.description.length > 240) {
-      m.description = m.description.slice(0, 240) + '…';
+    if (m && typeof m.description === 'string' && m.description.length > 160) {
+      m.description = m.description.slice(0, 160) + '…';
     }
   }
   return list;
@@ -1883,7 +1888,7 @@ function registerHandlers() {
   // catalog:get removed; renderer receives catalog snapshots from catalog:refresh/updated.
 
   handle('asset:batch', async (_e, items) => {
-    const batch = Array.isArray(items) ? items.slice(0, 100) : [];
+    const batch = Array.isArray(items) ? items.slice(0, 48) : [];
     return Promise.all(batch.map((item) => cacheAsset(item && item.url)));
   });
 
