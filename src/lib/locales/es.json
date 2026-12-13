@@ -339,18 +339,8 @@
   "feed.prev": "Anterior",
   "feed.next": "Siguiente",
   "feed.page": "Página {page} de {total}",
-  "settings.window": "Ventana y diseño",
-  "settings.windowHint": "Arrastra los bordes o elige un tamaño predefinido.",
-  "settings.windowPreset": "Tamaño de ventana",
-  "settings.windowCompact": "Compacto",
-  "settings.windowStandard": "Estándar",
-  "settings.windowWide": "Ancho",
-  "settings.windowFill": "Pantalla completa",
-  "settings.windowCurrent": "Actual: {width} × {height}",
-  "settings.windowMinWidth": "Ancho mín.",
-  "settings.windowMaxWidth": "Ancho máx.",
-  "settings.windowMinHeight": "Alto mín.",
-  "settings.windowMaxHeight": "Alto máx.",
-  "settings.handleEdges": "Zonas de arrastre",
-  "settings.handleEdgesHint": "Mostrar zonas de arrastre arriba y a los lados."
+  "settings.layout": "Interfaz y tamaños",
+  "settings.layoutHint": "Arrastra el borde del panel izquierdo o la parte inferior del banner, o usa los controles.",
+  "settings.railWidth": "Ancho del panel izquierdo",
+  "settings.heroHeight": "Alto del banner superior"
 }

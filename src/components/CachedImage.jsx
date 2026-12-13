@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Icon from './Icons';
 
 const cache = new Map();
-const CACHE_LIMIT = 180;
+const CACHE_LIMIT = 64;
 
 export function clearCachedImageCache() { cache.clear(); }
 

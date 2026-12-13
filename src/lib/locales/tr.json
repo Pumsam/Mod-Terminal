@@ -339,18 +339,8 @@
   "feed.prev": "Geri",
   "feed.next": "İleri",
   "feed.page": "Sayfa {page} / {total}",
-  "settings.window": "Pencere ve arayüz",
-  "settings.windowHint": "Kenarları sürükleyin veya hazır bir boyut seçin.",
-  "settings.windowPreset": "Pencere boyutu",
-  "settings.windowCompact": "Kompakt",
-  "settings.windowStandard": "Standart",
-  "settings.windowWide": "Geniş",
-  "settings.windowFill": "Tam ekran",
-  "settings.windowCurrent": "Şu an: {width} × {height}",
-  "settings.windowMinWidth": "Min. genişlik",
-  "settings.windowMaxWidth": "Maks. genişlik",
-  "settings.windowMinHeight": "Min. yükseklik",
-  "settings.windowMaxHeight": "Maks. yükseklik",
-  "settings.handleEdges": "Sürükleme alanları",
-  "settings.handleEdgesHint": "Üstte ve yanlarda sürükleme alanlarını göster."
+  "settings.layout": "Arayüz ve boyutlar",
+  "settings.layoutHint": "Sol panelin kenarını veya üst bandın altını sürükleyin ya da kaydırıcıları kullanın.",
+  "settings.railWidth": "Sol panel genişliği",
+  "settings.heroHeight": "Üst bandın yüksekliği"
 }

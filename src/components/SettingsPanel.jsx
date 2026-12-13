@@ -19,7 +19,7 @@ function resultError(result, fallback) {
   return (result && result.error) || fallback;
 }
 
-export default function SettingsPanel({ config, onClose, onChange, windowInfo, onWindowAction, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioConnectToken, onModioEmailRequest, onModioEmailExchange, onModioCheckKey, onModioRevealApiKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
+export default function SettingsPanel({ config, onClose, onChange, onBrowse, onDetect, onDetectAsset, onOpenExternal, onModioDeviceLogin, onModioConnectToken, onModioEmailRequest, onModioEmailExchange, onModioCheckKey, onModioRevealApiKey, onModioLogout, onResetSeen, onForceRefresh, onCheckUpdate, t = (k) => k }) {
   const [reveal, setReveal] = useState(false);
   const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [modioBusy, setModioBusy] = useState(false);
@@ -384,46 +384,20 @@ export default function SettingsPanel({ config, onClose, onChange, windowInfo, o
           </div>
 
           <div className="setting-section">
-            <h4>{t('settings.window')}</h4>
-            <Field label={t('settings.windowPreset')} hint={t('settings.windowHint')}>
-              <div className="window-presets">
-                {['compact', 'standard', 'wide', 'fill'].map((id) => (
-                  <button key={id} type="button" className="preset-btn" onClick={() => onWindowAction && onWindowAction('preset', id)}>
-                    <span className="preset-glyph" aria-hidden="true" />
-                    {t('settings.window' + id[0].toUpperCase() + id.slice(1))}
-                  </button>
-                ))}
+            <h4>{t('settings.layout')}</h4>
+            <Field label={t('settings.layoutHint')}>
+              <div className="layout-sliders">
+                <label className="layout-slider">
+                  <span>{t('settings.railWidth')} <b>{c.railWidth || 84}px</b></span>
+                  <input type="range" min="84" max="300" value={c.railWidth || 84} onChange={(e) => onChange({ railWidth: Number(e.target.value) })} />
+                </label>
+                <label className="layout-slider">
+                  <span>{t('settings.heroHeight')} <b>{c.heroHeight || 356}px</b></span>
+                  <input type="range" min="220" max="620" value={c.heroHeight || 356} onChange={(e) => onChange({ heroHeight: Number(e.target.value) })} />
+                </label>
               </div>
-            </Field>
-            <div className="window-current">
-              <span><Icon name="grid" size={14} />{t('settings.windowCurrent', {
-                width: Math.round((windowInfo && windowInfo.width) || c.winWidth || 1440),
-                height: Math.round((windowInfo && windowInfo.height) || c.winHeight || 900),
-              })}</span>
-              <button className="btn-ghost" onClick={() => onWindowAction && onWindowAction('preset', 'reset')}>
+              <button className="btn-ghost layout-reset" onClick={() => onChange({ railWidth: 84, heroHeight: 356 })}>
                 <Icon name="refresh" size={15} />{t('common.reset')}
-              </button>
-            </div>
-            <div className="two-cols">
-              <Field label={t('settings.windowMinWidth')}>
-                <input className="plain-input" type="number" min="900" max="1600" value={c.winMinWidth || 960} onChange={(e) => onChange({ winMinWidth: Number(e.target.value) || 960 })} />
-              </Field>
-              <Field label={t('settings.windowMaxWidth')}>
-                <input className="plain-input" type="number" min="1200" max="3840" value={c.winMaxWidth || 2560} onChange={(e) => onChange({ winMaxWidth: Number(e.target.value) || 2560 })} />
-              </Field>
-            </div>
-            <div className="two-cols">
-              <Field label={t('settings.windowMinHeight')}>
-                <input className="plain-input" type="number" min="560" max="1000" value={c.winMinHeight || 600} onChange={(e) => onChange({ winMinHeight: Number(e.target.value) || 600 })} />
-              </Field>
-              <Field label={t('settings.windowMaxHeight')}>
-                <input className="plain-input" type="number" min="800" max="2160" value={c.winMaxHeight || 1440} onChange={(e) => onChange({ winMaxHeight: Number(e.target.value) || 1440 })} />
-              </Field>
-            </div>
-            <Field label={t('settings.handleEdges')} hint={t('settings.handleEdgesHint')}>
-              <button className={`switch ${c.showResizeHandles !== false ? 'on' : ''}`} onClick={() => onChange({ showResizeHandles: c.showResizeHandles === false })} aria-pressed={c.showResizeHandles !== false}>
-                <span className="switch-track"><i /></span>
-                <b>{c.showResizeHandles !== false ? t('common.show') : t('common.hide')}</b>
               </button>
             </Field>
           </div>

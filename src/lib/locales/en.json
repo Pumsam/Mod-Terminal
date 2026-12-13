@@ -339,18 +339,8 @@
   "feed.prev": "Previous",
   "feed.next": "Next",
   "feed.page": "Page {page} of {total}",
-  "settings.window": "Window & layout",
-  "settings.windowHint": "Drag the window edges or pick a ready size.",
-  "settings.windowPreset": "Window size",
-  "settings.windowCompact": "Compact",
-  "settings.windowStandard": "Standard",
-  "settings.windowWide": "Wide",
-  "settings.windowFill": "Fill screen",
-  "settings.windowCurrent": "Current: {width} × {height}",
-  "settings.windowMinWidth": "Min width",
-  "settings.windowMaxWidth": "Max width",
-  "settings.windowMinHeight": "Min height",
-  "settings.windowMaxHeight": "Max height",
-  "settings.handleEdges": "Edge drag zones",
-  "settings.handleEdgesHint": "Show grab zones on the top and sides of the window."
+  "settings.layout": "Interface layout",
+  "settings.layoutHint": "Drag the rail edge or the hero bottom, or use these sliders.",
+  "settings.railWidth": "Left panel width",
+  "settings.heroHeight": "Top banner height"
 }

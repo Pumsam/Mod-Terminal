@@ -339,18 +339,8 @@
   "feed.prev": "Précédent",
   "feed.next": "Suivant",
   "feed.page": "Page {page} sur {total}",
-  "settings.window": "Fenêtre et interface",
-  "settings.windowHint": "Glissez les bords ou choisissez une taille prête.",
-  "settings.windowPreset": "Taille de la fenêtre",
-  "settings.windowCompact": "Compact",
-  "settings.windowStandard": "Standard",
-  "settings.windowWide": "Large",
-  "settings.windowFill": "Plein écran",
-  "settings.windowCurrent": "Actuel : {width} × {height}",
-  "settings.windowMinWidth": "Largeur min.",
-  "settings.windowMaxWidth": "Largeur max.",
-  "settings.windowMinHeight": "Hauteur min.",
-  "settings.windowMaxHeight": "Hauteur max.",
-  "settings.handleEdges": "Zones de redimensionnement",
-  "settings.handleEdgesHint": "Afficher les zones en haut et sur les côtés."
+  "settings.layout": "Interface et tailles",
+  "settings.layoutHint": "Glissez le bord du panneau gauche ou le bas de la bannière, ou utilisez les curseurs.",
+  "settings.railWidth": "Largeur du panneau gauche",
+  "settings.heroHeight": "Hauteur de la bannière"
 }

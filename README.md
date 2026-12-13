@@ -83,9 +83,9 @@
 | 🎨 | **Fonts + motion** | Six bundled local type systems; Full / Calm / Off motion levels; cinematic launch overlay; reduced-motion aware. |
 | 🧠 | **Memory smart** | Paged catalog, bounded caches, single app instance; everything else retained. |
 | 🔄 | **Self-update** | Installed with a button; the file is verified with a signature and SHA-256 checksum. |
-| 🖱 | **Resizable window** | Drag the sides, top and corners; Compact / Standard / Wide / Full presets; custom min/max limits; size is remembered between launches. |
+| 🖱 | **Flexible panels** | Drag the left rail edge wider/narrower and the top banner lower/higher inside the app; both sizes are remembered between launches. |
 
-> Grab zones sit on the sides, top and corners — or use **Settings → Window & layout**. Limits are set in the same place and the window never leaves the screen. Grab zones can be hidden.
+> Grab the edge of the left rail or the bottom of the top banner — or use **Settings → Interface layout**. Both sizes are saved automatically.
 
 ### 🔑 mod.io: key and login
 
@@ -161,9 +161,9 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 | 🎨 | **Шрифты + анимации** | 6 локальных шрифтовых наборов; уровни анимации Full / Calm / Off; кинематографичный запуск игры; поддержка уменьшенного движения. |
 | 🧠 | **Экономия памяти** | постраничный каталог, ограниченные кэши, один экземпляр приложения; всё остальное сохранено. |
 | 🔄 | **Автообновление** | Ставится кнопкой; файл проверяется подписью и контрольной суммой (SHA-256). |
-| 🖱 | **Размер окна** | Тяните края и верх окна; пресеты Compact / Standard / Wide / Full; свои минимальные и максимальные пределы; размер сохраняется между запусками. |
+| 🖱 | **Гибкие панели** | Тяните край левой панели и низ верхнего баннера прямо в приложении; оба размера запоминаются между запусками. |
 
-> Размер меняется зонами захвата по бокам, сверху и в углах — или пресетами в **Настройки → Окно и интерфейс**. Пределы задаются там же; приложение не даст окну выйти за экран. Зоны захвата можно скрыть.
+> Тяните край левой панели или низ верхнего баннера — либо используйте ползунки в **Настройки → Интерфейс и размеры**. Размеры сохраняются автоматически.
 
 ### 🔑 mod.io: ключ и вход
 

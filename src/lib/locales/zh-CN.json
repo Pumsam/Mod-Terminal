@@ -339,18 +339,8 @@
   "feed.prev": "上一页",
   "feed.next": "下一页",
   "feed.page": "第 {page} 页，共 {total} 页",
-  "settings.window": "窗口与界面",
-  "settings.windowHint": "拖动窗口边缘或选择预设尺寸。",
-  "settings.windowPreset": "窗口尺寸",
-  "settings.windowCompact": "紧凑",
-  "settings.windowStandard": "标准",
-  "settings.windowWide": "宽屏",
-  "settings.windowFill": "铺满屏幕",
-  "settings.windowCurrent": "当前：{width} × {height}",
-  "settings.windowMinWidth": "最小宽度",
-  "settings.windowMaxWidth": "最大宽度",
-  "settings.windowMinHeight": "最小高度",
-  "settings.windowMaxHeight": "最大高度",
-  "settings.handleEdges": "边缘拖拽区",
-  "settings.handleEdgesHint": "在窗口顶部和两侧显示拖拽区。"
+  "settings.layout": "界面与尺寸",
+  "settings.layoutHint": "拖动左侧面板边缘或顶部横幅下沿，也可以使用滑块。",
+  "settings.railWidth": "左侧面板宽度",
+  "settings.heroHeight": "顶部横幅高度"
 }

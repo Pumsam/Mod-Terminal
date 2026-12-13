@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 const cache = new Map();
-const CACHE_LIMIT = 180;
+const CACHE_LIMIT = 64;
 
 export function clearModIconCache() { cache.clear(); }
 

@@ -12,7 +12,6 @@ import Welcome from './components/Welcome';
 import Lightbox from './components/Lightbox';
 import UpdatePanel from './components/UpdatePanel';
 import LaunchOverlay from './components/LaunchOverlay';
-import WindowHandles from './components/WindowHandles';
 import { clock, formatCount, formatBytes } from './lib/format';
 import { useGameTheme } from './lib/gameTheme';
 import { makeT } from './lib/i18n';
@@ -36,8 +35,8 @@ const TAG_RU = {
 const SORT_IDS = ['new', 'updated', 'popular', 'rating', 'name'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FIRST_SEEN_TTL = 2 * DAY_MS;
-const FIRST_SEEN_MAX = 1000;
-const PAGE_SIZE = 48;
+const FIRST_SEEN_MAX = 400;
+const PAGE_SIZE = 36;
 
 function compactFirstSeen(map, now) {
   return Object.fromEntries(
@@ -52,7 +51,7 @@ function scrollFeedTop() {
   document.querySelector('.feed-scroll')?.scrollTo?.({ top: 0, behavior: 'smooth' });
 }
 
-function capMap(map, max = 160) {
+function capMap(map, max = 64) {
   const keys = Object.keys(map || {});
   if (keys.length <= max) return map || {};
   const out = {};
@@ -65,7 +64,7 @@ function compactQueue(queue) {
   const terminal = (v) => ['done', 'error', 'canceled'].includes(v.phase);
   return Object.fromEntries([
     ...entries.filter(([, v]) => !terminal(v)),
-    ...entries.filter(([, v]) => terminal(v)).slice(-24),
+    ...entries.filter(([, v]) => terminal(v)).slice(-12),
   ]);
 }
 
@@ -94,7 +93,8 @@ export default function App() {
   const [scanning, setScanning] = useState(false);
   const [feedOffset, setFeedOffset] = useState(0);
   const [sizeInfo, setSizeInfo] = useState({ sizes: {}, total: 0 });
-  const [windowInfo, setWindowInfo] = useState(null);
+  const [railWidth, setRailWidth] = useState(84);
+  const [heroHeight, setHeroHeight] = useState(356);
   const [screenshots, setScreenshots] = useState({});
   const [gallery, setGallery] = useState(null);
   const [installedQuery, setInstalledQuery] = useState('');
@@ -188,7 +188,7 @@ export default function App() {
       return undefined;
     }
     const offs = [
-      api.on('terminal:line', (p) => setLog((l) => [...l.slice(-69), p])),
+      api.on('terminal:line', (p) => setLog((l) => [...l.slice(-39), p])),
       api.on('install:progress', (p) => {
         setQueue((q) => compactQueue({ ...q, [p.key]: p }));
         if (p.phase === 'done') {
@@ -592,25 +592,48 @@ export default function App() {
     setConfig(await api.setConfig(patch));
   };
 
+  const panelDrag = useRef(null);
+
   useEffect(() => {
-    if (!api || typeof api.windowBounds !== 'function') return;
-    let cancelled = false;
-    api.windowBounds().then((info) => { if (!cancelled) setWindowInfo(info); }).catch(() => {});
-    return () => { cancelled = true; };
+    if (!config) return;
+    setRailWidth(Math.min(300, Math.max(84, Math.round(Number(config.railWidth) || 84))));
+    setHeroHeight(Math.min(620, Math.max(220, Math.round(Number(config.heroHeight) || 356))));
+  }, [config && config.railWidth, config && config.heroHeight]);
+
+  useEffect(() => {
+    const move = (event) => {
+      const drag = panelDrag.current;
+      if (!drag) return;
+      event.preventDefault();
+      const delta = drag.key === 'railWidth' ? event.clientX - drag.x : event.clientY - drag.y;
+      const next = Math.min(drag.max, Math.max(drag.min, Math.round(drag.start + delta)));
+      drag.value = next;
+      drag.set(next);
+    };
+    const stop = () => {
+      const drag = panelDrag.current;
+      if (!drag) return;
+      panelDrag.current = null;
+      document.body.classList.remove('panel-resizing');
+      if (api) api.setConfig({ [drag.key]: drag.value }).then(setConfig).catch(() => {});
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
   }, []);
 
-  const windowAction = useCallback(async (action, payload) => {
-    if (!api) return null;
-    try {
-      const info = action === 'resize'
-        ? await api.windowResize(payload)
-        : action === 'preset' ? await api.windowPreset(payload) : await api.windowBounds();
-      if (info) setWindowInfo(info);
-      return info;
-    } catch (_) {
-      return null;
-    }
-  }, []);
+  const startPanelDrag = (event, key, min, max, setter) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const start = key === 'railWidth' ? railWidth : heroHeight;
+    panelDrag.current = { key, min, max, start, value: start, x: event.clientX, y: event.clientY, set: setter };
+    document.body.classList.add('panel-resizing');
+  };
 
   const setModioSubscription = useCallback(async (mod, subscribed) => {
     if (!api || !mod || mod.source !== 'modio') return;
@@ -806,11 +829,10 @@ export default function App() {
   const selectedRec = installed[selected] || null;
 
   return (
-    <div className={`app-shell ${config && config.motion === 'off' ? 'motion-off' : config && config.motion === 'calm' ? 'motion-calm' : ''}`} style={themeStyle}>
+    <div className={`app-shell ${config && config.motion === 'off' ? 'motion-off' : config && config.motion === 'calm' ? 'motion-calm' : ''}`} style={{ ...themeStyle, '--rail': `${railWidth}px`, '--hero-h': `${heroHeight}px` }}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
       <div className="hero-scan" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
-      <WindowHandles api={api} enabled={!config || config.showResizeHandles !== false} />
 
       <nav className="app-rail" aria-label="Navigation">
         <div className="rail-logo" title="MOD TERMINAL"><Icon name="logo" size={22} /></div>
@@ -835,6 +857,7 @@ export default function App() {
             <Icon name="settings" size={19} /><span>{t('header.settings')}</span>
           </button>
         </div>
+        <div className="panel-grip rail-grip" onPointerDown={(e) => startPanelDrag(e, 'railWidth', 84, 300, setRailWidth)} title={t('settings.railWidth')} aria-label={t('settings.railWidth')} />
       </nav>
 
       <header className="masthead">
@@ -856,6 +879,7 @@ export default function App() {
       </header>
 
       <section className="hero" key={activeGameId || view}>
+        <div className="panel-grip hero-grip" onPointerDown={(e) => startPanelDrag(e, 'heroHeight', 220, 620, setHeroHeight)} title={t('settings.heroHeight')} aria-label={t('settings.heroHeight')} />
         <div className="hero-art" /><div className="hero-veil" /><div className="hero-mesh" />
         <div className="hero-orbits"><i /><i /><i /></div>
         <div className="hero-inner">
@@ -1206,8 +1230,6 @@ export default function App() {
           config={config}
           onClose={() => setSettings(false)}
           onChange={changeConfig}
-          windowInfo={windowInfo}
-          onWindowAction={windowAction}
           onBrowse={browse}
           onDetect={detect}
           onDetectAsset={detectAsset}

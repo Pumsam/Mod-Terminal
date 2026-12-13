@@ -339,18 +339,8 @@
   "feed.prev": "Anterior",
   "feed.next": "Próximo",
   "feed.page": "Página {page} de {total}",
-  "settings.window": "Janela e interface",
-  "settings.windowHint": "Arraste as bordas ou escolha um tamanho pronto.",
-  "settings.windowPreset": "Tamanho da janela",
-  "settings.windowCompact": "Compacto",
-  "settings.windowStandard": "Padrão",
-  "settings.windowWide": "Largo",
-  "settings.windowFill": "Tela cheia",
-  "settings.windowCurrent": "Atual: {width} × {height}",
-  "settings.windowMinWidth": "Largura mín.",
-  "settings.windowMaxWidth": "Largura máx.",
-  "settings.windowMinHeight": "Altura mín.",
-  "settings.windowMaxHeight": "Altura máx.",
-  "settings.handleEdges": "Zonas de arrasto",
-  "settings.handleEdgesHint": "Mostrar zonas no topo e nas laterais."
+  "settings.layout": "Interface e tamanhos",
+  "settings.layoutHint": "Arraste a borda do painel esquerdo ou a base do banner, ou use os controles.",
+  "settings.railWidth": "Largura do painel esquerdo",
+  "settings.heroHeight": "Altura do banner"
 }

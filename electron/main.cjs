@@ -6,14 +6,13 @@ const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const { spawn } = require('child_process');
 const WebSocket = require('ws');
-const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard } = require('electron');
 
 const store = require('./store.cjs');
 const net = require('./net.cjs');
 const catalog = require('./catalog.cjs');
 const installer = require('./installer.cjs');
 const modio = require('./modio.cjs');
-const wb = require('./window-bounds.cjs');
 const { startDeviceLogin, DEVICE_LOGIN_URL } = require('./modio-device.cjs');
 
 app.setPath('userData', path.join(app.getPath('appData'), 'BONE-LAB-MOD-TERMINAL'));
@@ -178,7 +177,7 @@ async function translateGroup(group, lang = 'en') {
   group.forEach((text, i) => {
     if (parts[i] && parts[i].trim()) {
       const key = `${target}::${text}`;
-      if (!translationCache.has(key) && translationCache.size >= 500) {
+      if (!translationCache.has(key) && translationCache.size >= 200) {
         const oldest = translationCache.keys().next().value;
         if (oldest !== undefined) translationCache.delete(oldest);
       }
@@ -247,7 +246,7 @@ async function cacheAsset(url) {
     } catch (_) { /* need download */ }
     try {
       await net.downloadFile(url, file, null, {}, {
-        maxBytes: 20 * 1024 * 1024,
+        maxBytes: 8 * 1024 * 1024,
         timeout: 30 * 1000,
         retries: 2,
         allowedHosts: ASSET_DOWNLOAD_HOSTS,
@@ -256,7 +255,7 @@ async function cacheAsset(url) {
       return pathToFileURL(file).href;
     } catch (e) {
       assetFailures.set(url, Date.now() + 60 * 1000);
-      if (assetFailures.size > 500) {
+      if (assetFailures.size > 200) {
         const oldest = assetFailures.keys().next().value;
         if (oldest !== undefined) assetFailures.delete(oldest);
       }
@@ -712,93 +711,12 @@ function progress(key, phase, percent, detail = '') {
   send('install:progress', { key, phase, percent, detail, at: Date.now(), name: mod && mod.name });
 }
 
-let boundsSaveTimer = null;
-
-function displayArea() {
-  try {
-    const target = mainWindow && !mainWindow.isDestroyed() ? mainWindow.getBounds() : undefined;
-    const display = target ? screen.getDisplayMatching(target) : screen.getPrimaryDisplay();
-    return wb.workAreaOr(display && display.workArea);
-  } catch (_) {
-    return wb.workAreaOr(null);
-  }
-}
-
-function windowLimits() {
-  return wb.fitLimits(wb.readLimits(store), displayArea());
-}
-
-function persistWindowBounds(bounds) {
-  if (!bounds) return;
-  store.setMany({
-    winWidth: bounds.width,
-    winHeight: bounds.height,
-    winX: bounds.x,
-    winY: bounds.y,
-  });
-}
-
-function scheduleBoundsSave() {
-  if (boundsSaveTimer) clearTimeout(boundsSaveTimer);
-  boundsSaveTimer = setTimeout(() => {
-    boundsSaveTimer = null;
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    try { persistWindowBounds(mainWindow.getBounds()); } catch (_) { /* best effort */ }
-  }, 250);
-}
-
-function flushWindowBounds() {
-  if (boundsSaveTimer) { clearTimeout(boundsSaveTimer); boundsSaveTimer = null; }
-  if (!mainWindow || mainWindow.isDestroyed()) return;
-  try { persistWindowBounds(mainWindow.getBounds()); } catch (_) { /* best effort */ }
-}
-
-function windowState() {
-  const limits = windowLimits();
-  if (!mainWindow || mainWindow.isDestroyed()) {
-    return { ...wb.centered(wb.DEFAULT_WIDTH, wb.DEFAULT_HEIGHT, limits, displayArea()), maximized: false, limits };
-  }
-  return { ...mainWindow.getBounds(), maximized: mainWindow.isMaximized(), limits };
-}
-
-function applyWindowBounds(bounds) {
-  const limits = windowLimits();
-  const resolved = wb.resolveBounds(bounds, limits, displayArea());
-  if (!mainWindow || mainWindow.isDestroyed()) return windowState();
-  if (mainWindow.isMaximized()) mainWindow.unmaximize();
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  mainWindow.setBounds(resolved, false);
-  scheduleBoundsSave();
-  return windowState();
-}
-
 function createWindow() {
-  const limits = windowLimits();
-  const area = displayArea();
-  const saved = {
-    width: Number(store.get('winWidth')),
-    height: Number(store.get('winHeight')),
-    x: Number(store.get('winX')),
-    y: Number(store.get('winY')),
-  };
-  const initial = Number.isFinite(saved.width) && Number.isFinite(saved.height)
-    ? wb.resolveBounds({
-      width: saved.width,
-      height: saved.height,
-      origin: { x: saved.x, y: saved.y, width: saved.width, height: saved.height },
-    }, limits, area)
-    : wb.centered(wb.DEFAULT_WIDTH, wb.DEFAULT_HEIGHT, limits, area);
-
   mainWindow = new BrowserWindow({
-    width: initial.width,
-    height: initial.height,
-    x: initial.x,
-    y: initial.y,
-    minWidth: limits.minWidth,
-    minHeight: limits.minHeight,
-    maxWidth: limits.maxWidth,
-    maxHeight: limits.maxHeight,
-    resizable: true,
+    width: 1280,
+    height: 800,
+    minWidth: 900,
+    minHeight: 600,
     backgroundColor: '#0a0c0b',
     title: 'Mod Terminal',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
@@ -838,14 +756,8 @@ function createWindow() {
   if (devUrl) mainWindow.loadURL(devUrl);
   else mainWindow.loadFile(path.join(__dirname, '..', 'app-dist', 'index.html'));
 
-  mainWindow.on('resized', scheduleBoundsSave);
-  mainWindow.on('moved', scheduleBoundsSave);
-  mainWindow.on('maximize', scheduleBoundsSave);
-  mainWindow.on('unmaximize', scheduleBoundsSave);
   mainWindow.on('closed', () => { mainWindow = null; });
 }
-
-app.on('before-quit', flushWindowBounds);
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
@@ -883,6 +795,8 @@ function publicConfig() {
     language: store.get('language') || 'en',
     fontPreset: FONT_PRESET_IDS.has(store.get('fontPreset')) ? store.get('fontPreset') : 'terminal',
     motion: MOTION_IDS.has(store.get('motion')) ? store.get('motion') : 'full',
+    railWidth: Math.max(84, Math.min(300, Math.round(Number(store.get('railWidth')) || 84))),
+    heroHeight: Math.max(220, Math.min(620, Math.round(Number(store.get('heroHeight')) || 356))),
     games,
     activeGame: active.id || '',
     activeGameName: active.name || '',
@@ -894,13 +808,6 @@ function publicConfig() {
     onboarded: !!store.get('onboarded'),
     welcomed: !!store.get('welcomed'),
     firstSeen: store.get('firstSeen') || {},
-    showResizeHandles: store.get('showResizeHandles') !== false,
-    winMinWidth: wb.readLimits(store).minWidth,
-    winMinHeight: wb.readLimits(store).minHeight,
-    winMaxWidth: wb.readLimits(store).maxWidth,
-    winMaxHeight: wb.readLimits(store).maxHeight,
-    winWidth: Number(store.get('winWidth')) || wb.DEFAULT_WIDTH,
-    winHeight: Number(store.get('winHeight')) || wb.DEFAULT_HEIGHT,
     installed: store.get('installed') || {},
     profiles: store.get('profiles') || [],
     activeProfile: store.get('activeProfile') || '',
@@ -1650,6 +1557,14 @@ function registerHandlers() {
     if (has('language')) rest.language = String(patch.language || 'en').slice(0, 32);
     if (has('fontPreset')) rest.fontPreset = FONT_PRESET_IDS.has(patch.fontPreset) ? patch.fontPreset : 'terminal';
     if (has('motion')) rest.motion = MOTION_IDS.has(patch.motion) ? patch.motion : 'full';
+    if (has('railWidth')) {
+      const n = Number(patch.railWidth);
+      rest.railWidth = Number.isFinite(n) ? Math.max(84, Math.min(300, Math.round(n))) : 84;
+    }
+    if (has('heroHeight')) {
+      const n = Number(patch.heroHeight);
+      rest.heroHeight = Number.isFinite(n) ? Math.max(220, Math.min(620, Math.round(n))) : 356;
+    }
     if (has('notifyNew')) rest.notifyNew = patch.notifyNew === true;
     if (has('onboarded')) rest.onboarded = patch.onboarded === true;
     if (has('welcomed')) rest.welcomed = patch.welcomed === true;
@@ -1657,13 +1572,6 @@ function registerHandlers() {
       const requested = Number(patch.refreshSeconds);
       rest.refreshSeconds = Number.isFinite(requested) ? Math.max(30, Math.min(3600, Math.round(requested))) : 120;
     }
-    if (has('showResizeHandles')) rest.showResizeHandles = patch.showResizeHandles === true;
-    for (const [key, [min, max, fallback]] of Object.entries(wb.LIMIT_RULES)) {
-      if (!has(key)) continue;
-      const requested = Number(patch[key]);
-      rest[key] = Number.isFinite(requested) ? Math.max(min, Math.min(max, Math.round(requested))) : fallback;
-    }
-
     if (has('firstSeen')) {
       const firstSeen = {};
       if (patch.firstSeen && typeof patch.firstSeen === 'object' && !Array.isArray(patch.firstSeen)) {
@@ -1678,10 +1586,6 @@ function registerHandlers() {
 
     if (has('language')) rest.languageExplicit = true;
     if (Object.keys(rest).length) store.setMany(rest);
-    if (Object.keys(rest).some((key) => key in wb.LIMIT_RULES)) {
-      const state = windowState();
-      applyWindowBounds({ width: state.width, height: state.height, origin: state });
-    }
 
     const game = store.activeGame();
     if (game) {
@@ -1692,18 +1596,6 @@ function registerHandlers() {
     }
     line(tr('SETTINGS  saved', 'НАСТРОЙКИ  сохранены'), 'info');
     return publicConfig();
-  });
-
-  handle('window:bounds', () => windowState());
-
-  handle('window:resize', (_e, input) => {
-    if (!input || typeof input !== 'object' || Array.isArray(input)) return windowState();
-    return applyWindowBounds(input);
-  });
-
-  handle('window:preset', (_e, id) => {
-    const presetId = ['compact', 'standard', 'wide', 'fill', 'reset'].includes(id) ? id : 'standard';
-    return applyWindowBounds(wb.preset(presetId, windowLimits(), displayArea()));
   });
 
   handle('games:sources', async () => {

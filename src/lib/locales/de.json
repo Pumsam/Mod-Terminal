@@ -339,18 +339,8 @@
   "feed.prev": "Zurück",
   "feed.next": "Weiter",
   "feed.page": "Seite {page} von {total}",
-  "settings.window": "Fenster & Layout",
-  "settings.windowHint": "Ziehen Sie die Fensterränder oder wählen Sie eine Größe.",
-  "settings.windowPreset": "Fenstergröße",
-  "settings.windowCompact": "Kompakt",
-  "settings.windowStandard": "Standard",
-  "settings.windowWide": "Breit",
-  "settings.windowFill": "Ganzer Bildschirm",
-  "settings.windowCurrent": "Aktuell: {width} × {height}",
-  "settings.windowMinWidth": "Min. Breite",
-  "settings.windowMaxWidth": "Max. Breite",
-  "settings.windowMinHeight": "Min. Höhe",
-  "settings.windowMaxHeight": "Max. Höhe",
-  "settings.handleEdges": "Ziehbereiche",
-  "settings.handleEdgesHint": "Ziehbereiche oben und an den Seiten anzeigen."
+  "settings.layout": "Oberfläche & Größe",
+  "settings.layoutHint": "Ziehen Sie den Rand der linken Leiste oder den unteren Rand des Banners — oder nutzen Sie die Regler.",
+  "settings.railWidth": "Breite der linken Leiste",
+  "settings.heroHeight": "Höhe des Banners"
 }

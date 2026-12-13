@@ -339,18 +339,8 @@
   "feed.prev": "Назад",
   "feed.next": "Далее",
   "feed.page": "Страница {page} из {total}",
-  "settings.window": "Окно и интерфейс",
-  "settings.windowHint": "Тяните края окна или выберите готовый размер.",
-  "settings.windowPreset": "Размер окна",
-  "settings.windowCompact": "Компактный",
-  "settings.windowStandard": "Стандартный",
-  "settings.windowWide": "Широкий",
-  "settings.windowFill": "На весь экран",
-  "settings.windowCurrent": "Сейчас: {width} × {height}",
-  "settings.windowMinWidth": "Мин. ширина",
-  "settings.windowMaxWidth": "Макс. ширина",
-  "settings.windowMinHeight": "Мин. высота",
-  "settings.windowMaxHeight": "Макс. высота",
-  "settings.handleEdges": "Зоны захвата краёв",
-  "settings.handleEdgesHint": "Показывать зоны захвата сверху и по бокам окна."
+  "settings.layout": "Интерфейс и размеры",
+  "settings.layoutHint": "Тяните край левой панели или низ верхнего блока — либо используйте ползунки.",
+  "settings.railWidth": "Ширина левой панели",
+  "settings.heroHeight": "Высота верхнего блока"
 }

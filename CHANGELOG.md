@@ -7,7 +7,7 @@
 - Redesigned hero, toolbar, cards, summary, filters and notices: rounder surfaces, layered gradients, animated rail accents; all previous animations retained.
 - Fixed installed search clipping/padding and made rail labels readable; removed duplicate launch button from the rail (top-right launch remains).
 - Desktop rail and masthead no longer duplicate Downloads/Settings: one set per layout.
-- New resizable window: drag zones on all four sides and corners, clamped to configurable min/max limits and the display work area; presets Compact / Standard / Wide / Full, size remembered between launches, toggle to hide the zones.
+- In-app panel resizing: drag the left rail edge (84–300px) or the top hero bottom edge (220–620px); sizes are persisted and configurable with sliders in Settings → Interface layout.
 
 ### Bugs fixed
 - Launch/folder/detail UI no longer hardcodes `BONELAB`: selected game name is used in launch toast, folder pickers and mod detail paths; all 13 locales updated.
@@ -17,6 +17,7 @@
 - `findMod()` now respects the active game, preventing a stale catalog from installing/updating a same-id mod into the wrong game.
 - Empty extraction plans are treated as errors instead of false successful installs.
 - Installed-mods disk usage is now scoped to the selected game: switching games recalculates that game's total instead of showing the same all-games number.
+- Lower memory footprint: 36 items per page, 64-entry bounded image/caption caches, 400-key `firstSeen` cap, smaller logs/queues and translation/asset-failure caches; measured renderer heap ~58 MB.
 
 ### Security audit fixes
 - Download allowlist + manual redirect handling: every hop is checked against trusted hosts; `X-API-KEY` / `Authorization` are dropped on cross-origin redirects. Covers mod archives, icon cache and update installer.
