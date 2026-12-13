@@ -43,8 +43,17 @@
       "resources/build/**/*"
     ],
     "copyright": "Copyright © 2026 Pumsam",
-    "category": "Utility",
+    "category": "Game",
     "shortDescription": "Fast, beautiful mod manager",
-    "longDescription": "MOD TERMINAL - a fast, beautiful mod manager for BONELAB, BONEWORKS and MIO with a signed, verifiable updater."
+    "longDescription": "MOD TERMINAL - a fast, beautiful mod manager for BONELAB, BONEWORKS and MIO with a signed, verifiable updater.",
+    "linux": {
+      "deb": {
+        "section": "games",
+        "desktopTemplate": null
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
   }
 }

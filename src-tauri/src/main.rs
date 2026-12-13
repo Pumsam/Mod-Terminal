@@ -80,6 +80,17 @@ fn launch_sidecar(app: &tauri::AppHandle) -> Result<Child, String> {
     let node_name = if cfg!(windows) { "node.exe" } else { "node" };
     let bundled = resource_file(app, "MOD_TERMINAL_NODE", &format!("resources/{}", node_name));
     let node = if bundled.exists() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Ok(meta) = std::fs::metadata(&bundled) {
+                let mut perm = meta.permissions();
+                if perm.mode() & 0o111 == 0 {
+                    perm.set_mode(0o755);
+                    let _ = std::fs::set_permissions(&bundled, perm);
+                }
+            }
+        }
         bundled
     } else {
         PathBuf::from(node_name)

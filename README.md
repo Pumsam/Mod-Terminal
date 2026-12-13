@@ -265,13 +265,17 @@ npm run tauri:build
 
 ## Download all builds / Скачать все сборки
 
-| Platform | File |
-|---|---|
-| Windows (classic Electron, signed updater) | [Mod-Terminal-Setup-1.3.4.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe) |
-| Windows (Tauri, Rust + WebView2) | [MOD-Terminal-Tauri-1.3.4-x64-setup.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe) |
-| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-amd64.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb) |
-| Linux (universal) | [MOD-Terminal-1.3.4-x86_64.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage) |
-| Checksums / Контрольные суммы | [SHA256SUMS](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS) · [VERIFICATION.md](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/VERIFICATION.md) |
+| Platform | File | Ed25519 signature |
+|---|---|---|
+| Windows (classic Electron, signed updater) | [Mod-Terminal-Setup-1.3.4.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe.sig) |
+| Windows (Tauri, Rust + WebView2) | [MOD-Terminal-Tauri-1.3.4-x64-setup.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe.sig) |
+| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-amd64.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig) |
+| Linux (universal) | [MOD-Terminal-1.3.4-x86_64.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage.sig) |
+| Checksums / Контрольные суммы | [SHA256SUMS](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS.sig) |
+| Verification / Проверка | [VERIFICATION.md](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/VERIFICATION.md) | see file / см. файл |
+
+Every release file above (Windows, Linux, Tauri) has a detached Ed25519 `.sig` signature. The public key is in `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) and in `VERIFICATION.md`. Verify with: `node scripts/verify-release-signatures.cjs <file>...`  
+Каждый файл релиза выше (Windows, Linux, Tauri) имеет отдельную Ed25519-подпись `.sig`. Публичный ключ — в `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) и в `VERIFICATION.md`. Проверка: `node scripts/verify-release-signatures.cjs <file>...`
 
 Install the .deb with sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; the AppImage needs chmod +x and FUSE (or --appimage-extract).
 .deb ставится командой sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; для AppImage нужны chmod +x и FUSE (или --appimage-extract).

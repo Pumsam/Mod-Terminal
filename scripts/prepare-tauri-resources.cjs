@@ -53,7 +53,11 @@ for (const name of ['ws', 'adm-zip']) {
 // Rust shell falls back to `node` from PATH when resources/node.exe is absent.
 if (process.execPath && fs.existsSync(process.execPath)) {
   const name = process.platform === 'win32' ? 'node.exe' : 'node';
-  copyFile(process.execPath, path.join(dest, name));
+  const target = path.join(dest, name);
+  copyFile(process.execPath, target);
+  if (process.platform !== 'win32') {
+    try { fs.chmodSync(target, 0o755); } catch (_) { /* best effort */ }
+  }
 }
 
 const count = (dir) => fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => {
