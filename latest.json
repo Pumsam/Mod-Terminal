@@ -3,7 +3,7 @@
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe",
   "assetName": "Mod-Terminal-Setup-1.3.4.exe",
-  "sha256": "eeced110580dc49877fd604a744a0b06e2578cd2dd9d81efe2f6a6019a0614f8",
-  "signature": "KnVVKvIgVx6IQ3rd5p8G7U/kotfaG6IdKGowrR0zY9QqxRYWGvivmMJgfhV+wD2JundaQE0K3EmPfCdWAxiIAw==",
-  "notes": "1.3.4 UI polish - no duplicate downloads/settings on desktop, readable rail, clean installed search."
+  "sha256": "8d407134d7dca51bbbb753ad8d86c3bb428892a5ba50af184ab9818997e0bc21",
+  "signature": "r7zxr7oiDa0bC8bBbLS3oYKwSIj4ZqiVOTLwAfGB9Y1IAsOMaGuQZH5lwDDlSUgFf4Y3BPHVGr1Py79CklMHDw==",
+  "notes": "1.3.4 final re-release - per-game installed sizes, resizable window with limits/presets, all prior fixes retained."
 }
