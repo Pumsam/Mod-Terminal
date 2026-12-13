@@ -338,5 +338,19 @@
   "fontPreset.system": "시스템",
   "feed.prev": "이전",
   "feed.next": "다음",
-  "feed.page": "{page} / {total} 페이지"
+  "feed.page": "{page} / {total} 페이지",
+  "settings.window": "창 및 인터페이스",
+  "settings.windowHint": "창 가장자리를 끌거나 크기를 선택하세요.",
+  "settings.windowPreset": "창 크기",
+  "settings.windowCompact": "콤팩트",
+  "settings.windowStandard": "표준",
+  "settings.windowWide": "와이드",
+  "settings.windowFill": "화면 채우기",
+  "settings.windowCurrent": "현재: {width} × {height}",
+  "settings.windowMinWidth": "최소 너비",
+  "settings.windowMaxWidth": "최대 너비",
+  "settings.windowMinHeight": "최소 높이",
+  "settings.windowMaxHeight": "최대 높이",
+  "settings.handleEdges": "드래그 영역",
+  "settings.handleEdgesHint": "창 상단과 좌우에 드래그 영역을 표시합니다."
 }

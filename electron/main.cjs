@@ -6,13 +6,14 @@ const crypto = require('crypto');
 const { pathToFileURL, fileURLToPath } = require('url');
 const { spawn } = require('child_process');
 const WebSocket = require('ws');
-const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboard, screen } = require('electron');
 
 const store = require('./store.cjs');
 const net = require('./net.cjs');
 const catalog = require('./catalog.cjs');
 const installer = require('./installer.cjs');
 const modio = require('./modio.cjs');
+const wb = require('./window-bounds.cjs');
 const { startDeviceLogin, DEVICE_LOGIN_URL } = require('./modio-device.cjs');
 
 app.setPath('userData', path.join(app.getPath('appData'), 'BONE-LAB-MOD-TERMINAL'));
@@ -711,12 +712,93 @@ function progress(key, phase, percent, detail = '') {
   send('install:progress', { key, phase, percent, detail, at: Date.now(), name: mod && mod.name });
 }
 
+let boundsSaveTimer = null;
+
+function displayArea() {
+  try {
+    const target = mainWindow && !mainWindow.isDestroyed() ? mainWindow.getBounds() : undefined;
+    const display = target ? screen.getDisplayMatching(target) : screen.getPrimaryDisplay();
+    return wb.workAreaOr(display && display.workArea);
+  } catch (_) {
+    return wb.workAreaOr(null);
+  }
+}
+
+function windowLimits() {
+  return wb.fitLimits(wb.readLimits(store), displayArea());
+}
+
+function persistWindowBounds(bounds) {
+  if (!bounds) return;
+  store.setMany({
+    winWidth: bounds.width,
+    winHeight: bounds.height,
+    winX: bounds.x,
+    winY: bounds.y,
+  });
+}
+
+function scheduleBoundsSave() {
+  if (boundsSaveTimer) clearTimeout(boundsSaveTimer);
+  boundsSaveTimer = setTimeout(() => {
+    boundsSaveTimer = null;
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    try { persistWindowBounds(mainWindow.getBounds()); } catch (_) { /* best effort */ }
+  }, 250);
+}
+
+function flushWindowBounds() {
+  if (boundsSaveTimer) { clearTimeout(boundsSaveTimer); boundsSaveTimer = null; }
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try { persistWindowBounds(mainWindow.getBounds()); } catch (_) { /* best effort */ }
+}
+
+function windowState() {
+  const limits = windowLimits();
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    return { ...wb.centered(wb.DEFAULT_WIDTH, wb.DEFAULT_HEIGHT, limits, displayArea()), maximized: false, limits };
+  }
+  return { ...mainWindow.getBounds(), maximized: mainWindow.isMaximized(), limits };
+}
+
+function applyWindowBounds(bounds) {
+  const limits = windowLimits();
+  const resolved = wb.resolveBounds(bounds, limits, displayArea());
+  if (!mainWindow || mainWindow.isDestroyed()) return windowState();
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.setBounds(resolved, false);
+  scheduleBoundsSave();
+  return windowState();
+}
+
 function createWindow() {
+  const limits = windowLimits();
+  const area = displayArea();
+  const saved = {
+    width: Number(store.get('winWidth')),
+    height: Number(store.get('winHeight')),
+    x: Number(store.get('winX')),
+    y: Number(store.get('winY')),
+  };
+  const initial = Number.isFinite(saved.width) && Number.isFinite(saved.height)
+    ? wb.resolveBounds({
+      width: saved.width,
+      height: saved.height,
+      origin: { x: saved.x, y: saved.y, width: saved.width, height: saved.height },
+    }, limits, area)
+    : wb.centered(wb.DEFAULT_WIDTH, wb.DEFAULT_HEIGHT, limits, area);
+
   mainWindow = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1080,
-    minHeight: 680,
+    width: initial.width,
+    height: initial.height,
+    x: initial.x,
+    y: initial.y,
+    minWidth: limits.minWidth,
+    minHeight: limits.minHeight,
+    maxWidth: limits.maxWidth,
+    maxHeight: limits.maxHeight,
+    resizable: true,
     backgroundColor: '#0a0c0b',
     title: 'Mod Terminal',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
@@ -756,8 +838,14 @@ function createWindow() {
   if (devUrl) mainWindow.loadURL(devUrl);
   else mainWindow.loadFile(path.join(__dirname, '..', 'app-dist', 'index.html'));
 
+  mainWindow.on('resized', scheduleBoundsSave);
+  mainWindow.on('moved', scheduleBoundsSave);
+  mainWindow.on('maximize', scheduleBoundsSave);
+  mainWindow.on('unmaximize', scheduleBoundsSave);
   mainWindow.on('closed', () => { mainWindow = null; });
 }
+
+app.on('before-quit', flushWindowBounds);
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
@@ -806,6 +894,13 @@ function publicConfig() {
     onboarded: !!store.get('onboarded'),
     welcomed: !!store.get('welcomed'),
     firstSeen: store.get('firstSeen') || {},
+    showResizeHandles: store.get('showResizeHandles') !== false,
+    winMinWidth: wb.readLimits(store).minWidth,
+    winMinHeight: wb.readLimits(store).minHeight,
+    winMaxWidth: wb.readLimits(store).maxWidth,
+    winMaxHeight: wb.readLimits(store).maxHeight,
+    winWidth: Number(store.get('winWidth')) || wb.DEFAULT_WIDTH,
+    winHeight: Number(store.get('winHeight')) || wb.DEFAULT_HEIGHT,
     installed: store.get('installed') || {},
     profiles: store.get('profiles') || [],
     activeProfile: store.get('activeProfile') || '',
@@ -1562,6 +1657,13 @@ function registerHandlers() {
       const requested = Number(patch.refreshSeconds);
       rest.refreshSeconds = Number.isFinite(requested) ? Math.max(30, Math.min(3600, Math.round(requested))) : 120;
     }
+    if (has('showResizeHandles')) rest.showResizeHandles = patch.showResizeHandles === true;
+    for (const [key, [min, max, fallback]] of Object.entries(wb.LIMIT_RULES)) {
+      if (!has(key)) continue;
+      const requested = Number(patch[key]);
+      rest[key] = Number.isFinite(requested) ? Math.max(min, Math.min(max, Math.round(requested))) : fallback;
+    }
+
     if (has('firstSeen')) {
       const firstSeen = {};
       if (patch.firstSeen && typeof patch.firstSeen === 'object' && !Array.isArray(patch.firstSeen)) {
@@ -1576,6 +1678,10 @@ function registerHandlers() {
 
     if (has('language')) rest.languageExplicit = true;
     if (Object.keys(rest).length) store.setMany(rest);
+    if (Object.keys(rest).some((key) => key in wb.LIMIT_RULES)) {
+      const state = windowState();
+      applyWindowBounds({ width: state.width, height: state.height, origin: state });
+    }
 
     const game = store.activeGame();
     if (game) {
@@ -1586,6 +1692,18 @@ function registerHandlers() {
     }
     line(tr('SETTINGS  saved', 'НАСТРОЙКИ  сохранены'), 'info');
     return publicConfig();
+  });
+
+  handle('window:bounds', () => windowState());
+
+  handle('window:resize', (_e, input) => {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return windowState();
+    return applyWindowBounds(input);
+  });
+
+  handle('window:preset', (_e, id) => {
+    const presetId = ['compact', 'standard', 'wide', 'fill', 'reset'].includes(id) ? id : 'standard';
+    return applyWindowBounds(wb.preset(presetId, windowLimits(), displayArea()));
   });
 
   handle('games:sources', async () => {

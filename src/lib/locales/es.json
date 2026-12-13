@@ -338,5 +338,19 @@
   "fontPreset.system": "Sistema",
   "feed.prev": "Anterior",
   "feed.next": "Siguiente",
-  "feed.page": "Página {page} de {total}"
+  "feed.page": "Página {page} de {total}",
+  "settings.window": "Ventana y diseño",
+  "settings.windowHint": "Arrastra los bordes o elige un tamaño predefinido.",
+  "settings.windowPreset": "Tamaño de ventana",
+  "settings.windowCompact": "Compacto",
+  "settings.windowStandard": "Estándar",
+  "settings.windowWide": "Ancho",
+  "settings.windowFill": "Pantalla completa",
+  "settings.windowCurrent": "Actual: {width} × {height}",
+  "settings.windowMinWidth": "Ancho mín.",
+  "settings.windowMaxWidth": "Ancho máx.",
+  "settings.windowMinHeight": "Alto mín.",
+  "settings.windowMaxHeight": "Alto máx.",
+  "settings.handleEdges": "Zonas de arrastre",
+  "settings.handleEdgesHint": "Mostrar zonas de arrastre arriba y a los lados."
 }

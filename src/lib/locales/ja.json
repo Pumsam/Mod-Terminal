@@ -338,5 +338,19 @@
   "fontPreset.system": "システム",
   "feed.prev": "前へ",
   "feed.next": "次へ",
-  "feed.page": "{page} / {total} ページ"
+  "feed.page": "{page} / {total} ページ",
+  "settings.window": "ウィンドウと表示",
+  "settings.windowHint": "ウィンドウの縁をドラッグするか、サイズを選択してください。",
+  "settings.windowPreset": "ウィンドウサイズ",
+  "settings.windowCompact": "コンパクト",
+  "settings.windowStandard": "標準",
+  "settings.windowWide": "ワイド",
+  "settings.windowFill": "全画面",
+  "settings.windowCurrent": "現在: {width} × {height}",
+  "settings.windowMinWidth": "最小幅",
+  "settings.windowMaxWidth": "最大幅",
+  "settings.windowMinHeight": "最小高さ",
+  "settings.windowMaxHeight": "最大高さ",
+  "settings.handleEdges": "ドラッグ領域",
+  "settings.handleEdgesHint": "上部と左右にドラッグ領域を表示します。"
 }

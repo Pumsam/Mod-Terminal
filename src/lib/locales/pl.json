@@ -338,5 +338,19 @@
   "fontPreset.system": "Systemowy",
   "feed.prev": "Wstecz",
   "feed.next": "Dalej",
-  "feed.page": "Strona {page} z {total}"
+  "feed.page": "Strona {page} z {total}",
+  "settings.window": "Okno i interfejs",
+  "settings.windowHint": "Przeciągnij krawędzie lub wybierz gotowy rozmiar.",
+  "settings.windowPreset": "Rozmiar okna",
+  "settings.windowCompact": "Kompaktowy",
+  "settings.windowStandard": "Standardowy",
+  "settings.windowWide": "Szeroki",
+  "settings.windowFill": "Pełny ekran",
+  "settings.windowCurrent": "Aktualnie: {width} × {height}",
+  "settings.windowMinWidth": "Min. szerokość",
+  "settings.windowMaxWidth": "Maks. szerokość",
+  "settings.windowMinHeight": "Min. wysokość",
+  "settings.windowMaxHeight": "Maks. wysokość",
+  "settings.handleEdges": "Strefy chwytu",
+  "settings.handleEdgesHint": "Pokaż strefy u góry i po bokach."
 }

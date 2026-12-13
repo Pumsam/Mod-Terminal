@@ -338,5 +338,19 @@
   "fontPreset.system": "Sistema",
   "feed.prev": "Indietro",
   "feed.next": "Avanti",
-  "feed.page": "Pagina {page} di {total}"
+  "feed.page": "Pagina {page} di {total}",
+  "settings.window": "Finestra e interfaccia",
+  "settings.windowHint": "Trascina i bordi o scegli una dimensione predefinita.",
+  "settings.windowPreset": "Dimensione finestra",
+  "settings.windowCompact": "Compatta",
+  "settings.windowStandard": "Standard",
+  "settings.windowWide": "Larga",
+  "settings.windowFill": "A schermo intero",
+  "settings.windowCurrent": "Attuale: {width} × {height}",
+  "settings.windowMinWidth": "Larghezza min.",
+  "settings.windowMaxWidth": "Larghezza max.",
+  "settings.windowMinHeight": "Altezza min.",
+  "settings.windowMaxHeight": "Altezza max.",
+  "settings.handleEdges": "Aree di trascinamento",
+  "settings.handleEdgesHint": "Mostra le aree in alto e sui lati."
 }

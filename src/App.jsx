@@ -12,6 +12,7 @@ import Welcome from './components/Welcome';
 import Lightbox from './components/Lightbox';
 import UpdatePanel from './components/UpdatePanel';
 import LaunchOverlay from './components/LaunchOverlay';
+import WindowHandles from './components/WindowHandles';
 import { clock, formatCount, formatBytes } from './lib/format';
 import { useGameTheme } from './lib/gameTheme';
 import { makeT } from './lib/i18n';
@@ -93,6 +94,7 @@ export default function App() {
   const [scanning, setScanning] = useState(false);
   const [feedOffset, setFeedOffset] = useState(0);
   const [sizeInfo, setSizeInfo] = useState({ sizes: {}, total: 0 });
+  const [windowInfo, setWindowInfo] = useState(null);
   const [screenshots, setScreenshots] = useState({});
   const [gallery, setGallery] = useState(null);
   const [installedQuery, setInstalledQuery] = useState('');
@@ -374,10 +376,22 @@ export default function App() {
     || [r.name, r.owner, r.source, r.version].join(' ').toLowerCase().includes(installedQuery.toLowerCase()));
   useEffect(() => { setInstalledOffset(0); }, [installedQuery, view]);
   useEffect(() => { setInstalledOffset((offset) => (offset >= filteredInstalled.length ? Math.max(0, Math.floor((filteredInstalled.length - 1) / PAGE_SIZE) * PAGE_SIZE) : offset)); }, [filteredInstalled.length]);
+  // Размеры считаем только для выбранной игры. Иначе install:sizes без ключей
+  // возвращает сумму по всем играм и цифра не меняется при переключении.
   useEffect(() => {
-    if (!api || view !== 'installed' || !installedList.length) return;
-    api.sizes().then(setSizeInfo).catch(() => {});
-  }, [view, installedSig]);
+    if (!api || view !== 'installed' || !installedList.length) {
+      setSizeInfo({ sizes: {}, total: 0 });
+      return;
+    }
+    const keys = installedList.map((r) => r.key);
+    let cancelled = false;
+    api.sizes(keys).then((info) => {
+      if (cancelled) return;
+      const sizes = (info && info.sizes) || {};
+      setSizeInfo({ sizes, total: keys.reduce((sum, key) => sum + (Number(sizes[key]) || 0), 0) });
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [view, activeGameId, installedSig]);
   const activeJobs = Object.values(queue).filter((v) => !['done', 'error', 'canceled'].includes(v.phase)).length;
   const hasModioKeyOrLogin = !!(config && (config.apiKeySet || config.modioConnected));
   const rawMioError = errors.mio;
@@ -578,6 +592,26 @@ export default function App() {
     setConfig(await api.setConfig(patch));
   };
 
+  useEffect(() => {
+    if (!api || typeof api.windowBounds !== 'function') return;
+    let cancelled = false;
+    api.windowBounds().then((info) => { if (!cancelled) setWindowInfo(info); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const windowAction = useCallback(async (action, payload) => {
+    if (!api) return null;
+    try {
+      const info = action === 'resize'
+        ? await api.windowResize(payload)
+        : action === 'preset' ? await api.windowPreset(payload) : await api.windowBounds();
+      if (info) setWindowInfo(info);
+      return info;
+    } catch (_) {
+      return null;
+    }
+  }, []);
+
   const setModioSubscription = useCallback(async (mod, subscribed) => {
     if (!api || !mod || mod.source !== 'modio') return;
     if (!modioConnected) {
@@ -776,6 +810,7 @@ export default function App() {
       <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
       <div className="hero-scan" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
+      <WindowHandles api={api} enabled={!config || config.showResizeHandles !== false} />
 
       <nav className="app-rail" aria-label="Navigation">
         <div className="rail-logo" title="MOD TERMINAL"><Icon name="logo" size={22} /></div>
@@ -1171,6 +1206,8 @@ export default function App() {
           config={config}
           onClose={() => setSettings(false)}
           onChange={changeConfig}
+          windowInfo={windowInfo}
+          onWindowAction={windowAction}
           onBrowse={browse}
           onDetect={detect}
           onDetectAsset={detectAsset}

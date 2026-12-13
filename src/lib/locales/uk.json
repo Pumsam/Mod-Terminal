@@ -338,5 +338,19 @@
   "fontPreset.system": "Системний",
   "feed.prev": "Назад",
   "feed.next": "Далі",
-  "feed.page": "Сторінка {page} із {total}"
+  "feed.page": "Сторінка {page} із {total}",
+  "settings.window": "Вікно та інтерфейс",
+  "settings.windowHint": "Тягніть краї вікна або виберіть готовий розмір.",
+  "settings.windowPreset": "Розмір вікна",
+  "settings.windowCompact": "Компактний",
+  "settings.windowStandard": "Стандартний",
+  "settings.windowWide": "Широкий",
+  "settings.windowFill": "На весь екран",
+  "settings.windowCurrent": "Зараз: {width} × {height}",
+  "settings.windowMinWidth": "Мін. ширина",
+  "settings.windowMaxWidth": "Макс. ширина",
+  "settings.windowMinHeight": "Мін. висота",
+  "settings.windowMaxHeight": "Макс. висота",
+  "settings.handleEdges": "Зони захоплення країв",
+  "settings.handleEdgesHint": "Показувати зони захоплення зверху та з боків вікна."
 }

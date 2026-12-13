@@ -84,6 +84,9 @@
 | 🎨 | **Шрифты + анимации** | 6 локальных шрифтовых наборов; уровни анимации Full / Calm / Off; кинематографичный запуск игры; поддержка уменьшенного движения. |
 | 🧠 | **Экономия памяти** | постраничный каталог, ограниченные кэши, один экземпляр приложения; всё остальное сохранено. |
 | 🔄 | **Автообновление** | Ставится кнопкой; файл проверяется подписью и контрольной суммой (SHA-256). |
+| 🖱 | **Размер окна** | Тяните края и верх окна; пресеты Compact / Standard / Wide / Full; свои минимальные и максимальные пределы; размер сохраняется между запусками. |
+
+> Размер меняется зонами захвата по бокам, сверху и в углах — или пресетами в **Настройки → Окно и интерфейс**. Пределы задаются там же; приложение не даст окну выйти за экран. Зоны захвата можно скрыть.
 
 ### 🔑 mod.io: ключ и вход
 
@@ -157,6 +160,9 @@
 | 🎨 | **Fonts + motion** | Six bundled local type systems; Full / Calm / Off motion levels; cinematic launch overlay; reduced-motion aware. |
 | 🧠 | **Memory smart** | Paged catalog, bounded caches, single app instance; everything else retained. |
 | 🔄 | **Self-update** | Installed with a button; the file is verified with a signature and SHA-256 checksum. |
+| 🖱 | **Resizable window** | Drag the sides, top and corners; Compact / Standard / Wide / Full presets; custom min/max limits; size is remembered between launches. |
+
+> Grab zones sit on the sides, top and corners — or use **Settings → Window & layout**. Limits are set in the same place and the window never leaves the screen. Grab zones can be hidden.
 
 ### 🔑 mod.io: key and login
 

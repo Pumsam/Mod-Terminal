@@ -56,4 +56,12 @@ for (const motion of ['.motion-calm', '.motion-off', '@media (prefers-reduced-mo
   assert.ok(styles.includes(motion), 'motion safeguard retained: ' + motion);
 }
 
+// Installed size must be scoped to the selected game, not all games at once.
+assert.ok(app.includes('api.sizes(keys)'), 'disk size request is scoped to the selected game');
+assert.ok(!app.includes('api.sizes().then'), 'no unscoped all-game size total');
+assert.ok(app.includes('activeGameId, installedSig'), 'size effect reruns when the game changes');
+assert.ok(app.includes('<WindowHandles'), 'edge resize handles are mounted');
+assert.ok(styles.includes('.window-handles') && styles.includes('.win-top'), 'edge handle styling present');
+assert.ok(main.includes("handle('window:resize'") && main.includes("handle('window:bounds'"), 'window geometry IPC is registered');
+
 console.log('PASS  memory bounds + pagination + single instance + animations retained');

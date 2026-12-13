@@ -1491,3 +1491,49 @@ button:disabled { cursor: default; }
 .mast-icon.rail-dup { display: none; }
 @media (max-width: 1000px) { .mast-icon.rail-dup { display: grid; } }
 
+
+/* 1.3.4 re-release: edge resizing (window can be dragged by sides/top) */
+.window-handles { position: fixed; inset: 0; z-index: 220; pointer-events: none; }
+.win-handle { position: absolute; pointer-events: auto; touch-action: none; }
+.win-handle::after {
+  content: ''; position: absolute; inset: 0; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transition: opacity var(--motion-1, .18s) ease;
+}
+.win-handle:hover::after, .window-resizing .win-handle::after { opacity: .85; }
+.win-top { top: 0; left: 16px; right: 16px; height: 5px; cursor: ns-resize; }
+.win-bottom { bottom: 0; left: 16px; right: 16px; height: 5px; cursor: ns-resize; }
+.win-left { left: 0; top: 16px; bottom: 16px; width: 5px; cursor: ew-resize; }
+.win-right { right: 0; top: 16px; bottom: 16px; width: 5px; cursor: ew-resize; }
+.win-left::after, .win-right::after { background: linear-gradient(180deg, transparent, var(--accent), transparent); }
+.win-corner { width: 16px; height: 16px; }
+.win-top-left { top: 0; left: 0; cursor: nwse-resize; }
+.win-top-right { top: 0; right: 0; cursor: nesw-resize; }
+.win-bottom-left { bottom: 0; left: 0; cursor: nesw-resize; }
+.win-bottom-right { bottom: 0; right: 0; cursor: nwse-resize; }
+.window-resizing, .window-resizing * { user-select: none !important; }
+
+/* Settings: window presets and limits */
+.window-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.preset-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  min-height: 66px; padding: 8px 4px; border: 1px solid var(--line);
+  border-radius: 12px; background: rgba(255,255,255,.025); color: var(--muted);
+  font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+  transition: border-color var(--motion-1), color var(--motion-1), background var(--motion-1), transform var(--motion-2) var(--ease-spring);
+}
+.preset-btn:hover { color: var(--text); border-color: var(--accent-line); background: var(--accent-wash); transform: translateY(-2px); }
+.preset-btn:active { transform: translateY(0) scale(.98); }
+.preset-glyph { width: 22px; height: 14px; border: 1px solid currentColor; border-radius: 3px; opacity: .8; }
+.preset-btn:nth-child(1) .preset-glyph { width: 16px; height: 11px; }
+.preset-btn:nth-child(3) .preset-glyph { width: 28px; height: 15px; }
+.preset-btn:nth-child(4) .preset-glyph { width: 30px; height: 18px; background: currentColor; opacity: .35; }
+.window-current {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(255,255,255,.02); font-family: var(--mono); font-size: 11px; color: var(--muted);
+}
+.window-current span { display: flex; align-items: center; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .win-handle::after, .preset-btn { transition: none !important; }
+}
