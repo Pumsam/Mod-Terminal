@@ -65,5 +65,7 @@ assert.ok(app.includes('activeGameId, installedSig'), 'size effect reruns when t
 assert.ok(app.includes('startPanelDrag') && app.includes('rail-grip') && app.includes('hero-grip'), 'in-app panel drag handles exist');
 assert.ok(main.includes("has('railWidth')") && main.includes("has('heroHeight')"), 'layout sizes are whitelisted in checked IPC');
 assert.ok(styles.includes('.panel-grip') && styles.includes('var(--hero-h'), 'panel grip + variable hero height styling present');
+assert.ok(main.includes("m.description.slice(0, 240)"), 'long catalog descriptions are trimmed before IPC');
+assert.ok(main.includes('pruneOldUpdates()'), 'stale update installers are pruned on startup');
 
 console.log('PASS  memory bounds + pagination + single instance + animations retained');

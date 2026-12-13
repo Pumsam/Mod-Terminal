@@ -1,7 +1,8 @@
 'use strict';
 
 const crypto = require('crypto');
-const { fetchJson, cachedJson, clearCache } = require('./net.cjs');
+const net = require('./net.cjs');
+const { fetchJson, cachedJson, clearCache } = net;
 
 const MODIO_PAGE_CAP = 200; // у крупных игр десятки тысяч проектов
 const CACHE_TTL = 30 * 60 * 1000;
@@ -152,14 +153,15 @@ function modioTokenRejected(error) {
 // retry without Bearer when mod.io explicitly rejects the token.
 async function fetchModioJson(url, options = {}, token = '', apiKey = '') {
   const baseHeaders = Object.assign({}, options.headers || {});
+  const withToken = Object.assign({}, baseHeaders, modioHeaders(token, apiKey));
   try {
-    return await fetchJson(url, Object.assign({}, options, {
-      headers: Object.assign({}, baseHeaders, modioHeaders(token, apiKey)),
-    }));
+    // With an OAuth token the header must stay; without one net.fetchModioJson
+    // may fall back to ?api_key= if mod.io rejects the X-API-KEY form.
+    return await net.fetchModioJson(url, Object.assign({}, options, { headers: withToken }), token ? '' : apiKey);
   } catch (e) {
     if (!token || !modioTokenRejected(e)) throw e;
     const headers = Object.assign({}, baseHeaders, modioHeaders('', apiKey));
-    return fetchJson(url, Object.assign({}, options, { headers }));
+    return net.fetchModioJson(url, Object.assign({}, options, { headers }), apiKey);
   }
 }
 
@@ -291,10 +293,10 @@ async function getModioGameDetail(gameId, apiKey) {
   const key = String(apiKey || '').trim();
   if (!key || !gameId) return null;
   const result = await cachedJson(`modio-game-${gameId}`, 12 * 60 * 60 * 1000, () =>
-    fetchJson(modioUrl(`/games/${encodeURIComponent(gameId)}`, {}, key, gameId), {
+    net.fetchModioJson(modioUrl(`/games/${encodeURIComponent(gameId)}`, {}, key, gameId), {
       timeout: 20000,
       headers: { 'X-API-KEY': key },
-    }));
+    }, key));
   return result.data;
 }
 
@@ -307,10 +309,7 @@ async function getModioGames(apiKey) {
       const url = modioUrl('/games', { _limit: 100, _offset: page * 100 }, key);
       let batch = [];
       try {
-        const res = await fetchJson(url, {
-          timeout: 10000,
-          headers: key ? { 'X-API-KEY': key } : {},
-        });
+        const res = await net.fetchModioJson(url, { timeout: 10000, headers: key ? { 'X-API-KEY': key } : {} }, key);
         batch = (res && res.data) || [];
       } catch (e) {
         // Лимит запросов: отдаём то, что уже получили, но не кэшируем неполный список надолго.

@@ -48,12 +48,12 @@ async function request(endpoint, options = {}) {
   }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.apiKey) headers['X-API-KEY'] = String(options.apiKey).trim();
-  return net.fetchJson(apiUrl(endpoint, options.query || {}, '', options.gameId || 0), {
+  return net.fetchModioJson(apiUrl(endpoint, options.query || {}, '', options.gameId || 0), {
     method,
     headers,
     body,
     timeout: options.timeout || 30000,
-  });
+  }, options.token ? '' : options.apiKey);
 }
 
 async function requestEmailCode(email, apiKey) {

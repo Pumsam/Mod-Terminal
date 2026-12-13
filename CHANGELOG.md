@@ -17,7 +17,8 @@
 - `findMod()` now respects the active game, preventing a stale catalog from installing/updating a same-id mod into the wrong game.
 - Empty extraction plans are treated as errors instead of false successful installs.
 - Installed-mods disk usage is now scoped to the selected game: switching games recalculates that game's total instead of showing the same all-games number.
-- Lower memory footprint: 36 items per page, 64-entry bounded image/caption caches, 400-key `firstSeen` cap, smaller logs/queues and translation/asset-failure caches; measured renderer heap ~58 MB.
+- mod.io catalog/key check no longer fails with `401 malformed/missing api_key` on setups that require the query key form: requests send `X-API-KEY` first and fall back to `api_key` only when mod.io explicitly rejects the key format; redirect secret stripping also covers query secrets.
+- Lower memory footprint: 36 items per page, 64-entry bounded image/caption caches, 400-key `firstSeen` cap, smaller logs/queues and translation/asset-failure caches; trimmed stored catalog descriptions to 240 chars (full text loaded on demand), in-place catalog key normalization, reduced heavy blur radii, 8 MB asset cap, and startup cleanup of stale downloaded update installers.
 
 ### Security audit fixes
 - Download allowlist + manual redirect handling: every hop is checked against trusted hosts; `X-API-KEY` / `Authorization` are dropped on cross-origin redirects. Covers mod archives, icon cache and update installer.

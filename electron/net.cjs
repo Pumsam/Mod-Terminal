@@ -34,17 +34,28 @@ function retryAfterMs(res) {
   return 0;
 }
 
+function isTrustedModioHost(host) {
+  const h = String(host || '').toLowerCase();
+  return h === 'api.mod.io' || h === 'mod.io' || h === 'www.mod.io'
+    || h === 'modapi.io' || h.endsWith('.mod.io') || h.endsWith('.modapi.io');
+}
+
 function authHeadersForRedirect(headers, nextUrl) {
   const out = Object.assign({}, headers);
-  const host = new URL(String(nextUrl)).hostname.toLowerCase();
-  const trustedModio = host === 'api.mod.io' || host === 'mod.io' || host === 'www.mod.io'
-    || host === 'modapi.io' || host.endsWith('.mod.io') || host.endsWith('.modapi.io');
-  if (!trustedModio) {
+  if (!isTrustedModioHost(new URL(String(nextUrl)).hostname)) {
     for (const key of Object.keys(out)) {
       if (/^(authorization|x-api-key|api-key|cookie)$/i.test(key)) delete out[key];
     }
   }
   return out;
+}
+
+// Keys must not survive a redirect to an untrusted origin, even when they were
+// sent in the query string as a compatibility fallback.
+function stripSecretsFromUrl(urlString) {
+  const next = new URL(String(urlString));
+  for (const key of ['api_key', 'access_token', 'refresh_token', 'token']) next.searchParams.delete(key);
+  return next.toString();
 }
 
 async function fetchJsonOnce(url, options) {
@@ -69,7 +80,9 @@ async function fetchJsonOnce(url, options) {
       if (hop === 5) throw new Error('Too many redirects');
       const next = new URL(location, currentUrl);
       if (next.origin !== origin) {
+        const trusted = isTrustedModioHost(next.hostname);
         activeHeaders = authHeadersForRedirect(activeHeaders, next.toString());
+        if (!trusted) next.href = stripSecretsFromUrl(next.toString());
         origin = next.origin;
       }
       currentUrl = next.toString();
@@ -282,4 +295,27 @@ function clearCache(name) {
   try { fs.unlinkSync(cachePath(name)); } catch (_) { /* ignore */ }
 }
 
-module.exports = { fetchJson, downloadFile, cachedJson, readCache, readBundled, clearCache, UA };
+// mod.io accepts an API key either in X-API-KEY or as ?api_key=. Some setups
+// (proxies, per-game modapi.io domains, older keys) only honour the query form.
+// Try the safe header first and fall back only when mod.io explicitly says the
+// key is missing/malformed. Never log or persist the key.
+async function fetchModioJson(url, options = {}, apiKey = '') {
+  const key = String(apiKey || '').trim();
+  // Go through the exported reference so callers/tests can stub the transport.
+  if (!key) return module.exports.fetchJson(url, options);
+  const headers = Object.assign({}, options.headers || {}, { 'X-API-KEY': key });
+  try {
+    return await module.exports.fetchJson(url, Object.assign({}, options, { headers }));
+  } catch (err) {
+    const message = String((err && err.message) || '');
+    if (Number(err && err.status) !== 401 || !/api_key/i.test(message)) throw err;
+    const fallbackUrl = new URL(String(url));
+    fallbackUrl.searchParams.set('api_key', key);
+    const fallbackHeaders = Object.assign({}, options.headers || {});
+    delete fallbackHeaders['X-API-KEY'];
+    delete fallbackHeaders['api-key'];
+    return module.exports.fetchJson(fallbackUrl.toString(), Object.assign({}, options, { headers: fallbackHeaders }));
+  }
+}
+
+module.exports = { fetchJson, fetchModioJson, downloadFile, cachedJson, readCache, readBundled, clearCache, UA };

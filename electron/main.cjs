@@ -327,7 +327,21 @@ function assetFolder() {
 }
 
 function normalizeItems(items, gameId) {
-  return (items || []).map((m) => (m && m.key && !String(m.key).includes('::') ? { ...m, key: `${gameId}::${m.key}`, gameId } : m));
+  // Mutate the freshly parsed snapshot instead of copying every one of ~18k
+  // mod objects (a full second heap of description/screenshot strings).
+  const list = items || [];
+  for (const m of list) {
+    if (m && m.key && !String(m.key).includes('::')) {
+      m.key = `${gameId}::${m.key}`;
+      m.gameId = gameId;
+    }
+    // Cards/search only need a short snippet; the full text is fetched from
+    // the API when a mod is opened. Long markdown for ~18k mods is pure heap.
+    if (m && typeof m.description === 'string' && m.description.length > 240) {
+      m.description = m.description.slice(0, 240) + '…';
+    }
+  }
+  return list;
 }
 
 function loadCachedCatalogs() {
@@ -761,6 +775,7 @@ function createWindow() {
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
+  pruneOldUpdates();
   store.setApp(app);
   store.init();
   const activeAtStart = store.activeGame();
@@ -949,6 +964,23 @@ function downloadsDir() {
   return dir;
 }
 
+// Downloaded update installers are only needed for the current update. Old
+// ones silently accumulated to >1.5 GB on long-lived installs.
+function pruneOldUpdates() {
+  const dir = downloadsDir();
+  const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
+  try {
+    for (const name of fs.readdirSync(dir)) {
+      if (!/-update-.*\.exe$/i.test(name)) continue;
+      const file = path.join(dir, name);
+      try {
+        const stat = fs.statSync(file);
+        if (stat.mtimeMs < cutoff) fs.unlinkSync(file);
+      } catch (_) { /* ignore a single locked file */ }
+    }
+  } catch (_) { /* no download dir yet */ }
+}
+
 function safeFilePart(text) {
   return String(text).replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 90);
 }
@@ -1055,6 +1087,14 @@ async function installOne(mod, key, done, options = {}) {
         const readOnlyHeaders = Object.assign({}, headers);
         delete readOnlyHeaders.Authorization;
         await net.downloadFile(url, tmp, reportProgress, readOnlyHeaders, downloadOptions);
+      } else if (!isTs && auth.apiKey && /api_key/i.test(String(e && e.message || ''))) {
+        // Some mod.io file hosts only accept the query form of the key.
+        const fallbackUrl = new URL(url);
+        fallbackUrl.searchParams.set('api_key', auth.apiKey);
+        const fallbackHeaders = Object.assign({}, headers);
+        delete fallbackHeaders.Authorization;
+        delete fallbackHeaders['X-API-KEY'];
+        await net.downloadFile(fallbackUrl.toString(), tmp, reportProgress, fallbackHeaders, downloadOptions);
       } else {
         throw e;
       }
