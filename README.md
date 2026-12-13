@@ -277,5 +277,83 @@ npm run tauri:build
 Every release file above (Windows, Linux, Tauri) has a detached Ed25519 `.sig` signature. The public key is in `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) and in `VERIFICATION.md`. Verify with: `node scripts/verify-release-signatures.cjs <file>...`  
 Каждый файл релиза выше (Windows, Linux, Tauri) имеет отдельную Ed25519-подпись `.sig`. Публичный ключ — в `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) и в `VERIFICATION.md`. Проверка: `node scripts/verify-release-signatures.cjs <file>...`
 
-Install the .deb with sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; the AppImage needs chmod +x and FUSE (or --appimage-extract).
-.deb ставится командой sudo apt install ./MOD-Terminal-1.3.4-amd64.deb; для AppImage нужны chmod +x и FUSE (или --appimage-extract).
+### Linux — install / запуск (copy-paste)
+
+**Option A: .deb (Debian/Ubuntu/Mint/Pop!_OS) — recommended**
+```bash
+cd ~/Downloads
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS
+
+# (optional) verify checksum
+sha256sum --ignore-missing -c SHA256SUMS
+
+# install
+sudo apt install ./MOD-Terminal-1.3.4-amd64.deb
+
+# run
+mod-terminal
+```
+After install it also appears in the applications menu as **MOD TERMINAL**.
+
+**Option B: AppImage (any Linux distro)**
+```bash
+cd ~/Downloads
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage
+chmod +x ./MOD-Terminal-1.3.4-x86_64.AppImage
+
+# run
+./MOD-Terminal-1.3.4-x86_64.AppImage
+```
+If AppImage does not start (missing FUSE on Ubuntu 22.04+):
+```bash
+sudo apt install libfuse2
+# or extract and run without FUSE:
+./MOD-Terminal-1.3.4-x86_64.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
+
+**Verify Ed25519 signature (optional, from repo checkout):**
+```bash
+node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.4-amd64.deb
+# or
+node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.4-x86_64.AppImage
+```
+
+### Linux — установка / запуск (по шагам)
+
+**Вариант A: .deb (Debian/Ubuntu/Mint/Pop!_OS) — рекомендуется**
+```bash
+cd ~/Загрузки
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS
+
+# (необязательно) проверка контрольной суммы
+sha256sum --ignore-missing -c SHA256SUMS
+
+# установка
+sudo apt install ./MOD-Terminal-1.3.4-amd64.deb
+
+# запуск
+mod-terminal
+```
+После установки приложение также появится в меню приложений как **MOD TERMINAL**.
+
+**Вариант B: AppImage (любой Linux)**
+```bash
+cd ~/Загрузки
+wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage
+chmod +x ./MOD-Terminal-1.3.4-x86_64.AppImage
+
+# запуск
+./MOD-Terminal-1.3.4-x86_64.AppImage
+```
+Если AppImage не запускается (нет FUSE, часто на Ubuntu 22.04+):
+```bash
+sudo apt install libfuse2
+# или распаковать и запустить без FUSE:
+./MOD-Terminal-1.3.4-x86_64.AppImage --appimage-extract
+./squashfs-root/AppRun
+```
