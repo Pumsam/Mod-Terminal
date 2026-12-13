@@ -1,5 +1,7 @@
 node_modules/
 app-dist/
 release/
+src-tauri/target/
+src-tauri/resources/
 *.log
 .DS_Store

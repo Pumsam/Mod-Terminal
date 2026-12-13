@@ -209,3 +209,54 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 Исходники и инструкции по сборке и публикации — в [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). Обычным пользователям это не нужно: используй установщик.
 
 ---
+
+
+---
+
+## Tauri build (Windows + Linux) - new in this re-release
+
+MOD TERMINAL now ships in two flavours from the same source tree:
+
+| Build | Engine | Installer size | Notes |
+|---|---|---:|---|
+| **Classic (Electron)** | Bundled Chromium | ~125 MB | Lowest webview memory; the signed auto-updater targets this build. |
+| **Tauri** | System WebView2 (Windows) / WebKitGTK (Linux) | ~30 MB | Rust shell, cross-platform, same React UI and every animation. |
+
+Both builds call the **same 44 commands** and use the **same business modules**. The Tauri shell keeps the React frontend intact and forwards commands to a small Node sidecar through JSON-RPC; Rust owns the clipboard, folder picker, shell, notifications and process launch. Linux packages (.deb / .AppImage) are produced by GitHub Actions.
+
+Honest memory note: WebView2 is still Chromium under the hood. In our measurements the Tauri build used **more** working-set memory than Electron (~740 MB across all processes, versus ~350-400 MB for Electron) even though its renderer heap stayed at ~25 MB and the installer is four times smaller. If your priority is the absolute lowest RAM use, stay on the Electron build - the Tauri build is about cross-platform support, updateability and distribution size. A truly low-memory native GUI would require rewriting the entire animated UI, which would break the look and motion you asked to keep.
+
+Build it yourself:
+
+```bash
+npm ci
+npm run tauri:resources     # stage the sidecar, modules, catalog and Node runtime
+npm run tauri:build         # or: npm run tauri:build:nsis
+```
+
+On Linux install libwebkit2gtk-4.1-dev, libgtk-3-dev, libayatana-appindicator3-dev, librsvg2-dev, libxdo-dev and patchelf first. The CI workflow in .github/workflows/tauri.yml does this automatically and publishes the packages on every v* tag.
+
+---
+
+## Сборка Tauri (Windows + Linux) - новое в этом переиздании
+
+MOD TERMINAL теперь собирается в двух вариантах из одного исходного дерева:
+
+| Сборка | Движок | Размер установщика | Особенности |
+|---|---|---:|---|
+| **Классическая (Electron)** | Встроенный Chromium | ~125 МБ | Меньше памяти вебвью; подписанный автообновщик ориентирован на неё. |
+| **Tauri** | Системный WebView2 (Windows) / WebKitGTK (Linux) | ~30 МБ | Rust-оболочка, кроссплатформенность, тот же React UI и все анимации. |
+
+Обе сборки вызывают **одни и те же 44 команды** и используют **одни и те же бизнес-модули**. Rust-оболочка Tauri сохраняет React-интерфейс без изменений и передаёт команды небольшому Node-сайдкару через JSON-RPC; Rust отвечает за буфер обмена, выбор папки, оболочку, уведомления и запуск процессов. Linux-пакеты (.deb / .AppImage) собираются через GitHub Actions.
+
+Честно о памяти: WebView2 всё равно основан на Chromium. В наших замерах сборка Tauri потребляла **больше** рабочей памяти, чем Electron (~740 МБ по всем процессам против ~350–400 МБ), хотя heap рендерера оставался ~25 МБ, а установщик был в четыре раза меньше. Если приоритет — минимальный RAM, оставайтесь на Electron-сборке; Tauri нужен ради кроссплатформенности, обновляемости и размера дистрибутива. По-настоящему лёгкий нативный GUI потребовал бы переписать весь анимированный интерфейс, что разрушило бы внешний вид и анимации, которые вы просили сохранить.
+
+Собрать самостоятельно:
+
+```bash
+npm ci
+npm run tauri:resources
+npm run tauri:build
+```
+
+На Linux сначала установите libwebkit2gtk-4.1-dev, libgtk-3-dev, libayatana-appindicator3-dev, librsvg2-dev, libxdo-dev и patchelf. CI-процесс в .github/workflows/tauri.yml делает это автоматически и публикует пакеты по каждому тегу v*.

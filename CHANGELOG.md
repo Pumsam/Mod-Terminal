@@ -1,3 +1,21 @@
+## 1.3.4 re-release - Tauri edition (experimental cross-platform build)
+
+### English
+- Added a full Tauri v2 shell (src-tauri/) alongside Electron: Rust backend + system WebView2/WebKitGTK, ~30 MB installer instead of ~125 MB.
+- The React frontend is untouched: src/lib/tauri-bridge.js recreates the exact window.terminal API, and all 44 commands run through a single Rust proxy command.
+- A thin Electron shim in sidecar.cjs reuses the original main-process handlers without rewriting 14k lines; secrets use AES-256-GCM with a legacy DPAPI fallback.
+- Added Windows + Linux CI (.github/workflows/tauri.yml) producing NSIS, .deb and .AppImage packages, plus scripts/test-tauri-bridge.cjs parity test.
+- Honest result: Tauri is smaller on disk and cross-platform, but WebView2 uses more runtime memory than Electron in our measurements. No RAM reduction is claimed for this build.
+- The mod.io X-API-KEY/api_key fallback and all previous memory trims remain in the shared code.
+
+### Русский
+- Добавлена полноценная оболочка Tauri v2 (src-tauri/) рядом с Electron: Rust-бэкенд + системный WebView2/WebKitGTK, установщик ~30 МБ вместо ~125 МБ.
+- React-фронтенд не менялся: src/lib/tauri-bridge.js воссоздаёт точный API window.terminal, а все 44 команды идут через одну Rust-команду proxy.
+- Тонкая Electron-эмуляция в sidecar.cjs переиспользует исходные обработчики без переписки 14k строк; секреты хранятся в AES-256-GCM с фолбэком на DPAPI.
+- Добавлен CI для Windows + Linux (.github/workflows/tauri.yml), собирающий NSIS, .deb и .AppImage, и тест паритета scripts/test-tauri-bridge.cjs.
+- Честный результат: Tauri меньше на диске и кроссплатформен, но WebView2 в наших замерах потребляет больше памяти, чем Electron. Снижения RAM для этой сборки не заявляется.
+- Fallback X-API-KEY/api_key для mod.io и все предыдущие оптимизации памяти остались в общем коде.
+
 # Changelog
 
 ## 1.3.4 — audited, safer, lighter, more consistent

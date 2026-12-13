@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Minimal capability set: the app talks to Rust through custom commands only.","local":true,"windows":["main"],"permissions":["core:default"]}}
