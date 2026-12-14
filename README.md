@@ -357,3 +357,17 @@ sudo apt install libfuse2
 ./MOD-Terminal-1.3.4-x86_64.AppImage --appimage-extract
 ./squashfs-root/AppRun
 ```
+
+
+## Why the app may not appear in the applications menu / Почему приложения нет в меню
+
+- The AppImage is a single portable file; it does **not** register itself in the system application menu. Use the `.deb` package if you want a menu entry, or create a `.desktop` file yourself.
+- After installing `.deb`, the menu entry appears as **MOD TERMINAL**. If the desktop environment has not refreshed its cache yet, log out and back in, or run `update-desktop-database ~/.local/share/applications` (or as root for `/usr/share/applications`).
+- AppImage — это один переносимый файл, он **не** добавляется в меню приложений. Для пункта в меню ставьте `.deb` или создайте `.desktop` вручную.
+- После установки `.deb` пункт меню называется **MOD TERMINAL**. Если окружение не обновило кэш — перелогиньтесь или выполните `update-desktop-database ~/.local/share/applications`.
+
+## Fixed in this build / Исправлено в этой сборке
+
+The Tauri sidecar previously did not bundle `resources/electron/main.cjs`. The window rendered but all 44 IPC commands failed, so the app did nothing. The file is now bundled; verified by booting the packaged sidecar and inspecting the `.deb`. Regression test: `npm test` (Tauri bridge parity + packaged sidecar bootstrap).
+
+Tauri-sidecar ранее не включал `resources/electron/main.cjs`: окно открывалось, но все 44 IPC-команды не работали. Файл теперь включён; проверено запуском упакованного sidecar'а и содержимым `.deb`. Регресс-тест: `npm test`.
