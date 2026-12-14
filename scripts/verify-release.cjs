@@ -74,7 +74,7 @@ function verifyGithub(installerName, manifestName, expectedSha) {
 
 const version = pkg.version;
 assert.strictEqual(version, '1.3.4');
-const installerName = `Mod-Terminal-Setup-${version}.exe`;
+const installerName = `MOD-Terminal-${version}-Windows.exe`;
 const manifestName = 'latest.json';
 const installerPath = path.join(releaseDir, installerName);
 const manifestPath = path.join(releaseDir, manifestName);

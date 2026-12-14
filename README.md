@@ -65,7 +65,7 @@
 
 | Step | Action |
 |:---:|---|
-| **1** | Download **[`Mod-Terminal-Setup-1.3.4.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
+| **1** | Download **[`MOD-Terminal-1.3.4-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
 | **2** | Run the installer — pick a **language** and a **folder**. A desktop shortcut appears. |
 | **3** | Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**. |
 
@@ -143,7 +143,7 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 
 | Шаг | Действие |
 |:---:|---|
-| **1** | Скачай **[`Mod-Terminal-Setup-1.3.4.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
+| **1** | Скачай **[`MOD-Terminal-1.3.4-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
 | **2** | Запусти установщик — выбери **язык** и **папку**. Дальше он сделает всё сам, ярлык появится на рабочем столе. |
 | **3** | Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**. |
 
@@ -263,101 +263,17 @@ npm run tauri:build
 
 ---
 
-## Download all builds / Скачать все сборки
+## Download / Скачать
 
-| Platform | File | Ed25519 signature |
+| OS | File | Signature |
 |---|---|---|
-| Windows (classic Electron, signed updater) | [Mod-Terminal-Setup-1.3.4.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/Mod-Terminal-Setup-1.3.4.exe.sig) |
-| Windows (Tauri, Rust + WebView2) | [MOD-Terminal-Tauri-1.3.4-x64-setup.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-Tauri-1.3.4-x64-setup.exe.sig) |
-| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-amd64.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig) |
-| Linux (universal) | [MOD-Terminal-1.3.4-x86_64.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage.sig) |
+| Windows | [MOD-Terminal-1.3.4-Windows.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe.sig) |
+| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-Linux.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.deb) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.deb.sig) |
+| Linux (any distro, universal) | [MOD-Terminal-1.3.4-Linux.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.AppImage) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.AppImage.sig) |
 | Checksums / Контрольные суммы | [SHA256SUMS](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS.sig) |
-| Verification / Проверка | [VERIFICATION.md](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/VERIFICATION.md) | see file / см. файл |
 
-Every release file above (Windows, Linux, Tauri) has a detached Ed25519 `.sig` signature. The public key is in `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) and in `VERIFICATION.md`. Verify with: `node scripts/verify-release-signatures.cjs <file>...`  
-Каждый файл релиза выше (Windows, Linux, Tauri) имеет отдельную Ed25519-подпись `.sig`. Публичный ключ — в `electron/main.cjs` (`UPDATE_PUBLIC_KEY`) и в `VERIFICATION.md`. Проверка: `node scripts/verify-release-signatures.cjs <file>...`
-
-### Linux — install / запуск (copy-paste)
-
-**Option A: .deb (Debian/Ubuntu/Mint/Pop!_OS) — recommended**
-```bash
-cd ~/Downloads
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS
-
-# (optional) verify checksum
-sha256sum --ignore-missing -c SHA256SUMS
-
-# install
-sudo apt install ./MOD-Terminal-1.3.4-amd64.deb
-
-# run
-mod-terminal
-```
-After install it also appears in the applications menu as **MOD TERMINAL**.
-
-**Option B: AppImage (any Linux distro)**
-```bash
-cd ~/Downloads
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage
-chmod +x ./MOD-Terminal-1.3.4-x86_64.AppImage
-
-# run
-./MOD-Terminal-1.3.4-x86_64.AppImage
-```
-If AppImage does not start (missing FUSE on Ubuntu 22.04+):
-```bash
-sudo apt install libfuse2
-# or extract and run without FUSE:
-./MOD-Terminal-1.3.4-x86_64.AppImage --appimage-extract
-./squashfs-root/AppRun
-```
-
-**Verify Ed25519 signature (optional, from repo checkout):**
-```bash
-node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.4-amd64.deb
-# or
-node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.4-x86_64.AppImage
-```
-
-### Linux — установка / запуск (по шагам)
-
-**Вариант A: .deb (Debian/Ubuntu/Mint/Pop!_OS) — рекомендуется**
-```bash
-cd ~/Загрузки
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-amd64.deb.sig
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS
-
-# (необязательно) проверка контрольной суммы
-sha256sum --ignore-missing -c SHA256SUMS
-
-# установка
-sudo apt install ./MOD-Terminal-1.3.4-amd64.deb
-
-# запуск
-mod-terminal
-```
-После установки приложение также появится в меню приложений как **MOD TERMINAL**.
-
-**Вариант B: AppImage (любой Linux)**
-```bash
-cd ~/Загрузки
-wget https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-x86_64.AppImage
-chmod +x ./MOD-Terminal-1.3.4-x86_64.AppImage
-
-# запуск
-./MOD-Terminal-1.3.4-x86_64.AppImage
-```
-Если AppImage не запускается (нет FUSE, часто на Ubuntu 22.04+):
-```bash
-sudo apt install libfuse2
-# или распаковать и запустить без FUSE:
-./MOD-Terminal-1.3.4-x86_64.AppImage --appimage-extract
-./squashfs-root/AppRun
-```
-
+Only three installers: Windows (Electron, lowest RAM, signed auto-updater), Linux .deb (appears in the app menu) and Linux AppImage (works on any distro, needs FUSE or `--appimage-extract`).
+Только три установщика: Windows (Electron, меньше RAM, подписанный автообновщик), Linux .deb (появляется в меню) и Linux AppImage (любой дистрибутив, нужен FUSE или `--appimage-extract`).
 
 ## Why the app may not appear in the applications menu / Почему приложения нет в меню
 

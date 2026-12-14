@@ -58,7 +58,7 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Mod-Terminal-Setup-${version}.${ext}"
+      "artifactName": "MOD-Terminal-${version}-Windows.${ext}"
     },
     "nsis": {
       "oneClick": false,

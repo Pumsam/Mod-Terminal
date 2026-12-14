@@ -7,7 +7,7 @@ const pkg = require('../package.json');
 
 const notes = process.argv.slice(2).join(' ') || 'UI updates and fixes. / Обновления интерфейса и исправления.';
 const dir = path.join(__dirname, '..', 'release');
-const expectedInstaller = `Mod-Terminal-Setup-${pkg.version}.exe`;
+const expectedInstaller = `MOD-Terminal-${pkg.version}-Windows.exe`;
 const expectedPath = path.join(dir, expectedInstaller);
 
 // Установщик NSIS (не uninstaller). Never accidentally sign a stale version.
