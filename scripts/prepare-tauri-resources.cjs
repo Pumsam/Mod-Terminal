@@ -38,7 +38,11 @@ copyFile(path.join(root, 'sidecar.cjs'), path.join(dest, 'sidecar.cjs'));
 
 for (const name of fs.readdirSync(path.join(root, 'electron'))) {
   if (!/^[\w-]+\.cjs$/.test(name)) continue;
-  if (name === 'main.cjs' || name === 'preload.cjs') continue;
+  // preload.cjs is Electron-only (uses contextBridge in the real renderer).
+  // main.cjs MUST be staged: sidecar.cjs require()s it to register all 44
+  // IPC handlers via the Electron compatibility shim. Excluding it made the
+  // Tauri sidecar die with MODULE_NOT_FOUND and every command fail.
+  if (name === 'preload.cjs') continue;
   copyFile(path.join(root, 'electron', name), path.join(dest, 'electron', name));
 }
 
