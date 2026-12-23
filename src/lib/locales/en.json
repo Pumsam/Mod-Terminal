@@ -342,5 +342,6 @@
   "settings.layout": "Interface layout",
   "settings.layoutHint": "Drag the rail edge or the hero bottom, or use these sliders.",
   "settings.railWidth": "Left panel width",
-  "settings.heroHeight": "Top banner height"
+  "settings.heroHeight": "Top banner height",
+  "common.top": "Back to top"
 }

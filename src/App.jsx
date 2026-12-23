@@ -112,6 +112,8 @@ export default function App() {
   const [updatePercent, setUpdatePercent] = useState(-1);
   const [modioSubscribed, setModioSubscribed] = useState([]);
   const [now, setNow] = useState(Date.now());
+  const [showTop, setShowTop] = useState(false);
+  const restoredViewRef = useRef(false);
 
   const lang = (config && config.language) || 'en';
   const t = useMemo(() => makeT(lang), [lang]);
@@ -743,8 +745,20 @@ export default function App() {
 
   useEffect(() => {
     if (!config) return;
+    if (!restoredViewRef.current) {
+      restoredViewRef.current = true;
+      if (config.activeGame && ['library', 'feed', 'installed'].includes(config.lastView)) {
+        setView(config.lastView);
+        return;
+      }
+    }
     if (!config.activeGame) setView('library');
-  }, [config && config.activeGame]);
+  }, [!!config]);
+
+  useEffect(() => {
+    if (!config || !restoredViewRef.current) return;
+    if (config.lastView !== view) changeConfig({ lastView: view });
+  }, [view, !!config]);
 
   const browse = async (which) => {
     if (!api) return;
@@ -935,7 +949,7 @@ export default function App() {
         </div>
       </section>
 
-      <main className="feed-scroll">
+      <main className="feed-scroll" onScroll={(e) => setShowTop(e.currentTarget.scrollTop > 600)}>
         <div className="toolbar">
           <div className="toolbar-main">
             <div className="search"><span className="search-prefix">&gt;</span>
@@ -1197,6 +1211,12 @@ export default function App() {
               </>
             )}
           </section>
+        )}
+        {showTop && (
+          <button className="scroll-top-btn" onClick={() => {
+            document.querySelector('.feed-scroll')?.scrollTo?.({ top: 0, behavior: config?.motion === 'off' ? 'auto' : 'smooth' });
+            setShowTop(false);
+          }} title={t('common.top')} aria-label={t('common.top')}>↑</button>
         )}
       </main>
 

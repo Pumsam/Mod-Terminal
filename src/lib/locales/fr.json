@@ -342,5 +342,6 @@
   "settings.layout": "Interface et tailles",
   "settings.layoutHint": "Glissez le bord du panneau gauche ou le bas de la bannière, ou utilisez les curseurs.",
   "settings.railWidth": "Largeur du panneau gauche",
-  "settings.heroHeight": "Hauteur de la bannière"
+  "settings.heroHeight": "Hauteur de la bannière",
+  "common.top": "Haut de page"
 }

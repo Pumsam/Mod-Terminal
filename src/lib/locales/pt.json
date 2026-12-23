@@ -342,5 +342,6 @@
   "settings.layout": "Interface e tamanhos",
   "settings.layoutHint": "Arraste a borda do painel esquerdo ou a base do banner, ou use os controles.",
   "settings.railWidth": "Largura do painel esquerdo",
-  "settings.heroHeight": "Altura do banner"
+  "settings.heroHeight": "Altura do banner",
+  "common.top": "Voltar ao topo"
 }

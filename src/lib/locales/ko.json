@@ -342,5 +342,6 @@
   "settings.layout": "인터페이스 및 크기",
   "settings.layoutHint": "왼쪽 패널 가장자리나 상단 배너 하단을 끌거나 슬라이더를 사용하세요.",
   "settings.railWidth": "왼쪽 패널 너비",
-  "settings.heroHeight": "상단 배너 높이"
+  "settings.heroHeight": "상단 배너 높이",
+  "common.top": "맨 위로"
 }

@@ -342,5 +342,6 @@
   "settings.layout": "表示とサイズ",
   "settings.layoutHint": "左パネルの端や上部バナーの下端をドラッグするか、スライダーを使ってください。",
   "settings.railWidth": "左パネルの幅",
-  "settings.heroHeight": "上部バナーの高さ"
+  "settings.heroHeight": "上部バナーの高さ",
+  "common.top": "トップへ"
 }

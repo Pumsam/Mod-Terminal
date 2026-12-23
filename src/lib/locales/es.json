@@ -342,5 +342,6 @@
   "settings.layout": "Interfaz y tamaños",
   "settings.layoutHint": "Arrastra el borde del panel izquierdo o la parte inferior del banner, o usa los controles.",
   "settings.railWidth": "Ancho del panel izquierdo",
-  "settings.heroHeight": "Alto del banner superior"
+  "settings.heroHeight": "Alto del banner superior",
+  "common.top": "Volver arriba"
 }

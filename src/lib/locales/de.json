@@ -342,5 +342,6 @@
   "settings.layout": "Oberfläche & Größe",
   "settings.layoutHint": "Ziehen Sie den Rand der linken Leiste oder den unteren Rand des Banners — oder nutzen Sie die Regler.",
   "settings.railWidth": "Breite der linken Leiste",
-  "settings.heroHeight": "Höhe des Banners"
+  "settings.heroHeight": "Höhe des Banners",
+  "common.top": "Nach oben"
 }

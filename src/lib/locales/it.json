@@ -342,5 +342,6 @@
   "settings.layout": "Interfaccia e dimensioni",
   "settings.layoutHint": "Trascina il bordo del pannello sinistro o la base del banner, oppure usa i cursori.",
   "settings.railWidth": "Larghezza del pannello sinistro",
-  "settings.heroHeight": "Altezza del banner"
+  "settings.heroHeight": "Altezza del banner",
+  "common.top": "Torna su"
 }

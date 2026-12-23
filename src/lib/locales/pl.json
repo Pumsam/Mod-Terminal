@@ -342,5 +342,6 @@
   "settings.layout": "Interfejs i rozmiary",
   "settings.layoutHint": "Przeciągnij krawędź lewego panelu lub dół baneru albo użyj suwaków.",
   "settings.railWidth": "Szerokość lewego panelu",
-  "settings.heroHeight": "Wysokość górnego baneru"
+  "settings.heroHeight": "Wysokość górnego baneru",
+  "common.top": "Na górę"
 }

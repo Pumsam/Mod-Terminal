@@ -7,7 +7,7 @@ const app = fs.readFileSync('src/App.jsx', 'utf8');
 const main = fs.readFileSync('electron/main.cjs', 'utf8');
 const modIcon = fs.readFileSync('src/components/ModIcon.jsx', 'utf8');
 const cachedImage = fs.readFileSync('src/components/CachedImage.jsx', 'utf8');
-const styles = fs.readFileSync('src/styles.css', 'utf8');
+const styles = fs.readFileSync('src/styles.css', 'utf8').replace(/\r\n/g, '\n');
 
 // Single instance prevents accidental multi-process memory multiplication.
 assert.ok(main.includes('app.requestSingleInstanceLock()'), 'single instance lock');

@@ -342,5 +342,6 @@
   "settings.layout": "Интерфейс и размеры",
   "settings.layoutHint": "Тяните край левой панели или низ верхнего блока — либо используйте ползунки.",
   "settings.railWidth": "Ширина левой панели",
-  "settings.heroHeight": "Высота верхнего блока"
+  "settings.heroHeight": "Высота верхнего блока",
+  "common.top": "Наверх"
 }

@@ -825,6 +825,7 @@ function publicConfig() {
     assetModsFolder: active.assetModsFolder || '',
     refreshSeconds: store.get('refreshSeconds') || 120,
     notifyNew: !!store.get('notifyNew'),
+    lastView: ['library', 'feed', 'installed'].includes(store.get('lastView')) ? store.get('lastView') : 'feed',
     onboarded: !!store.get('onboarded'),
     welcomed: !!store.get('welcomed'),
     firstSeen: store.get('firstSeen') || {},
@@ -1610,6 +1611,7 @@ function registerHandlers() {
       const n = Number(patch.heroHeight);
       rest.heroHeight = Number.isFinite(n) ? Math.max(220, Math.min(620, Math.round(n))) : 356;
     }
+    if (has('lastView')) rest.lastView = ['library', 'feed', 'installed'].includes(patch.lastView) ? patch.lastView : 'feed';
     if (has('notifyNew')) rest.notifyNew = patch.notifyNew === true;
     if (has('onboarded')) rest.onboarded = patch.onboarded === true;
     if (has('welcomed')) rest.welcomed = patch.welcomed === true;

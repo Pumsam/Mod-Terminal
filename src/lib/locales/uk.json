@@ -342,5 +342,6 @@
   "settings.layout": "Інтерфейс і розміри",
   "settings.layoutHint": "Тягніть край лівої панелі або низ верхнього блоку — або використовуйте повзунки.",
   "settings.railWidth": "Ширина лівої панелі",
-  "settings.heroHeight": "Висота верхнього блоку"
+  "settings.heroHeight": "Висота верхнього блоку",
+  "common.top": "Нагору"
 }

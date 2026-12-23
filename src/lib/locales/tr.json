@@ -342,5 +342,6 @@
   "settings.layout": "Arayüz ve boyutlar",
   "settings.layoutHint": "Sol panelin kenarını veya üst bandın altını sürükleyin ya da kaydırıcıları kullanın.",
   "settings.railWidth": "Sol panel genişliği",
-  "settings.heroHeight": "Üst bandın yüksekliği"
+  "settings.heroHeight": "Üst bandın yüksekliği",
+  "common.top": "Yukarı çık"
 }
