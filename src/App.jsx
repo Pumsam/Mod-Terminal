@@ -824,6 +824,12 @@ export default function App() {
   }, [!!config, checkAppUpdate]);
 
   useEffect(() => {
+    const onVis = () => document.body.classList.toggle('app-idle', document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  useEffect(() => {
     const onKey = (e) => {
       if (!e.ctrlKey && !e.metaKey) {
         if (e.key === 'Escape') { setSelected(null); setSettings(false); setFiltersOpen(false); }

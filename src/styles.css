@@ -119,9 +119,9 @@
   --ease: cubic-bezier(.22, .68, .24, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-spring: cubic-bezier(.34, 1.42, .5, 1);
-  --dur-1: .16s;
-  --dur-2: .26s;
-  --dur-3: .42s;
+  --dur-1: .11s;
+  --dur-2: .18s;
+  --dur-3: .28s;
 }
 
 * { box-sizing: border-box; }
@@ -172,9 +172,9 @@ button:disabled { cursor: default; }
               radial-gradient(800px 500px at -10% 60%, var(--accent-glow), transparent 60%), var(--bg);
   transition: background .6s var(--ease);
 }
-.ambient { position: fixed; border-radius: 50%; filter: blur(28px); pointer-events: none; z-index: 0; transition: background .6s var(--ease); }
-.ambient-a { width: 620px; height: 620px; top: -220px; left: -160px; background: var(--accent); opacity: .12; animation: floaty 19s ease-in-out infinite; }
-.ambient-b { width: 540px; height: 540px; bottom: -220px; right: -140px; background: var(--accent-soft); opacity: .09; animation: floaty 23s ease-in-out infinite reverse; }
+.ambient { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; transition: background .6s var(--ease); }
+.ambient-a { width: 620px; height: 620px; top: -220px; left: -160px; background: radial-gradient(circle, var(--accent), transparent 68%); opacity: .1; animation: floaty 19s ease-in-out infinite; }
+.ambient-b { width: 540px; height: 540px; bottom: -220px; right: -140px; background: radial-gradient(circle, var(--accent-soft), transparent 68%); opacity: .08; animation: floaty 23s ease-in-out infinite reverse; }
 .grain {
   position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -185,8 +185,7 @@ button:disabled { cursor: default; }
   position: relative; z-index: 20; height: 64px; flex-shrink: 0;
   display: flex; align-items: center; gap: 26px; padding: 0 var(--space-6);
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(18, 21, 28, .86), rgba(10, 12, 16, .74));
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  background: linear-gradient(180deg, rgba(18, 21, 28, .96), rgba(10, 12, 16, .92));
   box-shadow: 0 1px 0 rgba(255, 255, 255, .03), 0 10px 30px -18px rgba(0, 0, 0, .8);
 }
 .mast-brand { display: flex; align-items: center; gap: 10px; }
@@ -320,7 +319,6 @@ button:disabled { cursor: default; }
 .toolbar {
   position: sticky; top: 0; z-index: 30; padding: 14px var(--space-7) 0;
   background: linear-gradient(180deg, rgba(11, 13, 17, .99), rgba(11, 13, 17, .97));
-  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--line); box-shadow: 0 12px 32px -24px rgba(0, 0, 0, .9);
 }
 .toolbar-main { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -1054,9 +1052,9 @@ button:disabled { cursor: default; }
 :root {
   --ease-spring: cubic-bezier(.22, 1.35, .36, 1);
   --ease-expo: cubic-bezier(.16, 1, .3, 1);
-  --motion-1: .18s;
-  --motion-2: .38s;
-  --motion-3: .7s;
+  --motion-1: .13s;
+  --motion-2: .22s;
+  --motion-3: .34s;
   --glow-soft: hsla(82 70% 56% / .12);
 }
 
@@ -1081,8 +1079,8 @@ button:disabled { cursor: default; }
 @keyframes softBlink { 0%, 100% { opacity: 1; } 50% { opacity: .32; } }
 
 /* Ambient depth */
-.ambient-a { width: 720px; height: 720px; left: -220px; top: -300px; filter: blur(28px); animation: auroraFlow 34s ease-in-out infinite, floatSlow 21s ease-in-out infinite; }
-.ambient-b { width: 620px; height: 620px; right: -220px; bottom: -260px; filter: blur(28px); animation: auroraFlow 42s ease-in-out infinite reverse, floatSlow 27s ease-in-out infinite reverse; }
+.ambient-a { width: 720px; height: 720px; left: -220px; top: -300px; background: radial-gradient(circle, var(--accent), transparent 68%); opacity: .1; animation: auroraFlow 34s ease-in-out infinite, floatSlow 21s ease-in-out infinite; }
+.ambient-b { width: 620px; height: 620px; right: -220px; bottom: -260px; background: radial-gradient(circle, var(--accent-soft), transparent 68%); opacity: .08; animation: auroraFlow 42s ease-in-out infinite reverse, floatSlow 27s ease-in-out infinite reverse; }
 .ambient-c {
   position: fixed; width: 900px; height: 620px; left: 32%; top: -420px; z-index: 0;
   pointer-events: none; border-radius: 50%; filter: blur(32px);
@@ -1123,7 +1121,7 @@ button:disabled { cursor: default; }
 .mast-icon:hover svg, .mast-launch:hover svg { animation: iconPop .42s var(--ease-spring); }
 
 /* Hero */
-.hero-art { animation: heroZoom 30s ease-in-out infinite alternate, glowBreath 11s ease-in-out infinite; }
+.hero-art { animation: heroZoom 30s ease-in-out infinite alternate; }
 .hero-mesh { animation: gridDrift 28s linear infinite; }
 .hero-orbits i { border-style: dashed; animation: orbitSweep 30s linear infinite; }
 .hero-orbits i:nth-child(1) { background: conic-gradient(from 0deg, transparent 0 68%, var(--accent-glow) 80%, transparent 92%); }
@@ -1229,14 +1227,28 @@ button:disabled { cursor: default; }
 .segmented-btn.on { color: #08090b; background: var(--accent-grad, var(--accent)); box-shadow: var(--hairline-top-strong, inset 0 1px 0 rgba(255,255,255,.16)); }
 @media (max-width: 760px) { .font-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Motion levels */
-.motion-calm *, .motion-calm *::before, .motion-calm *::after {
-  animation-duration: 1.6s !important; animation-delay: 0ms !important;
-  transition-duration: .16s !important;
+/* Motion levels: Full = snappy & lively, Calm = slower & gentler, Off = none */
+.motion-calm {
+  --dur-1: .22s; --dur-2: .36s; --dur-3: .58s;
+  --motion-1: .24s; --motion-2: .42s; --motion-3: .68s;
 }
-.motion-calm .ambient-c, .motion-calm .hero-scan::after { animation: none !important; opacity: .06; }
+.motion-calm *, .motion-calm *::before, .motion-calm *::after {
+  transition-duration: var(--motion-2) !important;
+  animation-timing-function: ease-in-out !important;
+}
+/* Calm keeps slow, soft breathing and drops fast/sweeping loops. */
+.motion-calm .ambient-c, .motion-calm .hero-scan::after,
+.motion-calm .hero-mesh, .motion-calm .hero-orbits i,
+.motion-calm .section-head h2::after, .motion-calm .card-install::after,
+.motion-calm .mast-launch::after, .motion-calm .app-rail::after,
+.motion-calm .app-rail button.on::before, .motion-calm .cover-badge.fresh {
+  animation: none !important;
+}
 .motion-off *, .motion-off *::before, .motion-off *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+body.app-idle *, body.app-idle *::before, body.app-idle *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1305,7 +1317,6 @@ button:disabled { cursor: default; }
 .card-install::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.28), transparent 70%); transform: translate3d(-120%,0,0); animation: launchBeam 5s var(--ease-expo, cubic-bezier(.16,1,.3,1)) infinite; pointer-events: none; }
 
 .motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; transition: none !important; }
-.motion-calm .launch-overlay, .motion-calm .launch-rings i, .motion-calm .launch-glyph::after { animation-duration: 1.6s !important; }
 @media (prefers-reduced-motion: reduce) {
   .launch-overlay, .launch-stage, .launch-glyph, .launch-glyph::after, .launch-rings i, .launch-bar i,
   .mast-brand b, .mast-launch::after, .section-head h2::after, .notice-label, .card-install::after {
@@ -1333,7 +1344,6 @@ button:disabled { cursor: default; }
   background: linear-gradient(180deg, rgba(18,22,30,.97), rgba(9,11,16,.98));
   border-right: 1px solid rgba(255,255,255,.08);
   box-shadow: 14px 0 40px -24px rgba(0,0,0,.9), inset -1px 0 0 rgba(255,255,255,.03);
-  backdrop-filter: blur(10px) saturate(1.15);
 }
 .app-rail::after {
   content: ''; position: absolute; right: -1px; top: 8%; bottom: 8%; width: 2px;
@@ -1454,7 +1464,6 @@ button:disabled { cursor: default; }
 }
 
 .motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; transition: none !important; }
-.motion-calm .app-rail::after, .motion-calm .app-rail button.on::before { animation-duration: 1.6s !important; }
 @media (prefers-reduced-motion: reduce) {
   .app-rail::after, .app-rail button.on::before, .rail-logo, .rail-logo::after { animation: none !important; }
 }

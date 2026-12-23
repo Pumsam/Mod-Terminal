@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const t = await (await fetch('http://127.0.0.1:9222/json')).json();
+const p = t.find((x) => x.type === 'page');
+const ws = new WebSocket(p.webSocketDebuggerUrl);
+let id = 0; const pend = new Map();
+ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m.result); pend.delete(m.id); } };
+await new Promise((r) => ws.onopen = r);
+const send = (method, params = {}) => new Promise((r) => { const n = ++id; pend.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+await send('Runtime.enable');
+await send('Page.enable');
+await send('Runtime.evaluate', { expression: "document.querySelector('.rail-bottom button:last-child').click();" });
+await new Promise((r) => setTimeout(r, 700));
+const shot = await send('Page.captureScreenshot', { format: 'png' });
+fs.writeFileSync('C:/Users/aleks/Mod-Terminal/tests-settings-icon.png', Buffer.from(shot.data, 'base64'));
+console.log('saved tests-settings-icon.png');
+ws.close();
