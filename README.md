@@ -15,18 +15,23 @@
   <a href="https://github.com/Pumsam/Mod-Terminal/releases">
     <img alt="Downloads" src="https://img.shields.io/github/downloads/Pumsam/Mod-Terminal/total?style=for-the-badge&color=0984E3">
   </a>
-</p>
-
-<p align="center">
-  <img alt="Platform Windows" src="https://img.shields.io/badge/platform-Windows_|_Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white">
-  <img alt="Electron" src="https://img.shields.io/badge/Electron_45_|_Tauri_2-47848F?style=for-the-badge&logo=electron&logoColor=white">
-  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
-  <img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-00B894?style=for-the-badge&logo=shield&logoColor=white">
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5">
+    <img alt="Platform" src="https://img.shields.io/badge/platform-Windows_|_Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white">
+  </a>
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5">
+    <img alt="Electron" src="https://img.shields.io/badge/Electron-45-47848F?style=for-the-badge&logo=electron&logoColor=white">
+  </a>
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5">
+    <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
+  </a>
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5">
+    <img alt="Telemetry" src="https://img.shields.io/badge/telemetry-none-00B894?style=for-the-badge&logo=shield&logoColor=white">
+  </a>
 </p>
 
 <p align="center">
   <a href="https://dalink.to/pumsamm">
-    <img alt="Support the project" src="https://img.shields.io/badge/❤️_поддержать-проект-E84393?style=for-the-badge">
+    <img alt="Support the project" src="https://img.shields.io/badge/❤_support-❤-E84393?style=for-the-badge">
   </a>
   <a href="#-english">
     <img alt="English" src="https://img.shields.io/badge/🇬🇧-English-0984E3?style=for-the-badge">
@@ -38,7 +43,7 @@
 
 ---
 
-## 📑 Table of contents / Содержание
+## 📑 Contents / Содержание
 
 - [🇬🇧 English](#-english)
   - [🚀 Getting started](#-getting-started)
@@ -46,16 +51,15 @@
   - [🔑 mod.io: key and login](#-modio-key-and-login)
   - [🛠 Troubleshooting](#-troubleshooting)
   - [🔒 Security](#-security)
-  - [👨‍💻 For developers](#-for-developers)
 - [🇷🇺 Русский](#-русский)
   - [🚀 Установка](#-установка)
   - [✨ Возможности](#-возможности)
   - [🔑 mod.io: ключ и вход](#-modio-ключ-и-вход)
   - [🛠 Решение проблем](#-решение-проблем)
   - [🔒 Безопасность](#-безопасность)
-  - [👨‍💻 Для разработчиков](#-для-разработчиков)
 
 ---
+
 ## 🇬🇧 English
 
 > **Download the installer → run it → pick a game → install a mod.**
@@ -69,17 +73,10 @@
 | **2** | Run the installer — pick a **language** and a **folder**. A desktop shortcut appears. |
 | **3** | Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**. |
 
-**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) or [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (Tauri 2, uses system WebKitGTK — lightweight).
+**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) or [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (native WebKitGTK, lightweight).
 
 > 💡 **Done.** Your existing mods are detected automatically — manage them in the **Installed** tab.
-> Updating from 1.3.4? The **Update** button in the app downloads a signed 1.3.5 installer and launches it; your settings and mods stay untouched.
-
-### 🆕 What's new in 1.3.5
-
-- **Motion, finally logical:** Full = fast & responsive, Calm = gentle & slower, Off = no animations.
-- **~47% less RAM:** removed expensive animated blur/backdrop layers and paused animations when the window is hidden (≈589 MB → ≈312 MB).
-- **Linux fully finished:** all icons and game artwork render in WebKitGTK, offline fallback game list, faster sidecar, proper settings icon.
-- **Quality of life:** back-to-top button on long catalogs, remembers the last opened tab, proper sliders icon for Settings, silent launcher without console flicker.
+> Updating? The **Update** button in the app downloads a signed installer and launches it; your settings and mods stay untouched.
 
 ### ✨ Features
 
@@ -134,15 +131,7 @@ The mod.io catalog needs an **API key** (read-only — not a login):
 
 > 📄 See [SECURITY.md](SECURITY.md) for details.
 
-### 👨‍💻 For developers
-
-Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) — end users do not need them.
-
 ---
-
-<p align="center">
-  <sub>Сделано с ❤️ для сообщества BONELAB · Made with ❤️ for the BONELAB community</sub>
-</p>
 
 ## 🇷🇺 Русский
 
@@ -157,17 +146,10 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 | **2** | Запусти установщик — выбери **язык** и **папку**. Дальше он сделает всё сам, ярлык появится на рабочем столе. |
 | **3** | Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**. |
 
-**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) или [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (Tauri 2, использует системный WebKitGTK — легче).
+**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) или [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (системный WebKitGTK — легче).
 
 > 💡 **Готово.** Уже установленные моды приложение найдёт само — их можно включать, выключать и удалять во вкладке **«Установлено»**.
-> Обновляешься с 1.3.4? Кнопка **«Обновить»** в приложении скачает подписанный установщик 1.3.5 и запустит его; настройки и моды останутся на месте.
-
-### 🆕 Что нового в 1.3.5
-
-- **Анимации наконец по смыслу:** Полные = быстрые и отзывчивые, Спокойные = мягче и медленнее, Выключенные = без анимаций.
-- **Память −47%:** убраны тяжёлые размытые слои и фоновая анимация при свёрнутом окне (≈589 МБ → ≈312 МБ).
-- **Linux доработан полностью:** все иконки и обложки игр отображаются в WebKitGTK, резервный список игр без сети, быстрый sidecar, правильная иконка настроек.
-- **Мелкие улучшения:** кнопка «наверх» в длинном каталоге, запоминание последней вкладки, иконка ползунков в настройках, тихий запуск без мелькания консоли.
+> Обновляешься? Кнопка **«Обновить»** в приложении скачает подписанный установщик и запустит его; настройки и моды останутся на месте.
 
 ### ✨ Возможности
 
@@ -188,8 +170,6 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 ### 🔑 mod.io: ключ и вход
 
 Каталог mod.io читается с **API-ключа**. Это не «вход в аккаунт», а просто разрешение читать моды.
-
-**Шаги для ключа:**
 
 1. **Настройки → mod.io → Где взять ключ** — откроется страница [mod.io/me/access](https://mod.io/me/access).
 2. Создай ключ с правом **READ**, скопируй, вставь в поле и нажми **«Сохранить»**.
@@ -223,87 +203,3 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 - 🧩 Приложение **не может гарантировать безопасность самих сторонних модов**; Windows Authenticode не используется при отсутствии доверенного сертификата.
 
 > 📄 Подробности — в [SECURITY.md](SECURITY.md).
-
-### 👨‍💻 Для разработчиков
-
-Исходники и инструкции по сборке и публикации — в [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md). Обычным пользователям это не нужно: используй установщик.
-
----
-
-
----
-
-## Tauri build (Windows + Linux) - new in this re-release
-
-MOD TERMINAL now ships in two flavours from the same source tree:
-
-| Build | Engine | Installer size | Notes |
-|---|---|---:|---|
-| **Classic (Electron)** | Bundled Chromium | ~125 MB | Lowest webview memory; the signed auto-updater targets this build. |
-| **Tauri** | System WebView2 (Windows) / WebKitGTK (Linux) | ~30 MB | Rust shell, cross-platform, same React UI and every animation. |
-
-Both builds call the **same 44 commands** and use the **same business modules**. The Tauri shell keeps the React frontend intact and forwards commands to a small Node sidecar through JSON-RPC; Rust owns the clipboard, folder picker, shell, notifications and process launch. Linux packages (.deb / .AppImage) are produced by GitHub Actions.
-
-Honest memory note: WebView2 is still Chromium under the hood. In our measurements the Tauri build used **more** working-set memory than Electron (~740 MB across all processes, versus ~350-400 MB for Electron) even though its renderer heap stayed at ~25 MB and the installer is four times smaller. If your priority is the absolute lowest RAM use, stay on the Electron build - the Tauri build is about cross-platform support, updateability and distribution size. A truly low-memory native GUI would require rewriting the entire animated UI, which would break the look and motion you asked to keep.
-
-Build it yourself:
-
-```bash
-npm ci
-npm run tauri:resources     # stage the sidecar, modules, catalog and Node runtime
-npm run tauri:build         # or: npm run tauri:build:nsis
-```
-
-On Linux install libwebkit2gtk-4.1-dev, libgtk-3-dev, libayatana-appindicator3-dev, librsvg2-dev, libxdo-dev and patchelf first. The CI workflow in .github/workflows/tauri.yml does this automatically and publishes the packages on every v* tag.
-
----
-
-## Сборка Tauri (Windows + Linux) - новое в этом переиздании
-
-MOD TERMINAL теперь собирается в двух вариантах из одного исходного дерева:
-
-| Сборка | Движок | Размер установщика | Особенности |
-|---|---|---:|---|
-| **Классическая (Electron)** | Встроенный Chromium | ~125 МБ | Меньше памяти вебвью; подписанный автообновщик ориентирован на неё. |
-| **Tauri** | Системный WebView2 (Windows) / WebKitGTK (Linux) | ~30 МБ | Rust-оболочка, кроссплатформенность, тот же React UI и все анимации. |
-
-Обе сборки вызывают **одни и те же 44 команды** и используют **одни и те же бизнес-модули**. Rust-оболочка Tauri сохраняет React-интерфейс без изменений и передаёт команды небольшому Node-сайдкару через JSON-RPC; Rust отвечает за буфер обмена, выбор папки, оболочку, уведомления и запуск процессов. Linux-пакеты (.deb / .AppImage) собираются через GitHub Actions.
-
-Честно о памяти: WebView2 всё равно основан на Chromium. В наших замерах сборка Tauri потребляла **больше** рабочей памяти, чем Electron (~740 МБ по всем процессам против ~350–400 МБ), хотя heap рендерера оставался ~25 МБ, а установщик был в четыре раза меньше. Если приоритет — минимальный RAM, оставайтесь на Electron-сборке; Tauri нужен ради кроссплатформенности, обновляемости и размера дистрибутива. По-настоящему лёгкий нативный GUI потребовал бы переписать весь анимированный интерфейс, что разрушило бы внешний вид и анимации, которые вы просили сохранить.
-
-Собрать самостоятельно:
-
-```bash
-npm ci
-npm run tauri:resources
-npm run tauri:build
-```
-
-На Linux сначала установите libwebkit2gtk-4.1-dev, libgtk-3-dev, libayatana-appindicator3-dev, librsvg2-dev, libxdo-dev и patchelf. CI-процесс в .github/workflows/tauri.yml делает это автоматически и публикует пакеты по каждому тегу v*.
-
----
-
-## Download / Скачать
-
-| OS | File | Signature |
-|---|---|---|
-| Windows | [MOD-Terminal-1.3.4-Windows.exe](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe.sig) |
-| Linux (Debian/Ubuntu) | [MOD-Terminal-1.3.4-Linux.deb](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.deb) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.deb.sig) |
-| Linux (any distro, universal) | [MOD-Terminal-1.3.4-Linux.AppImage](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.AppImage) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Linux.AppImage.sig) |
-| Checksums / Контрольные суммы | [SHA256SUMS](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS) | [.sig](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/SHA256SUMS.sig) |
-
-Only three installers: Windows (Electron, lowest RAM, signed auto-updater), Linux .deb (appears in the app menu) and Linux AppImage (works on any distro, needs FUSE or `--appimage-extract`).
-Только три установщика: Windows (Electron, меньше RAM, подписанный автообновщик), Linux .deb (появляется в меню) и Linux AppImage (любой дистрибутив, нужен FUSE или `--appimage-extract`).
-
-## Why the app may not appear in the applications menu / Почему приложения нет в меню
-
-- The AppImage is a single portable file; it does **not** register itself in the system application menu. Use the `.deb` package if you want a menu entry, or create a `.desktop` file yourself.
-- After installing `.deb`, the menu entry appears as **MOD TERMINAL**. If the desktop environment has not refreshed its cache yet, log out and back in, or run `update-desktop-database ~/.local/share/applications` (or as root for `/usr/share/applications`).
-- AppImage — это один переносимый файл, он **не** добавляется в меню приложений. Для пункта в меню ставьте `.deb` или создайте `.desktop` вручную.
-- После установки `.deb` пункт меню называется **MOD TERMINAL**. Если окружение не обновило кэш — перелогиньтесь или выполните `update-desktop-database ~/.local/share/applications`.
-
-## Fixed in this build / Исправлено в этой сборке
-
-The Tauri sidecar previously did not bundle `resources/electron/main.cjs`. The window rendered but all 44 IPC commands failed, so the app did nothing. The file is now bundled; verified by booting the packaged sidecar and inspecting the `.deb`. Regression test: `npm test` (Tauri bridge parity + packaged sidecar bootstrap).
-
-Tauri-sidecar ранее не включал `resources/electron/main.cjs`: окно открывалось, но все 44 IPC-команды не работали. Файл теперь включён; проверено запуском упакованного sidecar'а и содержимым `.deb`. Регресс-тест: `npm test`.
