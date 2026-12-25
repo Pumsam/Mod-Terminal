@@ -440,14 +440,66 @@ function canonicalUpdatePayload(version, installerUrl, sha256) {
   });
 }
 
+function trustedUpdateAssetNames(version) {
+  const latest = String(version || '').replace(/^v/i, '').trim();
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(latest)) return [];
+  return [
+    `MOD-Terminal-${latest}-Windows.exe`,
+    `MOD-Terminal-${latest}-Windows-Tauri.exe`,
+    `Mod-Terminal-Setup-${latest}.exe`,
+    `MOD-Terminal-${latest}-Linux.deb`,
+    `MOD-Terminal-${latest}-Linux.AppImage`,
+  ];
+}
+
 function trustedInstallerUrl(version, installerUrl) {
   const latest = String(version || '').replace(/^v/i, '').trim();
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(latest)) return false;
   const base = `${UPDATE_REPOSITORY}/releases/download/v${latest}/`;
   const url = String(installerUrl || '');
-  // Current NSIS naming plus the legacy 1.3.x setup name for older manifests.
-  return url === base + `MOD-Terminal-${latest}-Windows.exe`
-    || url === base + `Mod-Terminal-Setup-${latest}.exe`;
+  return trustedUpdateAssetNames(latest).some((name) => url === base + name);
+}
+
+// Detect the running OS *and* the package format this copy came from so the
+// updater downloads the right artifact instead of always grabbing the Windows .exe.
+function detectUpdatePlatform() {
+  if (process.platform === 'win32') {
+    // Electron exposes process.versions.electron; the Tauri Node sidecar does not.
+    return process.versions && process.versions.electron ? 'windows-electron' : 'windows-tauri';
+  }
+  if (process.platform === 'linux') {
+    if (process.env.APPIMAGE || process.env.APPDIR) return 'linux-appimage';
+    let exe = '';
+    try { exe = fs.realpathSync(process.execPath); } catch (_) { /* fallback below */ }
+    try {
+      if (exe && /\.AppImage($|\/)/i.test(exe)) return 'linux-appimage';
+    } catch (_) { /* ignore */ }
+    // .deb installs register their files with dpkg; AppImage builds do not.
+    try {
+      if (fs.existsSync('/var/lib/dpkg/info/mod-terminal.list')) return 'linux-deb';
+    } catch (_) { /* ignore */ }
+    return 'linux-appimage';
+  }
+  return '';
+}
+
+function selectUpdateAsset(manifest, platform) {
+  const assets = manifest && manifest.assets;
+  if (assets && typeof assets === 'object') {
+    const chosen = assets[platform];
+    if (chosen) return chosen;
+    // Fallback: a Linux .deb install can also use the universal AppImage.
+    if (platform === 'linux-deb' && assets['linux-appimage']) return assets['linux-appimage'];
+  }
+  if (platform === 'windows-electron' || platform === 'windows-tauri') {
+    return {
+      name: String(manifest.assetName || '').slice(0, 120),
+      url: String(manifest.installerUrl || manifest.installer || ''),
+      sha256: String(manifest.sha256 || '').toLowerCase(),
+      signature: String(manifest.signature || ''),
+    };
+  }
+  return null;
 }
 
 function verifyUpdateSignature(version, installerUrl, sha256, signature) {
@@ -482,12 +534,30 @@ async function readUpdateManifest(force = false) {
   const signature = String(manifest.signature || '');
 
   if (!latest) throw new Error('UPDATE_VERSION_MISSING');
-  if (!trustedInstallerUrl(latest, installerUrl)) throw new Error('UPDATE_URL_UNTRUSTED');
-  if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error('UPDATE_CHECKSUM_MISSING');
-  verifyUpdateSignature(latest, installerUrl, sha256, signature);
+
+  // Verify every signed per-platform asset before selecting one. A bad entry
+  // must never be offered to the user, even if the legacy Windows field is fine.
+  if (manifest.assets && typeof manifest.assets === 'object') {
+    for (const [key, entry] of Object.entries(manifest.assets)) {
+      if (!/^(windows-electron|windows-tauri|linux-deb|linux-appimage)$/.test(key)) continue;
+      if (!entry || !trustedInstallerUrl(latest, entry.url)) throw new Error('UPDATE_URL_UNTRUSTED');
+      if (!/^[a-f0-9]{64}$/.test(String(entry.sha256 || '').toLowerCase())) throw new Error('UPDATE_CHECKSUM_MISSING');
+      verifyUpdateSignature(latest, entry.url, entry.sha256, entry.signature);
+    }
+  }
+
+  const platform = detectUpdatePlatform();
+  const asset = selectUpdateAsset(manifest, platform);
+  if (!asset || !trustedInstallerUrl(latest, asset.url)) throw new Error('UPDATE_ASSET_UNAVAILABLE');
+  if (!/^[a-f0-9]{64}$/.test(String(asset.sha256 || '').toLowerCase())) throw new Error('UPDATE_CHECKSUM_MISSING');
+  verifyUpdateSignature(latest, asset.url, asset.sha256, asset.signature);
 
   return {
-    ok: true, current, latest, installerUrl, sha256,
+    ok: true, current, latest,
+    platform,
+    installerUrl: String(asset.url),
+    assetName: String(asset.name || path.basename(new URL(asset.url).pathname)).slice(0, 120),
+    sha256: String(asset.sha256).toLowerCase(),
     notes: String(manifest.notes || manifest.changelog || '').slice(0, 8000),
     newer: compareVersions(latest, current) > 0,
   };
@@ -1007,7 +1077,7 @@ function pruneOldUpdates() {
   const cutoff = Date.now() - 3 * 24 * 60 * 60 * 1000;
   try {
     for (const name of fs.readdirSync(dir)) {
-      if (!/-update-.*\.exe$/i.test(name)) continue;
+      if (!/^mod-terminal-update-.*\.(exe|deb|AppImage)$/i.test(name)) continue;
       const file = path.join(dir, name);
       try {
         const stat = fs.statSync(file);
@@ -1523,7 +1593,9 @@ function registerHandlers() {
     if (!trustedInstallerUrl(info.latest, installerUrl)) return { ok: false, error: 'UPDATE_URL_UNTRUSTED' };
     if (!/^[a-f0-9]{64}$/.test(expectedSha)) return { ok: false, error: 'UPDATE_CHECKSUM_MISSING' };
 
-    const file = path.join(downloadsDir(), `mod-terminal-update-${info.latest}.exe`);
+    const ext = /\.deb$/i.test(info.assetName) ? '.deb'
+      : /\.AppImage$/i.test(info.assetName) ? '.AppImage' : '.exe';
+    const file = path.join(downloadsDir(), `mod-terminal-update-${info.latest}${ext}`);
     try { fs.unlinkSync(file); } catch (_) { /* no stale update */ }
 
     async function sha256File(target) {
@@ -1550,6 +1622,9 @@ function registerHandlers() {
       if (downloaded.finalUrl && !trustedDownloadRedirect(downloaded.finalUrl)) throw new Error('UPDATE_REDIRECT_UNTRUSTED');
       const actual = await sha256File(file);
       if (actual !== expectedSha) throw new Error(tr('Checksum mismatch - file not started', 'Контрольная сумма не совпала — файл не запущен'));
+      if (process.platform !== 'win32') {
+        try { fs.chmodSync(file, 0o755); } catch (_) { /* best effort */ }
+      }
     } catch (e) {
       try { fs.unlinkSync(file); } catch (_) { /* ignore */ }
       return { ok: false, error: e.message };
@@ -1559,34 +1634,61 @@ function registerHandlers() {
     // Метка для установщика: после обновления снова открыть приложение.
     const flag = path.join(downloadsDir(), 'relaunch.flag');
     try { fs.writeFileSync(flag, String(Date.now())); } catch (_) { /* best effort */ }
+    const removeRelaunchFlag = () => { try { fs.unlinkSync(flag); } catch (_) { /* ignore */ } };
 
-    // NSIS проверяет, не запущено ли приложение, и в тихом режиме просто
-    // прерывается. Ждём выхода процесса отдельным отсоединённым помощником,
-    // затем ставим обновление и убираем метку при неудаче.
-    const escaped = (value) => String(value).replace(/'/g, "''");
-    const script = [
-      `$modPid = ${process.pid};`,
-      'for ($i = 0; $i -lt 120; $i++) {',
-      '  if (-not (Get-Process -Id $modPid -ErrorAction SilentlyContinue)) { break }',
-      '  Start-Sleep -Milliseconds 500',
-      '}',
-      'Start-Sleep -Milliseconds 800',
-      `$updateProcess = Start-Process -FilePath '${escaped(file)}' -ArgumentList @('/S','--updated') -PassThru`,
-      '$updateProcess.WaitForExit()',
-      '$updateExitCode = 0',
-      'if ($null -eq $updateProcess.ExitCode) { $updateExitCode = 1 } else { $updateExitCode = $updateProcess.ExitCode }',
-      `if ($updateExitCode -ne 0) { Remove-Item -LiteralPath '${escaped(flag)}' -Force -ErrorAction SilentlyContinue }`,
-    ].join('\n');
-    try {
+    const escapedWin = (value) => String(value).replace(/'/g, "''");
+    const escapedSh = (value) => "'" + String(value).replace(/'/g, "'\\''") + "'";
+    let helper;
+
+    if (process.platform === 'win32') {
+      // NSIS проверяет, не запущено ли приложение, и в тихом режиме просто
+      // прерывается. Ждём выхода процесса отдельным отсоединённым помощником,
+      // затем ставим обновление и убираем метку при неудаче.
+      const script = [
+        `$modPid = ${process.pid};`,
+        'for ($i = 0; $i -lt 120; $i++) {',
+        '  if (-not (Get-Process -Id $modPid -ErrorAction SilentlyContinue)) { break }',
+        '  Start-Sleep -Milliseconds 500',
+        '}',
+        'Start-Sleep -Milliseconds 800',
+        `$updateProcess = Start-Process -FilePath '${escapedWin(file)}' -ArgumentList @('/S','--updated') -PassThru`,
+        '$updateProcess.WaitForExit()',
+        '$updateExitCode = 0',
+        'if ($null -eq $updateProcess.ExitCode) { $updateExitCode = 1 } else { $updateExitCode = $updateProcess.ExitCode }',
+        `if ($updateExitCode -ne 0) { Remove-Item -LiteralPath '${escapedWin(flag)}' -Force -ErrorAction SilentlyContinue }`,
+      ].join('\n');
       // On Windows a directly detached PowerShell process can exit before its
       // command runs. A short-lived CMD parent hands PowerShell over reliably.
       const encodedScript = Buffer.from(script, 'utf16le').toString('base64');
       const command = `powershell.exe -NoProfile -NonInteractive -EncodedCommand ${encodedScript}`;
-      const helper = spawn('cmd.exe', ['/C', command], {
+      helper = spawn('cmd.exe', ['/C', command], {
         detached: true, stdio: 'ignore', windowsHide: true,
       });
+    } else {
+      const qFile = escapedSh(file);
+      const qFlag = escapedSh(flag);
+      const waitExit = [
+        `i=0; while [ "$i" -lt 120 ]; do kill -0 ${process.pid} 2>/dev/null || break; sleep 0.5; i=$((i+1)); done`,
+        'sleep 0.8',
+      ].join('; ');
+      const installStep = ext === '.deb'
+        ? [
+            'rc=1',
+            `if command -v pkexec >/dev/null 2>&1; then pkexec dpkg -i ${qFile}; rc=$?`,
+            `elif command -v sudo >/dev/null 2>&1; then sudo -n dpkg -i ${qFile}; rc=$?`,
+            `else xdg-open ${qFile} >/dev/null 2>&1; rc=$?; fi`,
+            `[ "$rc" -eq 0 ] || rm -f ${qFlag}`,
+          ].join('; ')
+        : [
+            `chmod +x ${qFile}`,
+            `nohup ${qFile} --updated >/dev/null 2>&1 &`,
+          ].join('; ');
+      const script = `${waitExit}; ${installStep}`;
+      helper = spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' });
+    }
+
+    try {
       helper.unref();
-      const removeRelaunchFlag = () => { try { fs.unlinkSync(flag); } catch (_) { /* ignore */ } };
       helper.on('error', (e) => {
         line(`${tr('UPDATE failed to start', 'ОШИБКА ОБНОВЛЕНИЯ')}  ${e.message || e}`, 'bad');
         removeRelaunchFlag();
@@ -1594,7 +1696,7 @@ function registerHandlers() {
       helper.on('exit', (code) => { if (code !== 0) removeRelaunchFlag(); });
     } catch (e) {
       line(`${tr('UPDATE failed to start', 'ОШИБКА ОБНОВЛЕНИЯ')}  ${e.message || e}`, 'bad');
-      try { fs.unlinkSync(flag); } catch (_) { /* ignore */ }
+      removeRelaunchFlag();
       return { ok: false, error: 'UPDATE_LAUNCH_FAILED' };
     }
     setTimeout(() => app.quit(), 400);
