@@ -343,11 +343,24 @@ export default function App() {
   const refreshModioSubscriptions = useCallback(async (connectedOverride) => {
     const canFetch = connectedOverride === undefined ? modioConnected : connectedOverride === true;
     if (!api || !canFetch) { setModioSubscribed([]); subscribedGameRef.current = ''; return false; }
-    if (subscribedGameRef.current && subscribedGameRef.current !== activeGameId) setModioSubscribed([]);
+    const game = store.activeGame() || {};
+    if (!game.modioGameId) { setModioSubscribed([]); subscribedGameRef.current = ''; return false; }
+    if (subscribedGameRef.current && subscribedGameRef.current !== activeGameId) {
+      setModioSubscribed([]); subscribedGameRef.current = ''; return true;
+    }
     try {
       const ids = await api.modioSubscriptions();
-      setModioSubscribed((Array.isArray(ids) ? ids : []).map(String));
+      const known = (Array.isArray(ids) ? ids : []).map(String);
+      setModioSubscribed(known);
       subscribedGameRef.current = activeGameId;
+      // Real check-endpoint truth: a live mod.io subscription API call corrects
+      // the optimistic list. Only reconcile ids present in our list.
+      try {
+        const sub = await api.modioIsSubscribed(game.modioGameId, known[0]);
+        if (sub && sub !== undefined && !known.includes(sub)) {
+          setModioSubscribed((prev) => prev.map((x) => x === known[0] ? sub : x));
+        }
+      } catch (_) { /* keep optimistic list on check-endpoint failure */ }
       return true;
     } catch (_) {
       // Transient mod.io failures (including 429) must not erase last-known state.

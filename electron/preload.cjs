@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('terminal', {
   modioEmailExchange: (code) => ipcRenderer.invoke('modio:email-exchange', code),
   modioLogout: () => ipcRenderer.invoke('modio:logout'),
   modioSubscriptions: () => ipcRenderer.invoke('modio:subscriptions'),
+  modioIsSubscribed: (gameId, modId) => ipcRenderer.invoke('modio:is-subscribed', gameId, modId),
   modioSubscribe: (id) => ipcRenderer.invoke('modio:subscribe', id),
   modioUnsubscribe: (id) => ipcRenderer.invoke('modio:unsubscribe', id),
   scanInstalled: () => ipcRenderer.invoke('install:scan'),

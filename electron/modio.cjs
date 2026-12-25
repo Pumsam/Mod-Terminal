@@ -143,48 +143,21 @@ async function setSubscribed(apiKey, token, gameId, modId, subscribed) {
   }
 }
 
-async function listMods(apiKey, token, gameId, query = {}) {
-  const ids = [];
-  const seen = new Set();
+async function isModioSubscribed(apiKey, token, gameId, modId) {
+  const id = String(modId || '').trim();
+  if (!id) return false;
   const wantedGameId = Number(gameId) || 0;
-  for (let page = 0; page < PAGE_CAP; page++) {
-    const offset = page * PAGE_SIZE;
-    const res = await request('/games/mods', {
-      apiKey, token, gameId: wantedGameId, query: { _limit: PAGE_SIZE, _offset: offset, ...query },
-      timeout: 45000,
-    });
-    const batch = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
-    for (const mod of batch) {
-      if (wantedGameId && modioGameId(mod) && modioGameId(mod) !== wantedGameId) continue;
-      const id = String((mod && mod.id) || '');
-      if (id && !seen.has(id)) { seen.add(id); ids.push(id); }
-    }
-    if (batch.length < PAGE_SIZE) break;
+  const endpoint = `/games/${encodeURIComponent(String(gameId))}/mods/${encodeURIComponent(id)}/subscribed`;
+  try {
+    const res = await request(endpoint, { apiKey, token, timeout: 45000 });
     const total = Number(res && res.result_total) || 0;
-    if (total && offset + batch.length >= total) break;
+    return total > 0;
+  } catch (e) {
+    const message = String(e && e.message || '');
+    if (/not currently subscribed|not subscribed|not subscribed to this mod/i.test(message)) return false;
+    if (/already subscribed|already subscribed to this mod/i.test(message)) return true;
+    return false;
   }
-  return ids;
-}
-
-async function listModsWithDetails(apiKey, token, gameId) {
-  const ids = await listMods(apiKey, token, gameId);
-  if (!ids.length) return [];
-  const details = [];
-  const perPage = 50;
-  for (let i = 0; i < ids.length; i += perPage) {
-    const chunk = ids.slice(i, i + perPage);
-    const endpoint = `/games/${encodeURIComponent(String(gameId))}/mods`;
-    const res = await request(endpoint, {
-      method: 'POST',
-      apiKey, token,
-      params: { _chunk: chunk, _format: 'simple' },
-      timeout: 45000,
-    });
-    const batch = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
-    for (const mod of batch) details.push(mod);
-    if (batch.length < perPage) break;
-  }
-  return details;
 }
 
 module.exports = {
@@ -196,6 +169,7 @@ module.exports = {
   logout,
   listSubscriptions,
   setSubscribed,
+  isModioSubscribed,
   form,
   apiUrl,
 };

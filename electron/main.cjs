@@ -1533,6 +1533,15 @@ function registerModioHandlers() {
     return ids.map(String);
   });
 
+  handle('modio:is-subscribed', async (_e, gameId, modId) => {
+    const auth = modioAuth();
+    if (!auth.token) throw new Error('MODIO_LOGIN_REQUIRED');
+    if (!auth.game.modioGameId) throw new Error('NO_MODIO');
+    const id = String(modId || '').trim();
+    if (!id) throw new Error('MODIO_MOD_ID_MISSING');
+    return modio.isModioSubscribed(auth.apiKey, auth.token, Number(gameId) || auth.game.modioGameId, id);
+  });
+
   async function setSubscribed(modId, subscribed) {
     const auth = modioAuth();
     if (!auth.token) return { ok: false, error: 'MODIO_LOGIN_REQUIRED' };
