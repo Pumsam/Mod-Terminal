@@ -73,7 +73,7 @@ function verifyGithub(installerName, manifestName, expectedSha) {
 }
 
 const version = pkg.version;
-assert.strictEqual(version, '1.3.4');
+assert.strictEqual(readJson(path.join(root, 'src-tauri', 'tauri.conf.json')).version, version, 'Tauri version matches package.json');
 const installerName = `MOD-Terminal-${version}-Windows.exe`;
 const manifestName = 'latest.json';
 const installerPath = path.join(releaseDir, installerName);

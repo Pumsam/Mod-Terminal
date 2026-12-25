@@ -43,6 +43,34 @@ const MOTION_IDS = new Set(['full', 'calm', 'off']);
 const UPDATE_DOWNLOAD_HOSTS = ['github.com', 'www.github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
 const ASSET_DOWNLOAD_HOSTS = ['.modcdn.io', '.mod.io', '.modapi.io', '.thunderstore.io', '.steamstatic.com', 'githubusercontent.com'];
 const MOD_DOWNLOAD_HOSTS = ['.thunderstore.io', 'thunderstore.io', '.modcdn.io', '.mod.io', '.modapi.io'];
+// Used only when Thunderstore's community API is unreachable or too slow, so
+// the GAMES screen is never an empty grid of skeletons on a fresh Linux install.
+const OFFLINE_GAMES = Object.entries({
+  bonelab: 'BONELAB',
+  boneworks: 'Boneworks',
+  'blade-and-sorcery': 'Blade And Sorcery',
+  'blade-and-sorcery-nomod': 'Blade And Sorcery Nomad',
+  'gorilla-tag': 'Gorilla Tag',
+  'beyond-sandbox': 'Beyond Sandbox',
+  'r-e-p-o': 'R.E.P.O.',
+  'lethal-company': 'Lethal Company',
+  'half-life-alyx': 'Half-Life: Alyx',
+  pavlov: 'Pavlov',
+  'pavlov-shack': 'Pavlov Shack',
+  brotato: 'Brotato',
+  'no-mans-sky': 'No Man\'s Sky',
+  vrchat: 'VRChat',
+  'rec-room': 'Rec Room',
+  'the-living-forest': 'The Living Forest',
+  'garry-s-mod': 'Garry\'s Mod',
+  rust: 'Rust',
+  'content-warning': 'Content Warning',
+  ubsim: 'UBSIM',
+}).map(([identifier, name]) => ({
+  identifier,
+  name,
+  icon: `https://ccdn.thunderstore.io/assets/${identifier}/${identifier}-bg-1920x620.webp`,
+}));
 
 let mainWindow = null;
 let catalogState = { ts: null, mio: null, tags: [], errors: {} };
@@ -415,9 +443,11 @@ function canonicalUpdatePayload(version, installerUrl, sha256) {
 function trustedInstallerUrl(version, installerUrl) {
   const latest = String(version || '').replace(/^v/i, '').trim();
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(latest)) return false;
-  const assetName = `Mod-Terminal-Setup-${latest}.exe`;
-  const expected = `${UPDATE_REPOSITORY}/releases/download/v${latest}/${assetName}`;
-  return String(installerUrl || '') === expected;
+  const base = `${UPDATE_REPOSITORY}/releases/download/v${latest}/`;
+  const url = String(installerUrl || '');
+  // Current NSIS naming plus the legacy 1.3.x setup name for older manifests.
+  return url === base + `MOD-Terminal-${latest}-Windows.exe`
+    || url === base + `Mod-Terminal-Setup-${latest}.exe`;
 }
 
 function verifyUpdateSignature(version, installerUrl, sha256, signature) {
@@ -1647,15 +1677,21 @@ function registerHandlers() {
 
   handle('games:sources', async () => {
     const key = String(store.get('apiKey') || '').trim();
-    // Thunderstore отдаём сразу; mod.io ждём не дольше 8 секунд, иначе список никогда не откроется.
-    const ts = await catalog.getThunderstoreCommunities().catch(() => []);
+    // Ни один источник не должен блокировать экран игр бесконечно (особенно на
+    // Linux при медленном/недоступном CDN): жёсткий таймаут + встроенный список.
+    const withTimeout = (promise, ms) => new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, ms);
+      Promise.resolve(promise).then(
+        (v) => { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
+        () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } },
+      );
+    });
+    let ts = await withTimeout(catalog.getThunderstoreCommunities(), 10000);
+    if (!Array.isArray(ts) || !ts.length) ts = OFFLINE_GAMES.slice();
     let mio = [];
     if (key) {
-      const request = catalog.getModioGames(key).catch(() => []);
-      let timeoutId = null;
-      const timeout = new Promise((resolve) => { timeoutId = setTimeout(() => resolve(null), 8000); });
-      try { mio = (await Promise.race([request, timeout])) || []; }
-      finally { if (timeoutId) clearTimeout(timeoutId); }
+      mio = (await withTimeout(catalog.getModioGames(key), 8000)) || [];
     }
     const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     const remaining = new Map();
@@ -1693,8 +1729,18 @@ function registerHandlers() {
     }
     for (const m of remaining.values()) merged.push({ id: 'mio-' + m.id, name: m.name, tsCommunity: '', modioGameId: m.id, icon: m.icon });
 
-    // Восстанавливаем иконки уже добавленных игр, если они были когда-то пустыми.
     const current = store.get('games') || [];
+    // Добавленные игры не должны пропадать из списка даже при полном офлайне.
+    const knownIds = new Set(merged.map((g) => g.id));
+    for (const g of current) {
+      const id = g.tsCommunity || (g.modioGameId ? 'mio-' + g.modioGameId : '');
+      if (id && !knownIds.has(id)) {
+        merged.push({ id, name: g.name, tsCommunity: g.tsCommunity || '', modioGameId: g.modioGameId || '', icon: g.icon || '' });
+        knownIds.add(id);
+      }
+    }
+
+    // Восстанавливаем иконки уже добавленных игр, если они были когда-то пустыми.
     const byId = new Map(mio.map((g) => [String(g.id), g]));
     const byName = new Map(mio.map((g) => [norm(g.name), g]));
     const byTs = new Map(merged.filter((g) => g.tsCommunity).map((g) => [g.tsCommunity, g]));

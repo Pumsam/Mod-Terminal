@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { displayAssetUrl } from '../lib/assetUrl';
 
 const cache = new Map();
 const CACHE_LIMIT = 32;
@@ -25,21 +26,26 @@ export default function ModIcon({ mod, large = false }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    let alive = true;
     setFailed(false);
     setSrc((url && cache.get(url)) || '');
     if (!url) { setSrc(''); return undefined; }
     if (cache.has(url)) {
       const local = cache.get(url);
-      if (local) { cache.delete(url); cache.set(url, local); setSrc(local); return undefined; }
+      if (local) {
+        cache.delete(url); cache.set(url, local);
+        void displayAssetUrl(window.terminal, local).then((shown) => { if (alive) setSrc(shown); });
+        return () => { alive = false; };
+      }
       cache.delete(url);
     }
-    let alive = true;
     const bridge = window.terminal;
     if (!bridge) { setFailed(true); return undefined; }
-    bridge.assets([{ url, key: mod.key }]).then((res) => {
+    bridge.assets([{ url, key: mod.key }]).then(async (res) => {
       const local = (res && res[0]) || '';
       if (local) remember(url, local); else cache.delete(url);
-      if (alive) { setSrc(local); setFailed(!local); }
+      const shown = await displayAssetUrl(bridge, local);
+      if (alive) { setSrc(shown); setFailed(!shown); }
     }).catch(() => {
       cache.delete(url);
       if (alive) setFailed(true);

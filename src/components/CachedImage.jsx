@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Icon from './Icons';
+import { displayAssetUrl } from '../lib/assetUrl';
 
 const cache = new Map();
 const CACHE_LIMIT = 32;
@@ -23,16 +24,21 @@ export default function CachedImage({ url, className = '', onClick, label, t = (
     if (!url) { setSrc(''); return () => { alive = false; }; }
     if (cache.has(url)) {
       const local = cache.get(url) || '';
-      if (local) { cache.delete(url); cache.set(url, local); setSrc(local); return () => { alive = false; }; }
+      if (local) {
+        cache.delete(url); cache.set(url, local);
+        void displayAssetUrl(window.terminal, local).then((shown) => { if (alive) setSrc(shown); });
+        return () => { alive = false; };
+      }
       cache.delete(url);
     }
     setSrc('');
     const bridge = window.terminal;
     if (!bridge) { setFailed(true); return () => { alive = false; }; }
-    bridge.assets([{ url }]).then((res) => {
+    bridge.assets([{ url }]).then(async (res) => {
       const local = (res && res[0]) || '';
       if (local) remember(url, local); else cache.delete(url);
-      if (alive) { setSrc(local); setFailed(!local); }
+      const shown = await displayAssetUrl(bridge, local);
+      if (alive) { setSrc(shown); setFailed(!shown); }
     }).catch(() => {
       cache.delete(url);
       if (alive) setFailed(true);

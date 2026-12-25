@@ -169,7 +169,7 @@ const app = {
   },
   getVersion() {
     try { return require(path.join(__dirname, 'package.json')).version; }
-    catch (_) { return '1.3.4'; }
+    catch (_) { return '1.3.5'; }
   },
   requestSingleInstanceLock() { return true; },
   whenReady() { return Promise.resolve(); },

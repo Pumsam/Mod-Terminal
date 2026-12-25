@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4">
-    <img alt="Version" src="https://img.shields.io/badge/version-1.3.4-6C5CE7?style=for-the-badge&logo=github&logoColor=white">
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5">
+    <img alt="Version" src="https://img.shields.io/badge/version-1.3.5-6C5CE7?style=for-the-badge&logo=github&logoColor=white">
   </a>
   <a href="https://github.com/Pumsam/Mod-Terminal/releases/latest">
     <img alt="Latest release" src="https://img.shields.io/github/v/release/Pumsam/Mod-Terminal?style=for-the-badge&label=latest&color=00B894">
@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <img alt="Platform Windows" src="https://img.shields.io/badge/platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white">
-  <img alt="Electron" src="https://img.shields.io/badge/Electron-45-47848F?style=for-the-badge&logo=electron&logoColor=white">
+  <img alt="Platform Windows" src="https://img.shields.io/badge/platform-Windows_|_Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white">
+  <img alt="Electron" src="https://img.shields.io/badge/Electron_45_|_Tauri_2-47848F?style=for-the-badge&logo=electron&logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black">
   <img alt="Telemetry: none" src="https://img.shields.io/badge/telemetry-none-00B894?style=for-the-badge&logo=shield&logoColor=white">
 </p>
@@ -65,11 +65,21 @@
 
 | Step | Action |
 |:---:|---|
-| **1** | Download **[`MOD-Terminal-1.3.4-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
+| **1** | Download **[`MOD-Terminal-1.3.5-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows.exe)** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5). |
 | **2** | Run the installer — pick a **language** and a **folder**. A desktop shortcut appears. |
 | **3** | Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**. |
 
+**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) or [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (Tauri 2, uses system WebKitGTK — lightweight).
+
 > 💡 **Done.** Your existing mods are detected automatically — manage them in the **Installed** tab.
+> Updating from 1.3.4? The **Update** button in the app downloads a signed 1.3.5 installer and launches it; your settings and mods stay untouched.
+
+### 🆕 What's new in 1.3.5
+
+- **Motion, finally logical:** Full = fast & responsive, Calm = gentle & slower, Off = no animations.
+- **~47% less RAM:** removed expensive animated blur/backdrop layers and paused animations when the window is hidden (≈589 MB → ≈312 MB).
+- **Linux fully finished:** all icons and game artwork render in WebKitGTK, offline fallback game list, faster sidecar, proper settings icon.
+- **Quality of life:** back-to-top button on long catalogs, remembers the last opened tab, proper sliders icon for Settings, silent launcher without console flicker.
 
 ### ✨ Features
 
@@ -143,11 +153,21 @@ Build and release instructions live in [docs/RELEASE-CHECKLIST.md](docs/RELEASE-
 
 | Шаг | Действие |
 |:---:|---|
-| **1** | Скачай **[`MOD-Terminal-1.3.4-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/MOD-Terminal-1.3.4-Windows.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.4). |
+| **1** | Скачай **[`MOD-Terminal-1.3.5-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows.exe)** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5). |
 | **2** | Запусти установщик — выбери **язык** и **папку**. Дальше он сделает всё сам, ярлык появится на рабочем столе. |
 | **3** | Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**. |
 
+**Linux:** [`MOD-Terminal-1.3.5-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage) или [`MOD-Terminal-1.3.5-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb) (Tauri 2, использует системный WebKitGTK — легче).
+
 > 💡 **Готово.** Уже установленные моды приложение найдёт само — их можно включать, выключать и удалять во вкладке **«Установлено»**.
+> Обновляешься с 1.3.4? Кнопка **«Обновить»** в приложении скачает подписанный установщик 1.3.5 и запустит его; настройки и моды останутся на месте.
+
+### 🆕 Что нового в 1.3.5
+
+- **Анимации наконец по смыслу:** Полные = быстрые и отзывчивые, Спокойные = мягче и медленнее, Выключенные = без анимаций.
+- **Память −47%:** убраны тяжёлые размытые слои и фоновая анимация при свёрнутом окне (≈589 МБ → ≈312 МБ).
+- **Linux доработан полностью:** все иконки и обложки игр отображаются в WebKitGTK, резервный список игр без сети, быстрый sidecar, правильная иконка настроек.
+- **Мелкие улучшения:** кнопка «наверх» в длинном каталоге, запоминание последней вкладки, иконка ползунков в настройках, тихий запуск без мелькания консоли.
 
 ### ✨ Возможности
 

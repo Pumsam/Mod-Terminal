@@ -35,6 +35,7 @@ rm(dest);
 fs.mkdirSync(dest, { recursive: true });
 
 copyFile(path.join(root, 'sidecar.cjs'), path.join(dest, 'sidecar.cjs'));
+copyFile(path.join(root, 'package.json'), path.join(dest, 'package.json'));
 
 for (const name of fs.readdirSync(path.join(root, 'electron'))) {
   if (!/^[\w-]+\.cjs$/.test(name)) continue;

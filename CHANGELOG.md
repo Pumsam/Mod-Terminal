@@ -1,3 +1,27 @@
+## 1.3.5 - motion, memory, Linux polish and working self-update
+
+### English
+- Motion levels now match their names: **Full** is fast and responsive (0.11 / 0.18 / 0.28s), **Calm** is gentler and slower (0.22 / 0.36 / 0.58s), **Off** disables animations. Animations pause automatically while the window is hidden.
+- Memory cut by ~47% (≈589 MB → ≈312 MB at launch): replaced animated `blur()` spheres with radial gradients and removed heavy `backdrop-filter` layers without removing any UI effects.
+- Settings icon is now a proper sliders/gear icon instead of a sun.
+- Added a back-to-top button for long catalogs and `lastView` persistence (last opened tab is restored on launch); added `common.top` to all 13 locales.
+- Silent launcher (`launch.vbs`) no longer flashes a console window.
+- **Linux (Tauri) fully polished:** cached icons are converted to `data:` URLs so all game/card art displays under WebKitGTK; `games:sources` has a hard timeout plus an offline fallback game list so the Games screen never sticks on skeletons; bundled Node heap raised to 256 MB; version metadata and `package.json` staged correctly; proper settings icon.
+- **In-app Update button fixed:** `trustedInstallerUrl` now accepts the actual `MOD-Terminal-<version>-Windows.exe` asset name, and the signed `latest.json` points to the exact 1.3.5 installer (Ed25519 + SHA-256).
+- All previous fixes retained: mod.io 401 fallback, panel resizing, per-game disk size, duplicate button removal, archive validation, encrypted secrets.
+
+### Русский
+- Анимации наконец соответствуют названиям: **Полные** — быстрые и отзывчивые (0.11 / 0.18 / 0.28 с), **Спокойные** — мягче и медленнее (0.22 / 0.36 / 0.58 с), **Выключенные** — без анимаций. При свёрнутом окне анимации ставятся на паузу.
+- Память снижена на ~47% (≈589 МБ → ≈312 МБ при запуске): анимированные слои с `blur()` заменены на радиальные градиенты, тяжёлый `backdrop-filter` убран без потери эффектов.
+- Иконка настроек заменена с «солнца» на нормальные ползунки.
+- Добавлена кнопка «наверх» для длинного каталога и запоминание последней вкладки (`lastView`); ключ `common.top` добавлен во все 13 языков.
+- Тихий запуск через `launch.vbs` больше не мигает консолью.
+- **Linux (Tauri) полностью доработан:** кэшированные иконки конвертируются в `data:` URL, поэтому все обложки и иконки видны в WebKitGTK; `games:sources` получил жёсткий таймаут и резервный список игр, чтобы экран «Игры» не застревал на заглушках; лимит памяти sidecar повышен до 256 МБ; версия и `package.json` корректно попадают в сборку; правильная иконка настроек.
+- **Кнопка «Обновить» в приложении исправлена:** `trustedInstallerUrl` принимает реальное имя файла `MOD-Terminal-<version>-Windows.exe`, а подписанный `latest.json` указывает на точный установщик 1.3.5 (Ed25519 + SHA-256).
+- Все прежние исправления сохранены: mod.io 401, ресайз панелей, размер по игре, удаление дублей, проверка архивов, шифрование секретов.
+
+---
+
 ## 1.3.4 re-release - Tauri edition (experimental cross-platform build)
 
 ### English

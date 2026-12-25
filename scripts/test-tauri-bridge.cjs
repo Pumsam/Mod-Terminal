@@ -7,6 +7,7 @@ const { spawn, execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const version = require(path.join(root, 'package.json')).version;
 
 // 1. The Tauri bridge must expose exactly the same command names as Electron.
 const electron = read('electron/preload.cjs');
@@ -74,12 +75,12 @@ async function boot(sidecarPath) {
 (async () => {
   const sourceResult = await boot(path.join(root, 'sidecar.cjs'));
   assert.strictEqual(sourceResult.ok, true, `source bootstrap succeeded: ${sourceResult.error || ''}`);
-  assert.strictEqual(sourceResult.value.version, '1.3.4');
+  assert.strictEqual(sourceResult.value.version, version);
   assert.ok(Array.isArray(sourceResult.value.games), 'games array present');
   assert.strictEqual(typeof sourceResult.value.apiKeySet, 'boolean', 'secrets are never returned');
 
   const stagedResult = await boot(stagedSidecar);
   assert.strictEqual(stagedResult.ok, true, `packaged sidecar bootstrap succeeded: ${stagedResult.error || ''}`);
-  assert.strictEqual(stagedResult.value.version, '1.3.4');
+  assert.strictEqual(stagedResult.value.version, version);
   console.log('PASS  Tauri bridge parity + sidecar bootstrap (source + packaged)');
 })().catch((e) => { console.error(e); process.exit(1); });

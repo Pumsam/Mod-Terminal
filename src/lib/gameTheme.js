@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { displayAssetUrl } from './assetUrl';
 
 // Известные игры получают фирменный оттенок. Остальные — по названию.
 const KNOWN = {
@@ -120,9 +121,7 @@ export function useGameTheme(iconUrl, game, gameId) {
             if (local) {
               art = local;
               source = local;
-              if (bridge.assetData && local.startsWith('file:')) {
-                source = (await bridge.assetData(local)) || local;
-              }
+              source = await displayAssetUrl(bridge, source);
             }
           } catch (_) { /* keep generated artwork */ }
         }
