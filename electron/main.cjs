@@ -445,7 +445,6 @@ function trustedUpdateAssetNames(version) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(latest)) return [];
   return [
     `MOD-Terminal-${latest}-Windows.exe`,
-    `MOD-Terminal-${latest}-Windows-Tauri.exe`,
     `Mod-Terminal-Setup-${latest}.exe`,
     `MOD-Terminal-${latest}-Linux.deb`,
     `MOD-Terminal-${latest}-Linux.AppImage`,
@@ -464,8 +463,7 @@ function trustedInstallerUrl(version, installerUrl) {
 // updater downloads the right artifact instead of always grabbing the Windows .exe.
 function detectUpdatePlatform() {
   if (process.platform === 'win32') {
-    // Electron exposes process.versions.electron; the Tauri Node sidecar does not.
-    return process.versions && process.versions.electron ? 'windows-electron' : 'windows-tauri';
+    return 'windows-electron';
   }
   if (process.platform === 'linux') {
     if (process.env.APPIMAGE || process.env.APPDIR) return 'linux-appimage';
@@ -491,7 +489,7 @@ function selectUpdateAsset(manifest, platform) {
     // Fallback: a Linux .deb install can also use the universal AppImage.
     if (platform === 'linux-deb' && assets['linux-appimage']) return assets['linux-appimage'];
   }
-  if (platform === 'windows-electron' || platform === 'windows-tauri') {
+  if (platform === 'windows-electron') {
     return {
       name: String(manifest.assetName || '').slice(0, 120),
       url: String(manifest.installerUrl || manifest.installer || ''),
@@ -539,7 +537,7 @@ async function readUpdateManifest(force = false) {
   // must never be offered to the user, even if the legacy Windows field is fine.
   if (manifest.assets && typeof manifest.assets === 'object') {
     for (const [key, entry] of Object.entries(manifest.assets)) {
-      if (!/^(windows-electron|windows-tauri|linux-deb|linux-appimage)$/.test(key)) continue;
+      if (!/^(windows-electron|linux-deb|linux-appimage)$/.test(key)) continue;
       if (!entry || !trustedInstallerUrl(latest, entry.url)) throw new Error('UPDATE_URL_UNTRUSTED');
       if (!/^[a-f0-9]{64}$/.test(String(entry.sha256 || '').toLowerCase())) throw new Error('UPDATE_CHECKSUM_MISSING');
       verifyUpdateSignature(latest, entry.url, entry.sha256, entry.signature);

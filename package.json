@@ -11,17 +11,11 @@
     "start": "electron .",
     "build": "vite build",
     "dist": "vite build && electron-builder --win && node scripts/make-update-manifest.cjs",
-    "tauri:resources": "node scripts/prepare-tauri-resources.cjs",
-    "tauri:dev": "node scripts/prepare-tauri-resources.cjs && tauri dev",
-    "tauri:build": "node scripts/prepare-tauri-resources.cjs && tauri build",
-    "tauri:build:nsis": "node scripts/prepare-tauri-resources.cjs && tauri build --bundles nsis",
     "manifest": "node scripts/make-update-manifest.cjs",
     "verify-release": "node scripts/verify-release.cjs",
     "icon": "node scripts/make-icon.cjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.0",
-    "@tauri-apps/cli": "^2.13.1",
     "adm-zip": "0.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

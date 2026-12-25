@@ -15,7 +15,7 @@ const pub = main.match(/const UPDATE_PUBLIC_KEY = `([\s\S]*?)`;/)[1].trim();
 // Platform detection + asset selection must exist in shared main process code.
 assert.match(main, /function detectUpdatePlatform\(\)/, 'OS/package detection exists');
 assert.match(main, /function selectUpdateAsset\(/, 'platform-aware asset selection exists');
-assert.match(main, /process\.versions.*electron/, 'Electron vs Tauri detection');
+assert.match(main, /function detectUpdatePlatform\(\)/, 'platform detection exists');
 assert.match(main, /linux-appimage/, 'AppImage detection');
 assert.match(main, /linux-deb/, 'deb detection');
 assert.match(main, /pkexec dpkg -i/, 'Linux deb install path');
@@ -25,7 +25,6 @@ assert.match(main, /nohup .* --updated/, 'Linux AppImage launch path');
 const base = `https://github.com/Pumsam/Mod-Terminal/releases/download/v${version}/`;
 const names = [
   `MOD-Terminal-${version}-Windows.exe`,
-  `MOD-Terminal-${version}-Windows-Tauri.exe`,
   `MOD-Terminal-${version}-Linux.deb`,
   `MOD-Terminal-${version}-Linux.AppImage`,
 ];

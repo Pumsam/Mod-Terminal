@@ -47,7 +47,6 @@ function describeAsset(name, platformKey) {
 // top-level fields stay intact for already-installed 1.3.4 clients.
 const candidates = [
   ['windows-electron', primaryInstaller],
-  ['windows-tauri', `MOD-Terminal-${version}-Windows-Tauri.exe`],
   ['linux-deb', `MOD-Terminal-${version}-Linux.deb`],
   ['linux-appimage', `MOD-Terminal-${version}-Linux.AppImage`],
 ];
