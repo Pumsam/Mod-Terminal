@@ -2,7 +2,7 @@
 
 Repository: https://github.com/Pumsam/Mod-Terminal
 Release: https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.6
-Source revision: f729b2badc23f030835e7f65dac3b82a7e9e6221
+Source revision: 8ed7fdc6e9f7560119459e70150f499325a4e440
 
 ## Public key (Ed25519)
 
@@ -22,11 +22,11 @@ node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.6-Windows.exe Mod-Te
 ## SHA-256
 
 ```
-004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4  MOD-Terminal-1.3.6-Windows.exe
-004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4  Mod-Terminal-Setup-1.3.6.exe
-2531f079faf6f8ea1d4f3167021211768c7a3b0fa48aceb1c9fe299c74082bda  MOD-Terminal-1.3.6-Linux.deb
-6a283912d5c397f447c5a99bf69d2448fb4d6c3773c5571337154b08c409ec9b  MOD-Terminal-1.3.6-Linux.AppImage
-bea2965219c3e94cb23bdfbba5ef53d3fad2877685b65123ee848a66cbd83ff9  latest.json
+dae72456de5724535511b02faddeefa08c9a85d4e7b48c82620d09c005d9b562  MOD-Terminal-1.3.6-Windows.exe
+dae72456de5724535511b02faddeefa08c9a85d4e7b48c82620d09c005d9b562  Mod-Terminal-Setup-1.3.6.exe
+ab9b6c0ef36ae0b54534a843b8cb56f6dd93d68758d650a3c653e6ddcc0773ca  MOD-Terminal-1.3.6-Linux.deb
+55555808e72a8b7e876e17c748636caccbfe0717cf9bc783e088adeacc7bcad6  MOD-Terminal-1.3.6-Linux.AppImage
+99c9b4c71fd99b35f1ae52e0334c9e42483a91f69bc58236940883344f5e7b93  latest.json
 ```
 
 ## Signed update manifest
@@ -37,27 +37,27 @@ bea2965219c3e94cb23bdfbba5ef53d3fad2877685b65123ee848a66cbd83ff9  latest.json
   "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/Mod-Terminal-Setup-1.3.6.exe",
   "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/Mod-Terminal-Setup-1.3.6.exe",
   "assetName": "Mod-Terminal-Setup-1.3.6.exe",
-  "sha256": "004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4",
-  "signature": "fqZdFO7NIXA6eQvAh1Oz07plrWMpFqK8xLsVjUppJfeS3S5VYMYJHjZoPjDJ/NQZaqbM4SntSAJn5vZG2zubAA==",
+  "sha256": "dae72456de5724535511b02faddeefa08c9a85d4e7b48c82620d09c005d9b562",
+  "signature": "nbgckX0K4M+1P1obaSdE6HYUJ6V1m+CryOrgP+fI6e/mFcmnXyRe1+rqH8GiNjHdQWZtAMcolXOs+EBFFYUGAQ==",
   "notes": "Comfortable readable interface, compact 144px banner, maximized window + F11, real Linux Electron .deb/.AppImage, fixed 1.3.5 startup crash, instant Games screen, legacy-compatible self-update",
   "assets": {
     "windows-electron": {
       "name": "MOD-Terminal-1.3.6-Windows.exe",
       "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Windows.exe",
-      "sha256": "004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4",
-      "signature": "5VnDy5El/5qz7WuevmL5UGvaJCXDAxIx8vu+moOG6q+YKeVZQM3OqXB2k837lNKp0Awt421SUaxraIF9eO3HCw=="
+      "sha256": "dae72456de5724535511b02faddeefa08c9a85d4e7b48c82620d09c005d9b562",
+      "signature": "1uRy72UanEup32m8bIcEiPZhwdDbdduI2Rvtv/rOVWDka4JIrGHWVr1NfdkGQ+/HXjbJz7C8UDRWOYsPWYvFAA=="
     },
     "linux-deb": {
       "name": "MOD-Terminal-1.3.6-Linux.deb",
       "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.deb",
-      "sha256": "2531f079faf6f8ea1d4f3167021211768c7a3b0fa48aceb1c9fe299c74082bda",
-      "signature": "htxoN2mshrNjz7Oe4SGf3t1KM7pl5QLmoTx9zS4VL5xZKQJPUjFgPILlSzT4QLuzSiKNDjF2qYxPTaql7tIlAA=="
+      "sha256": "ab9b6c0ef36ae0b54534a843b8cb56f6dd93d68758d650a3c653e6ddcc0773ca",
+      "signature": "9mQ5jSbc3IqjBuQRF9IR0IuSEXAAUvh3i4qf8mB2+ob+/GHOBsMnPWTERyKVFfghL76jGd4nUYLtOw5uXvC4Dw=="
     },
     "linux-appimage": {
       "name": "MOD-Terminal-1.3.6-Linux.AppImage",
       "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.AppImage",
-      "sha256": "6a283912d5c397f447c5a99bf69d2448fb4d6c3773c5571337154b08c409ec9b",
-      "signature": "0B4Uz9VNSOHBVBM4oxvxvet9HcENleQGSbOt3D9ae9PtC4pa+R8npxSVRJuXw3XyIvfb8WResENVeoBVlAQECg=="
+      "sha256": "55555808e72a8b7e876e17c748636caccbfe0717cf9bc783e088adeacc7bcad6",
+      "signature": "5u8EwiNXgeh93swbTJqfJOhER4RSua8uG2vr2A6VhTQ8cjpCScOiCopM3z5ZxozO6/zcDF4pL7rvoahZaKwbCg=="
     }
   }
 }

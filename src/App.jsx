@@ -540,29 +540,30 @@ export default function App() {
     });
   }, []);
 
-  const openGamePicker = useCallback(async () => {
+  const openGamePicker = useCallback(() => {
     setGamePicker(true);
     setGamesVisible(60);
-    if (gamesList || !api) return;
-    setGamesLoading(true);
-    try {
-      setGamesList(await api.gamesSources());
-    } catch (e) {
-      toast(t('toast.error'), e.message || String(e), 'bad');
-    } finally {
-      setGamesLoading(false);
-    }
-  }, [gamesList, toast, t]);
+  }, []);
 
-  const openLibrary = useCallback(async () => {
+  const openLibrary = useCallback(() => {
     setView('library');
     setGamePicker(false);
-    if (gamesList || !api) return;
+  }, []);
+
+  // Load the game list lazily whenever the Games screen is visible — including
+  // when the last opened tab was restored on startup (which used to leave the
+  // library stuck on skeletons until the user clicked "Games" again).
+  useEffect(() => {
+    if (!api || gamesList) return undefined;
+    if (view !== 'library' && !gamePicker) return undefined;
+    let cancelled = false;
     setGamesLoading(true);
-    try { setGamesList(await api.gamesSources()); }
-    catch (e) { toast(t('toast.error'), e.message || String(e), 'bad'); }
-    finally { setGamesLoading(false); }
-  }, [gamesList, toast, t]);
+    api.gamesSources()
+      .then((list) => { if (!cancelled && Array.isArray(list) && list.length) setGamesList(list); })
+      .catch(() => { /* offline fallback stays available */ })
+      .finally(() => { if (!cancelled) setGamesLoading(false); });
+    return () => { cancelled = true; };
+  }, [view, gamePicker, !!gamesList]);
 
   const selectGame = async (entry, added, keepView = false) => {
     if (!api) return;
