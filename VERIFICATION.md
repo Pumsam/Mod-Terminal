@@ -1,66 +1,73 @@
-# Release verification — MOD TERMINAL 1.3.5
+# Release verification — MOD TERMINAL 1.3.6
+
+Repository: https://github.com/Pumsam/Mod-Terminal
+Release: https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.6
+Source revision: d112aaa63ca73070f5976907ca6e3a7f1fd55b5d
 
 ## Public key (Ed25519)
+
 ```
 -----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAw7b6KJCd/gUQ5neogSKbZCvYQUsXpMRXAub4YRCMvuY=
 -----END PUBLIC KEY-----
 ```
 
-Every file below has a detached .sig (Ed25519). Verify from a repo checkout:
+Every artifact below has a detached `.sig` (Ed25519 over raw file bytes).
+Verify from a repo checkout:
+
 ```
-node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.5-Windows.exe MOD-Terminal-1.3.5-Linux.deb MOD-Terminal-1.3.5-Linux.AppImage MOD-Terminal-1.3.5-Windows-Tauri.exe latest.json SHA256SUMS
+node scripts/verify-release-signatures.cjs MOD-Terminal-1.3.6-Windows.exe Mod-Terminal-Setup-1.3.6.exe MOD-Terminal-1.3.6-Linux.deb MOD-Terminal-1.3.6-Linux.AppImage latest.json SHA256SUMS
 ```
 
 ## SHA-256
+
 ```
-c13b72d4e75de49a063d348453f2deddbd456643209b175410fa7f8bccd7f7ff  MOD-Terminal-1.3.5-Windows.exe
-cc4ca2da16cf45d14feaca9108f7db9d151aa8ae84e3f296c911bdeae538fc5a  MOD-Terminal-1.3.5-Linux.deb
-0ec3caac4fcf25ffb0bb9dd4b1982e23257e1fe644fb91ab40781546962c2563  MOD-Terminal-1.3.5-Linux.AppImage
-f3291d4c961ff7c3ffce48ca03bd2aa51e695069ab1b50d6db098c4e56b59824  MOD-Terminal-1.3.5-Windows-Tauri.exe
-1b0e41bd1a8f97864b4a2049f885781c97dba35cc0c774746e29d2f6f34e773b  latest.json
+004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4  MOD-Terminal-1.3.6-Windows.exe
+004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4  Mod-Terminal-Setup-1.3.6.exe
+2531f079faf6f8ea1d4f3167021211768c7a3b0fa48aceb1c9fe299c74082bda  MOD-Terminal-1.3.6-Linux.deb
+6a283912d5c397f447c5a99bf69d2448fb4d6c3773c5571337154b08c409ec9b  MOD-Terminal-1.3.6-Linux.AppImage
+bea2965219c3e94cb23bdfbba5ef53d3fad2877685b65123ee848a66cbd83ff9  latest.json
 ```
 
 ## Signed update manifest
+
 ```json
 {
-  "version": "1.3.5",
-  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows.exe",
-  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows.exe",
-  "assetName": "MOD-Terminal-1.3.5-Windows.exe",
-  "sha256": "c13b72d4e75de49a063d348453f2deddbd456643209b175410fa7f8bccd7f7ff",
-  "signature": "tdNRFDfMag3RjLCcm/OM8Ths6LtQCdFicFTgN4k0TkcmAGgnpgp5pJ4H1nSwjy34KEWaSfPcJ58Pk+LZH9gJCQ==",
-  "notes": "Full/Calm/Off motion fixed, ~47% less RAM, Linux icons/games fixed, cross-platform signed self-update",
+  "version": "1.3.6",
+  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/Mod-Terminal-Setup-1.3.6.exe",
+  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/Mod-Terminal-Setup-1.3.6.exe",
+  "assetName": "Mod-Terminal-Setup-1.3.6.exe",
+  "sha256": "004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4",
+  "signature": "fqZdFO7NIXA6eQvAh1Oz07plrWMpFqK8xLsVjUppJfeS3S5VYMYJHjZoPjDJ/NQZaqbM4SntSAJn5vZG2zubAA==",
+  "notes": "Comfortable readable interface, compact 144px banner, maximized window + F11, real Linux Electron .deb/.AppImage, fixed 1.3.5 startup crash, instant Games screen, legacy-compatible self-update",
   "assets": {
     "windows-electron": {
-      "name": "MOD-Terminal-1.3.5-Windows.exe",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows.exe",
-      "sha256": "c13b72d4e75de49a063d348453f2deddbd456643209b175410fa7f8bccd7f7ff",
-      "signature": "tdNRFDfMag3RjLCcm/OM8Ths6LtQCdFicFTgN4k0TkcmAGgnpgp5pJ4H1nSwjy34KEWaSfPcJ58Pk+LZH9gJCQ=="
-    },
-    "windows-tauri": {
-      "name": "MOD-Terminal-1.3.5-Windows-Tauri.exe",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Windows-Tauri.exe",
-      "sha256": "f3291d4c961ff7c3ffce48ca03bd2aa51e695069ab1b50d6db098c4e56b59824",
-      "signature": "Np5+e5yvI5cKNHVRrtEmPeHr/LVy38KW4JG86uH+FDmncAYdKIuI0Aa5+BYXN6cIrt/y9oFBQtduyvgMSnuxDw=="
+      "name": "MOD-Terminal-1.3.6-Windows.exe",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Windows.exe",
+      "sha256": "004a183d5463f6a88d29ae306305f551f795297837fa2c4b04ea279f2d44c8a4",
+      "signature": "5VnDy5El/5qz7WuevmL5UGvaJCXDAxIx8vu+moOG6q+YKeVZQM3OqXB2k837lNKp0Awt421SUaxraIF9eO3HCw=="
     },
     "linux-deb": {
-      "name": "MOD-Terminal-1.3.5-Linux.deb",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.deb",
-      "sha256": "cc4ca2da16cf45d14feaca9108f7db9d151aa8ae84e3f296c911bdeae538fc5a",
-      "signature": "nznoAwEqm4vpFKhcTLKUxygNz+ez3OEeD7hEvM8WjizbqGUsX5pOhaAT/4lRRu5OPNikyCgmeioD4bUAIJ+DAg=="
+      "name": "MOD-Terminal-1.3.6-Linux.deb",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.deb",
+      "sha256": "2531f079faf6f8ea1d4f3167021211768c7a3b0fa48aceb1c9fe299c74082bda",
+      "signature": "htxoN2mshrNjz7Oe4SGf3t1KM7pl5QLmoTx9zS4VL5xZKQJPUjFgPILlSzT4QLuzSiKNDjF2qYxPTaql7tIlAA=="
     },
     "linux-appimage": {
-      "name": "MOD-Terminal-1.3.5-Linux.AppImage",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.5/MOD-Terminal-1.3.5-Linux.AppImage",
-      "sha256": "0ec3caac4fcf25ffb0bb9dd4b1982e23257e1fe644fb91ab40781546962c2563",
-      "signature": "78ZV1+WB7AkqC2pjrtwy1EgsZUuegwbxKueHjqetLak++FY+9mkxhZYl4vuaCEarFd40KiMU8iFj9NVr7Ue2CQ=="
+      "name": "MOD-Terminal-1.3.6-Linux.AppImage",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.AppImage",
+      "sha256": "6a283912d5c397f447c5a99bf69d2448fb4d6c3773c5571337154b08c409ec9b",
+      "signature": "0B4Uz9VNSOHBVBM4oxvxvet9HcENleQGSbOt3D9ae9PtC4pa+R8npxSVRJuXw3XyIvfb8WResENVeoBVlAQECg=="
     }
   }
 }
 ```
 
-Notes: Ed25519 for all artifacts; SHA-256 checksums; no Authenticode/SmartScreen claim.
-Windows (Electron, lowest RAM) = MOD-Terminal-1.3.5-Windows.exe; Windows (Tauri, smaller) = MOD-Terminal-1.3.5-Windows-Tauri.exe.
-Linux .deb = app-menu install; Linux AppImage = any distro (FUSE or --appimage-extract).
-In-app Update button detects OS and package type, uses signed per-platform assets from latest.json and verifies Ed25519 + SHA-256 before installing.
+## Compatibility
+
+- `Mod-Terminal-Setup-1.3.6.exe` is byte-identical to `MOD-Terminal-1.3.6-Windows.exe` and is the top-level `installerUrl` in `latest.json`, so clients 1.3.1–1.3.4 (which pin the legacy name) can verify and update.
+- `assets` in `latest.json` carry Ed25519 + SHA-256 for Windows Electron, Linux `.deb` and Linux AppImage (clients 1.3.5+).
+- Client 1.3.0 used a different signing key whose private key is unavailable; upgrade manually.
+
+Notes: app-level Ed25519 + SHA-256 + trusted GitHub release URL; no Authenticode/SmartScreen claim.
+Windows = Electron NSIS; Linux = Electron `.deb` (Debian/Ubuntu) and AppImage (any distro, `chmod +x` or `--appimage-extract`).

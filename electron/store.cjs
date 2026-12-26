@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const SCHEMA = 2;
+// v3: comfortable UI — reset legacy 84px rail / giant hero values once.
+const SCHEMA = 3;
 
 let appRef = null;
 let config = null;
@@ -35,6 +36,10 @@ function localLowRoot() {
 }
 
 function defaultAssetModsFolder() {
+  if (process.platform === 'linux') {
+    const proton = detectProtonAssetFolder(['BONELAB', 'Stress Level Zero BONELAB']);
+    return proton ? path.join(proton, 'Mods') : path.join(localLowRoot(), 'BONELAB', 'Mods');
+  }
   if (process.platform !== 'win32') return path.join(localLowRoot(), 'BONELAB', 'Mods');
   return path.join(localLowRoot(), 'Stress Level Zero', 'BONELAB', 'Mods');
 }
@@ -55,19 +60,135 @@ function readSteamPath() {
   return '';
 }
 
+function steamPaths() {
+  if (process.platform === 'win32') {
+    const win = readSteamPath();
+    return win ? [win] : [];
+  }
+  const home = require('os').homedir();
+  const dataHome = process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+  return [
+    process.env.STEAM_COMPAT_INSTALL_PATH || '',
+    path.join(home, '.steam', 'steam'),
+    path.join(dataHome, 'Steam'),
+    path.join(home, '.steam', 'root'),
+  ].filter(Boolean);
+}
+
 function libraryFolders(steamPath) {
   const result = [];
-  if (!steamPath) return result;
-  result.push(steamPath);
-  const vdf = path.join(steamPath, 'steamapps', 'libraryfolders.vdf');
-  try {
-    const text = fs.readFileSync(vdf, 'utf8');
-    for (const m of text.matchAll(/"path"\s+"([^"]+)"/g)) {
-      const p = m[1].replace(/\\\\/g, '\\');
-      if (p && !result.includes(p)) result.push(p);
-    }
-  } catch (_) { /* no extra libraries */ }
+  for (const root of Array.isArray(steamPath) ? steamPath : [steamPath]) {
+    if (!root || result.includes(root)) continue;
+    result.push(root);
+    const vdf = path.join(root, 'steamapps', 'libraryfolders.vdf');
+    try {
+      const text = fs.readFileSync(vdf, 'utf8');
+      for (const m of text.matchAll(/"path"\s+"([^"]+)"/g)) {
+        const p = process.platform === 'win32'
+          ? m[1].replace(/\\\\/g, '\\')
+          : m[1].replace(/\\\//g, '/');
+        if (p && !result.includes(p)) result.push(p);
+      }
+    } catch (_) { /* no extra libraries */ }
+  }
   return result;
+}
+
+function allSteamLibraries() {
+  return libraryFolders(steamPaths()).filter((p) => {
+    try { return fs.statSync(path.join(p, 'steamapps')).isDirectory(); } catch (_) { return false; }
+  });
+}
+
+// Steam on Linux runs Windows games through Proton. Mods and in-game content
+// live inside the WINE prefix's LocalLow, not in ~/.local/share/BONELAB.
+function protonPrefixes() {
+  const prefixes = [];
+  if (process.env.STEAM_COMPAT_DATA_PATH) {
+    const p = path.join(process.env.STEAM_COMPAT_DATA_PATH, 'pfx');
+    if (fs.existsSync(p)) prefixes.push(p);
+  }
+  for (const lib of allSteamLibraries()) {
+    const base = path.join(lib, 'steamapps', 'compatdata');
+    let entries = [];
+    try { entries = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory()); } catch (_) { continue; }
+    for (const e of entries) {
+      const pfx = path.join(base, e.name, 'pfx');
+      try { if (fs.statSync(pfx).isDirectory()) prefixes.push(pfx); } catch (_) { /* no prefix */ }
+    }
+  }
+  return prefixes;
+}
+
+function protonLocalLowDirs(prefix) {
+  const users = path.join(prefix, 'drive_c', 'users');
+  const dirs = [];
+  let entries = [];
+  try { entries = fs.readdirSync(users, { withFileTypes: true }).filter((e) => e.isDirectory()); } catch (_) { return dirs; }
+  for (const u of entries) {
+    const localLow = path.join(users, u.name, 'AppData', 'LocalLow');
+    try { if (fs.statSync(localLow).isDirectory()) dirs.push(localLow); } catch (_) { /* no LocalLow */ }
+  }
+  return dirs;
+}
+
+function detectProtonAssetFolder(names) {
+  if (process.platform !== 'linux') return '';
+  const list = Array.isArray(names) ? names : [names];
+  const wanted = list.map(normName).filter(Boolean);
+  const words = list.map(nameWords);
+  const isBonelab = wanted.some((w) => w === 'bonelab');
+  let best = '';
+  let bestScore = 0;
+  for (const prefix of protonPrefixes()) {
+    for (const localLow of protonLocalLowDirs(prefix)) {
+      if (isBonelab) {
+        const preferred = path.join(localLow, 'Stress Level Zero', 'BONELAB');
+        try { if (fs.statSync(preferred).isDirectory()) return preferred; } catch (_) { /* keep scanning */ }
+      }
+      let companies = [];
+      try { companies = fs.readdirSync(localLow, { withFileTypes: true }).filter((e) => e.isDirectory()); } catch (_) { continue; }
+      for (const c of companies) {
+        let games = [];
+        try { games = fs.readdirSync(path.join(localLow, c.name), { withFileTypes: true }).filter((e) => e.isDirectory()); } catch (_) { continue; }
+        for (const g of games) {
+          const n = normName(g.name);
+          wanted.forEach((w, i) => {
+            let score = 0;
+            if (n === w) score = 100;
+            else if (w.length >= 6 && n.includes(w)) score = 60;
+            else if (n.length >= 6 && w.includes(n)) score = 50;
+            else {
+              const hits = wordOverlap(words[i], nameWords(g.name));
+              if (hits > 0) score = 30 + hits;
+            }
+            if (score > bestScore) { bestScore = score; best = path.join(localLow, c.name, g.name); }
+          });
+        }
+      }
+    }
+  }
+  return bestScore >= 30 ? best : '';
+}
+
+function steamAppIdForFolder(folder) {
+  if (!folder) return '';
+  const target = normName(path.basename(String(folder)));
+  for (const lib of allSteamLibraries()) {
+    const dir = path.join(lib, 'steamapps');
+    let entries = [];
+    try { entries = fs.readdirSync(dir); } catch (_) { continue; }
+    for (const file of entries) {
+      const m = /^appmanifest_(\d+)\.acf$/i.exec(file);
+      if (!m) continue;
+      try {
+        const text = fs.readFileSync(path.join(dir, file), 'utf8');
+        const install = text.match(/"installdir"\s+"([^"]+)"/i);
+        if (install && normName(install[1]) === target) return m[1];
+      } catch (_) { /* ignore */ }
+    }
+  }
+  return '';
 }
 
 function normName(s) {
@@ -89,14 +210,13 @@ function wordOverlap(a, b) {
 }
 
 function detectSteamGame(names) {
-  if (process.platform !== 'win32') return '';
   const list = Array.isArray(names) ? names : [names];
   const wanted = list.map(normName).filter(Boolean);
   if (!wanted.length) return '';
   const wantedWords = list.map(nameWords);
   let best = '';
   let bestScore = 0;
-  for (const lib of libraryFolders(readSteamPath())) {
+  for (const lib of allSteamLibraries()) {
     const common = path.join(lib, 'steamapps', 'common');
     let entries = [];
     try { entries = fs.readdirSync(common, { withFileTypes: true }).filter((e) => e.isDirectory()); } catch (_) { continue; }
@@ -206,7 +326,17 @@ const INSTALLER_LANGS = {
 };
 
 function installerLanguage() {
-  if (process.platform !== 'win32') return '';
+  if (process.platform !== 'win32') {
+    const locale = String(process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || '').split('.')[0];
+    const base = locale.split('_')[0].toLowerCase();
+    const byLocale = {
+      en: 'en', ru: 'ru', uk: 'uk', de: 'de', fr: 'fr', es: 'es',
+      pt: /^pt_br/i.test(locale) ? 'pt' : '', it: 'it', pl: 'pl',
+      tr: 'tr', zh: /zh_(cn|hans)/i.test(locale) ? 'zh-CN' : '',
+      ja: 'ja', ko: 'ko',
+    };
+    return byLocale[base] || '';
+  }
   try {
     const out = execFileSync('reg', ['query', 'HKCU\\Software\\BONELABModTerminal', '/v', 'Installer Language'], { encoding: 'utf8', windowsHide: true });
     const hex = out.match(/REG_DWORD\s+0x([0-9a-f]+)/i);
@@ -267,7 +397,14 @@ function init() {
     const lang = installerLanguage();
     if (lang) config.language = lang;
   }
-  if (previousSchema < SCHEMA) config.schemaVersion = SCHEMA;
+  // v3 one-time layout migration: earlier builds allowed a 84px clipped rail
+  // and a 356-620px hero that ate half the window. Give the screen back to mods.
+  if (previousSchema < 3) {
+    config.railWidth = Math.max(96, Math.min(280, Math.round(Number(config.railWidth) || 96)));
+    const legacyHero = Math.round(Number(config.heroHeight) || 0);
+    config.heroHeight = legacyHero >= 112 && legacyHero <= 190 ? legacyHero : 144;
+    config.schemaVersion = 3;
+  }
   save();
   return config;
 }
@@ -362,6 +499,10 @@ module.exports = {
   detectGameFolder,
   detectSteamGame,
   defaultAssetModsFolder,
+  detectProtonAssetFolder,
+  protonLocalLowDirs,
+  protonPrefixes,
+  steamAppIdForFolder,
   activeGame,
   updateGame,
   patchInstalled,

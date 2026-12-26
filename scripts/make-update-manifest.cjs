@@ -5,15 +5,28 @@ const path = require('path');
 const crypto = require('crypto');
 const pkg = require('../package.json');
 
-const notes = process.argv.slice(2).join(' ') || 'UI updates and fixes. / Обновления интерфейса и исправления.';
+const notes = process.argv.slice(2).join(' ') ||
+  'Compact layout, working Linux Steam/Proton support, and update compatibility with 1.3.1-1.3.5. / Компактный интерфейс, рабочий Linux и совместимость обновлений с 1.3.1-1.3.5.';
 const dir = path.join(__dirname, '..', 'release');
 const version = pkg.version;
 const primaryInstaller = `MOD-Terminal-${version}-Windows.exe`;
+// Older clients (1.3.1-1.3.4) pin their trusted installer URL to the
+// `Mod-Terminal-Setup-<version>.exe` naming, so the top-level manifest fields
+// must use that name and this byte-identical NSIS copy must ship on the release.
+const legacyInstaller = `Mod-Terminal-Setup-${version}.exe`;
 const primaryPath = path.join(dir, primaryInstaller);
+const legacyPath = path.join(dir, legacyInstaller);
 
 // Установщик NSIS (не uninstaller). Never accidentally sign a stale version.
-if (!fs.existsSync(primaryPath)) {
-  throw new Error(`Expected installer ${primaryInstaller} was not found; stale releases are never reused`);
+for (const name of [primaryInstaller, legacyInstaller]) {
+  if (!fs.existsSync(path.join(dir, name))) {
+    throw new Error(`Expected installer ${name} was not found; stale releases are never reused`);
+  }
+}
+const primarySha = crypto.createHash('sha256').update(fs.readFileSync(primaryPath)).digest('hex');
+const legacySha = crypto.createHash('sha256').update(fs.readFileSync(legacyPath)).digest('hex');
+if (primarySha !== legacySha) {
+  throw new Error('Legacy setup copy differs from the primary Windows installer');
 }
 
 function canonicalUpdatePayload(ver, url, checksum) {
@@ -61,14 +74,14 @@ for (const [key, name] of candidates) {
   };
 }
 
-const primary = describeAsset(primaryInstaller, 'windows-electron');
+const legacy = describeAsset(legacyInstaller, 'windows-legacy');
 const manifest = {
   version,
-  installer: primary.url,
-  installerUrl: primary.url,
-  assetName: primary.name,
-  sha256: primary.sha256,
-  signature: primary.signature,
+  installer: legacy.url,
+  installerUrl: legacy.url,
+  assetName: legacy.name,
+  sha256: legacy.sha256,
+  signature: legacy.signature,
   notes,
   assets,
 };

@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 const listeners = new Map();
 const ALLOWED_EVENTS = new Set([
   'terminal:line', 'install:progress', 'app:state', 'update:progress',
-  'catalog:updated', 'modio:device-login-code',
+  'catalog:updated', 'modio:device-login-code', 'games:sources-updated',
 ]);
 
 contextBridge.exposeInMainWorld('terminal', {

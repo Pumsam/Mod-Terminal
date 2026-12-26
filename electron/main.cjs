@@ -12,6 +12,36 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboar
 // The cap is far above normal usage (~45-60 MB) and keeps animations intact.
 try { app.commandLine.appendSwitch('js-flags', '--max-old-space-size=128'); } catch (_) { /* sidecar shim */ }
 
+// Linux reliability:
+//  - basic password store lets Electron safeStorage work without GNOME Keyring /
+//    KWallet (otherwise secret writes fail on minimal desktops).
+//  - Chromium's SUID chrome-sandbox cannot work inside an AppImage (SquashFS is
+//    mounted nosuid) or as root. In those cases use the user-namespace sandbox
+//    fallback so the app starts instead of aborting with a sandbox error.
+//  - limited /dev/shm is common in containers and causes renderer crashes.
+if (process.platform === 'linux') {
+  try {
+    app.commandLine.appendSwitch('password-store', 'basic');
+    app.commandLine.appendSwitch('disable-dev-shm-usage');
+    const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+    // Inside an AppImage, SquashFS is mounted nosuid: the SUID chrome-sandbox
+    // helper can never work there, and Chromium aborts when it finds a 4755
+    // helper it cannot use (the classic "SUID sandbox helper not configured
+    // correctly" startup crash). Use Chromium's no-sandbox mode for AppImage;
+    // .deb installs keep the 4755 helper and the full sandbox.
+    const inAppImage = !!(process.env.APPIMAGE || process.env.APPDIR);
+    const helper = path.join(path.dirname(process.execPath), 'chrome-sandbox');
+    let suidOk = false;
+    if (!isRoot && !inAppImage) {
+      try {
+        const st = fs.statSync(helper);
+        suidOk = (st.mode & 0o4000) !== 0 && st.uid === 0;
+      } catch (_) { suidOk = false; }
+    }
+    if (!suidOk) app.commandLine.appendSwitch('no-sandbox');
+  } catch (_) { /* best effort */ }
+}
+
 
 const store = require('./store.cjs');
 const net = require('./net.cjs');
@@ -459,6 +489,10 @@ function trustedInstallerUrl(version, installerUrl) {
   return trustedUpdateAssetNames(latest).some((name) => url === base + name);
 }
 
+function runningAppImagePath() {
+  return String(process.env.APPIMAGE || '');
+}
+
 // Detect the running OS *and* the package format this copy came from so the
 // updater downloads the right artifact instead of always grabbing the Windows .exe.
 function detectUpdatePlatform() {
@@ -475,6 +509,9 @@ function detectUpdatePlatform() {
     // .deb installs register their files with dpkg; AppImage builds do not.
     try {
       if (fs.existsSync('/var/lib/dpkg/info/mod-terminal.list')) return 'linux-deb';
+    } catch (_) { /* ignore */ }
+    try {
+      if (fs.existsSync('/usr/bin/mod-terminal') && !process.env.APPIMAGE && !process.env.APPDIR) return 'linux-deb';
     } catch (_) { /* ignore */ }
     return 'linux-appimage';
   }
@@ -830,10 +867,13 @@ function progress(key, phase, percent, detail = '') {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    minWidth: 900,
-    minHeight: 600,
+    // Open large and maximized: the mod grid is the main screen, not a 1280x800
+    // window lost in the corner of a Full HD / 2K / 4K desktop.
+    width: 1440,
+    height: 900,
+    minWidth: 960,
+    minHeight: 620,
+    show: false,
     backgroundColor: '#0a0c0b',
     title: 'Mod Terminal',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
@@ -868,6 +908,19 @@ function createWindow() {
   mainWindow.webContents.on('will-attach-webview', (event) => event.preventDefault());
   mainWindow.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   mainWindow.webContents.session.setPermissionCheckHandler(() => false);
+
+  // F11 toggles real fullscreen; the window itself starts maximized.
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input && input.type === 'keyDown' && input.key === 'F11') {
+      event.preventDefault();
+      try { mainWindow.setFullScreen(!mainWindow.isFullScreen()); } catch (_) { /* ignore */ }
+    }
+  });
+  mainWindow.once('ready-to-show', () => {
+    if (!mainWindow) return;
+    try { mainWindow.maximize(); } catch (_) { /* ignore */ }
+    try { mainWindow.show(); } catch (_) { /* ignore */ }
+  });
 
   const devUrl = process.env.VITE_DEV_SERVER_URL;
   if (devUrl) mainWindow.loadURL(devUrl);
@@ -913,8 +966,8 @@ function publicConfig() {
     language: store.get('language') || 'en',
     fontPreset: FONT_PRESET_IDS.has(store.get('fontPreset')) ? store.get('fontPreset') : 'terminal',
     motion: MOTION_IDS.has(store.get('motion')) ? store.get('motion') : 'full',
-    railWidth: Math.max(84, Math.min(300, Math.round(Number(store.get('railWidth')) || 84))),
-    heroHeight: Math.max(220, Math.min(620, Math.round(Number(store.get('heroHeight')) || 356))),
+    railWidth: Math.max(96, Math.min(280, Math.round(Number(store.get('railWidth')) || 96))),
+    heroHeight: Math.max(112, Math.min(240, Math.round(Number(store.get('heroHeight')) || 144))),
     games,
     activeGame: active.id || '',
     activeGameName: active.name || '',
@@ -1563,6 +1616,155 @@ function registerModioHandlers() {
   handle('modio:unsubscribe', async (_e, modId) => setSubscribed(modId, false));
 }
 
+// --- games picker: instant list, background live refresh --------------------
+// The library screen must open instantly even on a slow/offline network. We
+// return the offline catalog + user's games right away and fetch Thunderstore
+// and mod.io games in parallel in the background, then push an update event.
+const GAMES_CACHE_TTL = 24 * 60 * 60 * 1000;
+const GAMES_CACHE_REFRESH_AFTER = 6 * 60 * 60 * 1000;
+let gamesSourcesCache = null;
+let gamesSourcesCacheAt = 0;
+let gamesSourcesPromise = null;
+
+function gamesSourcesCacheFile() {
+  return path.join(app.getPath('userData'), 'games-sources-cache.json');
+}
+
+function readGamesSourcesCache() {
+  if (gamesSourcesCache) return gamesSourcesCache;
+  try {
+    const raw = JSON.parse(fs.readFileSync(gamesSourcesCacheFile(), 'utf8'));
+    const at = Number(raw && raw.at) || 0;
+    if (raw && Array.isArray(raw.items) && raw.items.length && Date.now() - at < GAMES_CACHE_TTL) {
+      gamesSourcesCache = raw.items;
+      gamesSourcesCacheAt = at;
+      return gamesSourcesCache;
+    }
+  } catch (_) { /* no cache yet */ }
+  return null;
+}
+
+function fastGamesSources() {
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const out = [];
+  const seen = new Set();
+  const push = (entry) => {
+    const key = norm(entry.name) || norm(entry.tsCommunity) || String(entry.modioGameId || '');
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    out.push(entry);
+  };
+  for (const c of OFFLINE_GAMES) {
+    push({ id: c.identifier, name: c.name, tsCommunity: c.identifier, modioGameId: '', icon: c.icon });
+  }
+  for (const g of store.get('games') || []) {
+    const id = g.tsCommunity || (g.modioGameId ? 'mio-' + g.modioGameId : g.id);
+    if (!id) continue;
+    push({ id, name: g.name, tsCommunity: g.tsCommunity || '', modioGameId: g.modioGameId || '', icon: g.icon || '' });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function gamesWithTimeout(promise, ms) {
+  return new Promise((resolve) => {
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, ms);
+    Promise.resolve(promise).then(
+      (v) => { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
+      () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } },
+    );
+  });
+}
+
+async function computeGamesSources() {
+  if (gamesSourcesPromise) return gamesSourcesPromise;
+  gamesSourcesPromise = (async () => {
+    const key = String(store.get('apiKey') || '').trim();
+    const [tsRaw, mioRaw] = await Promise.all([
+      gamesWithTimeout(catalog.getThunderstoreCommunities(), 12000),
+      key ? gamesWithTimeout(catalog.getModioGames(key), 9000) : Promise.resolve(null),
+    ]);
+    const liveTs = Array.isArray(tsRaw) && tsRaw.length > 0;
+    const ts = liveTs ? tsRaw : OFFLINE_GAMES.slice();
+    const mio = Array.isArray(mioRaw) ? mioRaw : [];
+    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const remaining = new Map();
+    for (const g of mio) {
+      const n = norm(g.name);
+      if (n && !remaining.has(n)) remaining.set(n, g);
+    }
+    const merged = ts.map((c) => {
+      const n = norm(c.name);
+      const m = remaining.get(n) || null;
+      if (m) remaining.delete(n);
+      const banner = `https://ccdn.thunderstore.io/assets/${c.identifier}/${c.identifier}-bg-1920x620.webp`;
+      const mioIcon = String((m && m.icon) || '').replace('crop_320x180', 'crop_1280x720');
+      return { id: c.identifier, name: c.name, tsCommunity: c.identifier, modioGameId: m ? m.id : '', icon: mioIcon || banner };
+    });
+    // Второй проход: названия на источниках часто чуть отличаются («Lethal Company» / «Lethal Company VR»).
+    for (const entry of merged) {
+      if (entry.modioGameId) continue;
+      const n = norm(entry.name) || norm(entry.tsCommunity);
+      if (n.length < 5) continue;
+      let bestKey = '';
+      let bestScore = 0;
+      for (const [mn] of remaining) {
+        let score = 0;
+        if (mn === n) score = 100;
+        else if (mn.startsWith(n) || n.startsWith(mn)) score = Math.min(mn.length, n.length);
+        if (score > bestScore) { bestScore = score; bestKey = mn; }
+      }
+      if (bestKey && bestScore >= 5) {
+        const g = remaining.get(bestKey);
+        remaining.delete(bestKey);
+        entry.modioGameId = g.id;
+        entry.icon = entry.icon || g.icon;
+      }
+    }
+    for (const m of remaining.values()) merged.push({ id: 'mio-' + m.id, name: m.name, tsCommunity: '', modioGameId: m.id, icon: m.icon });
+
+    const current = store.get('games') || [];
+    // Добавленные игры не должны пропадать из списка даже при полном офлайне.
+    const knownIds = new Set(merged.map((g) => g.id));
+    for (const g of current) {
+      const id = g.tsCommunity || (g.modioGameId ? 'mio-' + g.modioGameId : '');
+      if (id && !knownIds.has(id)) {
+        merged.push({ id, name: g.name, tsCommunity: g.tsCommunity || '', modioGameId: g.modioGameId || '', icon: g.icon || '' });
+        knownIds.add(id);
+      }
+    }
+
+    // Восстанавливаем иконки уже добавленных игр, если они были когда-то пустыми.
+    const byId = new Map(mio.map((g) => [String(g.id), g]));
+    const byName = new Map(mio.map((g) => [norm(g.name), g]));
+    const byTs = new Map(merged.filter((g) => g.tsCommunity).map((g) => [g.tsCommunity, g]));
+    for (const g of current) {
+      if (g.icon) continue;
+      const m = (g.modioGameId && byId.get(String(g.modioGameId))) || byName.get(norm(g.name));
+      const tsG = g.tsCommunity && byTs.get(g.tsCommunity);
+      const icon = (m && m.icon) || (tsG && tsG.icon);
+      if (icon) store.updateGame(g.id, { icon });
+    }
+    const result = merged.sort((a, b) => a.name.localeCompare(b.name));
+    if (liveTs || mio.length) {
+      gamesSourcesCache = result;
+      gamesSourcesCacheAt = Date.now();
+      try {
+        fs.mkdirSync(path.dirname(gamesSourcesCacheFile()), { recursive: true });
+        fs.writeFileSync(gamesSourcesCacheFile(), JSON.stringify({ at: gamesSourcesCacheAt, items: result }));
+      } catch (_) { /* cache is best-effort */ }
+    }
+    return result;
+  })().finally(() => { gamesSourcesPromise = null; });
+  return gamesSourcesPromise;
+}
+
+function kickGamesSourcesRefresh() {
+  computeGamesSources().then((list) => {
+    if (Array.isArray(list) && list.length) send('games:sources-updated', list);
+  }).catch(() => {});
+}
+
 function registerHandlers() {
   registerModioHandlers();
 
@@ -1681,15 +1883,24 @@ function registerHandlers() {
       const installStep = ext === '.deb'
         ? [
             'rc=1',
-            `if command -v pkexec >/dev/null 2>&1; then pkexec dpkg -i ${qFile}; rc=$?`,
-            `elif command -v sudo >/dev/null 2>&1; then sudo -n dpkg -i ${qFile}; rc=$?`,
-            `else xdg-open ${qFile} >/dev/null 2>&1; rc=$?; fi`,
+            `if command -v pkexec >/dev/null 2>&1; then pkexec dpkg -i ${qFile}; rc=$?; fi`,
+            `if [ "$rc" -ne 0 ] && command -v sudo >/dev/null 2>&1; then sudo -n dpkg -i ${qFile}; rc=$?; fi`,
+            `if [ "$rc" -ne 0 ] && command -v xdg-open >/dev/null 2>&1; then xdg-open ${qFile} >/dev/null 2>&1; rc=$?; fi`,
             `[ "$rc" -eq 0 ] || rm -f ${qFlag}`,
+            'exit 0',
           ].join('; ')
         : [
             `chmod +x ${qFile}`,
-            `nohup ${qFile} --updated >/dev/null 2>&1 &`,
-          ].join('; ');
+            `target=${escapedSh(runningAppImagePath())}`,
+            'if [ -n "$target" ] && [ -f "$target" ] && [ -w "$target" ] && [ -w "$(dirname "$target")" ]; then',
+            `  cp -f ${qFile} "$target" 2>/dev/null || target=${qFile}`,
+            '  chmod +x "$target" 2>/dev/null || true',
+            'else',
+            `  target=${qFile}`,
+            'fi',
+            'nohup "$target" --updated >/dev/null 2>&1 &',
+            'exit 0',
+          ].join('\n');
       const script = `${waitExit}; ${installStep}`;
       helper = spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' });
     }
@@ -1744,11 +1955,11 @@ function registerHandlers() {
     if (has('motion')) rest.motion = MOTION_IDS.has(patch.motion) ? patch.motion : 'full';
     if (has('railWidth')) {
       const n = Number(patch.railWidth);
-      rest.railWidth = Number.isFinite(n) ? Math.max(84, Math.min(300, Math.round(n))) : 84;
+      rest.railWidth = Number.isFinite(n) ? Math.max(96, Math.min(280, Math.round(n))) : 96;
     }
     if (has('heroHeight')) {
       const n = Number(patch.heroHeight);
-      rest.heroHeight = Number.isFinite(n) ? Math.max(220, Math.min(620, Math.round(n))) : 356;
+      rest.heroHeight = Number.isFinite(n) ? Math.max(112, Math.min(240, Math.round(n))) : 144;
     }
     if (has('lastView')) rest.lastView = ['library', 'feed', 'installed'].includes(patch.lastView) ? patch.lastView : 'feed';
     if (has('notifyNew')) rest.notifyNew = patch.notifyNew === true;
@@ -1785,82 +1996,13 @@ function registerHandlers() {
   });
 
   handle('games:sources', async () => {
-    const key = String(store.get('apiKey') || '').trim();
-    // Ни один источник не должен блокировать экран игр бесконечно (особенно на
-    // Linux при медленном/недоступном CDN): жёсткий таймаут + встроенный список.
-    const withTimeout = (promise, ms) => new Promise((resolve) => {
-      let done = false;
-      const timer = setTimeout(() => { if (!done) { done = true; resolve(null); } }, ms);
-      Promise.resolve(promise).then(
-        (v) => { if (!done) { done = true; clearTimeout(timer); resolve(v); } },
-        () => { if (!done) { done = true; clearTimeout(timer); resolve(null); } },
-      );
-    });
-    let ts = await withTimeout(catalog.getThunderstoreCommunities(), 10000);
-    if (!Array.isArray(ts) || !ts.length) ts = OFFLINE_GAMES.slice();
-    let mio = [];
-    if (key) {
-      mio = (await withTimeout(catalog.getModioGames(key), 8000)) || [];
+    const cached = readGamesSourcesCache();
+    if (cached) {
+      if (Date.now() - gamesSourcesCacheAt > GAMES_CACHE_REFRESH_AFTER) kickGamesSourcesRefresh();
+      return cached;
     }
-    const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const remaining = new Map();
-    for (const g of mio) {
-      const n = norm(g.name);
-      if (n && !remaining.has(n)) remaining.set(n, g);
-    }
-    const merged = ts.map((c) => {
-      const n = norm(c.name);
-      const m = remaining.get(n) || null;
-      if (m) remaining.delete(n);
-      const banner = `https://ccdn.thunderstore.io/assets/${c.identifier}/${c.identifier}-bg-1920x620.webp`;
-      const mioIcon = String((m && m.icon) || '').replace('crop_320x180', 'crop_1280x720');
-      return { id: c.identifier, name: c.name, tsCommunity: c.identifier, modioGameId: m ? m.id : '', icon: mioIcon || banner };
-    });
-    // Второй проход: названия на источниках часто чуть отличаются («Lethal Company» / «Lethal Company VR»).
-    for (const entry of merged) {
-      if (entry.modioGameId) continue;
-      const n = norm(entry.name) || norm(entry.tsCommunity);
-      if (n.length < 5) continue;
-      let bestKey = '';
-      let bestScore = 0;
-      for (const [mn, g] of remaining) {
-        let score = 0;
-        if (mn === n) score = 100;
-        else if (mn.startsWith(n) || n.startsWith(mn)) score = Math.min(mn.length, n.length);
-        if (score > bestScore) { bestScore = score; bestKey = mn; }
-      }
-      if (bestKey && bestScore >= 5) {
-        const g = remaining.get(bestKey);
-        remaining.delete(bestKey);
-        entry.modioGameId = g.id;
-        entry.icon = entry.icon || g.icon;
-      }
-    }
-    for (const m of remaining.values()) merged.push({ id: 'mio-' + m.id, name: m.name, tsCommunity: '', modioGameId: m.id, icon: m.icon });
-
-    const current = store.get('games') || [];
-    // Добавленные игры не должны пропадать из списка даже при полном офлайне.
-    const knownIds = new Set(merged.map((g) => g.id));
-    for (const g of current) {
-      const id = g.tsCommunity || (g.modioGameId ? 'mio-' + g.modioGameId : '');
-      if (id && !knownIds.has(id)) {
-        merged.push({ id, name: g.name, tsCommunity: g.tsCommunity || '', modioGameId: g.modioGameId || '', icon: g.icon || '' });
-        knownIds.add(id);
-      }
-    }
-
-    // Восстанавливаем иконки уже добавленных игр, если они были когда-то пустыми.
-    const byId = new Map(mio.map((g) => [String(g.id), g]));
-    const byName = new Map(mio.map((g) => [norm(g.name), g]));
-    const byTs = new Map(merged.filter((g) => g.tsCommunity).map((g) => [g.tsCommunity, g]));
-    for (const g of current) {
-      if (g.icon) continue;
-      const m = (g.modioGameId && byId.get(String(g.modioGameId))) || byName.get(norm(g.name));
-      const ts = g.tsCommunity && byTs.get(g.tsCommunity);
-      const icon = (m && m.icon) || (ts && ts.icon);
-      if (icon) store.updateGame(g.id, { icon });
-    }
-    return merged.sort((a, b) => a.name.localeCompare(b.name));
+    kickGamesSourcesRefresh();
+    return fastGamesSources();
   });
 
   handle('games:add', (_e, entry) => {
@@ -1964,6 +2106,40 @@ function registerHandlers() {
     const root = gameFolder();
     const game = store.activeGame() || {};
     if (!root) return { ok: false, error: tr('Game folder is not set', 'Папка игры не выбрана') };
+    // On Linux the game is a Windows executable running under Steam/Proton,
+    // so spawning BONELAB.exe directly fails with ENOEXEC. Launch via Steam.
+    if (process.platform === 'linux') {
+      const appId = store.steamAppIdForFolder(root) || (game.id === 'bonelab' ? '1337660' : '');
+      const home = require('os').homedir();
+      const candidates = appId ? [
+        ['steam', ['-applaunch', appId]],
+        ['flatpak', ['run', 'com.valvesoftware.Steam', '-applaunch', appId]],
+        [path.join(home, '.steam', 'steam', 'steam.sh'), ['-applaunch', appId]],
+        [path.join(home, '.local', 'share', 'Steam', 'steam.sh'), ['-applaunch', appId]],
+      ] : [];
+      let outcome = false;
+      for (const [cmd, args] of candidates) {
+        outcome = await new Promise((resolve) => {
+          const child = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+          let settled = false;
+          child.once('error', (e) => {
+            if (!settled) { settled = true; resolve(e && e.code === 'ENOENT' ? false : (e && e.message) || false); }
+          });
+          child.once('spawn', () => { if (!settled) { settled = true; child.unref(); resolve(true); } });
+        });
+        if (outcome === true) break;
+      }
+      if (outcome === true) {
+        line(`${tr('LAUNCH', 'ЗАПУСК')}  Steam -applaunch ${appId}`, 'good');
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: typeof outcome === 'string'
+          ? outcome
+          : tr('Steam not found - launch the game from Steam instead', 'Steam не найден — запусти игру через Steam'),
+      };
+    }
     let exe = '';
     try {
       const names = [game.name, game.tsCommunity, game.id].filter(Boolean).map((n) => String(n).replace(/\s+/g, ''));
@@ -2197,9 +2373,16 @@ function registerHandlers() {
     const game = store.activeGame() || {};
     const candidates = [];
     if (game.id === 'bonelab') candidates.push(store.defaultAssetModsFolder());
+    // On Linux, mod.io content for Steam games lives inside Proton prefixes.
+    if (process.platform === 'linux') {
+      const proton = store.detectProtonAssetFolder([game.name, game.tsCommunity, game.id].filter(Boolean));
+      if (proton) candidates.push(proton);
+    }
     // Эвристика для других игр: ищем папку с подходящим названием в LocalLow.
     try {
-      const root = path.join(app.getPath('appData'), '..', 'LocalLow');
+      const root = process.platform === 'linux'
+        ? path.join(require('os').homedir(), '.local', 'share')
+        : path.join(app.getPath('appData'), '..', 'LocalLow');
       const wanted = [game.name, game.tsCommunity].filter(Boolean).map((n) => String(n).toLowerCase().replace(/[^a-z0-9]/g, ''));
       for (const company of fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())) {
         for (const sub of fs.readdirSync(path.join(root, company.name), { withFileTypes: true }).filter((d) => d.isDirectory())) {

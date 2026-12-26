@@ -1,3 +1,31 @@
+## 1.3.6 — comfortable interface, real Linux Electron builds, updates fixed for every old version
+
+### English
+- **Fixed a startup crash in 1.3.5:** with mod.io connected, the renderer referenced an undefined `store` object and the window stayed empty. Subscriptions are now resolved from the app config.
+- **Comfortable, readable interface:** labels are 12–15 px instead of 7–10 px, buttons are 34–48 px tall, and mod cards have larger titles, two-line descriptions and readable tags.
+- **Compact top, mods first:** the banner is now a 144 px game header (drag to resize 112–240 px), the toolbar is one row (search + sort + sources), and the mod grid starts at ~340 px instead of ~500 px — so the catalogue gets the screen. Saved 84 px rails / huge banners are migrated once automatically.
+- **Window opens maximized:** the app fills the desktop on any Full HD/2K/4K monitor; **F11** toggles true fullscreen.
+- **Instant Games screen:** the game picker returns the offline catalogue immediately and refreshes Thunderstore + mod.io in parallel in the background (cached for 24 h), instead of blocking on 10 s + 8 s network timeouts.
+- **Linux is now a real Electron app:** `.deb` and `.AppImage` ship the full Electron runtime, `app.asar`, renderer and local fonts (previous Linux packages were broken Tauri-sidecar artifacts without the application UI). Both packages are built by `scripts/build-linux-packages.cjs` with a verified zstd SquashFS writer and a complete Debian control tree.
+- **Linux Steam/Proton integration:** automatic game folder detection in Steam libraries, Proton prefix LocalLow detection for mod.io content, automatic AppID lookup and launch via `steam -applaunch` instead of spawning a Windows `.exe`; `safeStorage` works on minimal desktops via Chromium's basic password store; AppImage uses Chromium's no-sandbox mode (SquashFS is `nosuid`), while `.deb` keeps the 4755 SUID sandbox helper; first-launch language from the system locale.
+- **In-app Update fixed for older versions:** the top-level `latest.json` fields use the legacy-trusted `Mod-Terminal-Setup-1.3.6.exe` URL with a valid Ed25519 signature and matching SHA-256, while `assets` cover Windows Electron, Linux `.deb` and Linux AppImage. Clients 1.3.1–1.3.5 update cleanly (1.3.0 used a different signing key and requires manual installation).
+- **Linux updater hardened:** `.deb` tries `pkexec` → `sudo -n` → `xdg-open`; AppImage replaces the running `$APPIMAGE` in place when writable, with a fallback to launching the downloaded copy.
+- **GitHub fully refreshed:** new EN+RU README, changelog, security notes, verified release manifest, signatures and checksums for every artifact.
+
+### Русский
+- **Исправлено падение при запуске из 1.3.5:** при подключённом mod.io интерфейс обращался к несуществующему `store`, и окно оставалось пустым. Подписки теперь берутся из конфигурации приложения.
+- **Удобный и читаемый интерфейс:** подписи 12–15 px вместо 7–10 px, кнопки высотой 34–48 px, у карточек крупнее названия, описание в две строки и читаемые теги.
+- **Компактный верх — модам больше места:** баннер стал игровой шапкой высотой 144 px (тянется мышью в диапазоне 112–240 px), панель инструментов умещается в одну строку (поиск + сортировка + источники), а сетка модов начинается примерно с 340 px вместо ~500 px. Старые значения 84 px / огромный баннер один раз автоматически заменяются.
+- **Окно открывается развёрнутым:** приложение занимает весь экран на любом Full HD/2K/4K мониторе; **F11** включает настоящий полноэкранный режим.
+- **Мгновенный экран «Игры»:** список игр сразу отдаёт офлайн-каталог, а Thunderstore и mod.io обновляются параллельно в фоне (кэш на 24 ч), без ожидания таймаутов 10 с + 8 с.
+- **Linux — теперь полноценное Electron-приложение:** в `.deb` и `.AppImage` входят Electron, `app.asar`, интерфейс и локальные шрифты (прошлые Linux-пакеты были сломанной сборкой Tauri-sidecar без интерфейса). Оба пакета собираются скриптом `scripts/build-linux-packages.cjs` с проверенной записью zstd SquashFS и полным control-деревом Debian.
+- **Интеграция со Steam/Proton на Linux:** автоопределение папки игры в библиотеках Steam, поиск LocalLow внутри префикса Proton для модов mod.io, автоматический поиск AppID и запуск через `steam -applaunch` вместо прямого запуска Windows `.exe`; `safeStorage` работает и без keyring; AppImage использует режим no-sandbox Chromium (SquashFS смонтирован с `nosuid`), а `.deb` сохраняет SUID-помощник песочницы 4755; язык при первом запуске берётся из системной локали.
+- **Автообновление починено для старых версий:** верхнеуровневые поля `latest.json` используют доверенное старыми клиентами имя `Mod-Terminal-Setup-1.3.6.exe` с валидной подписью Ed25519 и SHA-256, а `assets` содержат подписанные пакеты для Windows Electron, Linux `.deb` и Linux AppImage. Клиенты 1.3.1–1.3.5 обновляются без ошибок (1.3.0 подписывался другим ключом, требуется ручная установка).
+- **Усилен обновлятор Linux:** `.deb` последовательно пробует `pkexec` → `sudo -n` → `xdg-open`; AppImage при возможности заменяет текущий `$APPIMAGE` на месте, иначе запускает скачанную копию.
+- **GitHub полностью обновлён:** новый README (EN+RU), список изменений, заметки по безопасности, проверенный манифест обновлений, подписи и контрольные суммы для каждого файла.
+
+---
+
 ## 1.3.5 - motion, memory, Linux polish and working self-update
 
 ### English

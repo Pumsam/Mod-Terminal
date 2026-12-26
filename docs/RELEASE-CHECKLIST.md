@@ -1,31 +1,43 @@
-# Mod Terminal 1.3.4 release checklist
+# MOD TERMINAL 1.3.6 release checklist
 
 ## Source and version
-- [ ] Working tree contains only intentional source changes; no secrets, logs, `node_modules`, generated release output, or private keys.
-- [ ] `package.json` and `package-lock.json` version are `1.3.4`.
-- [ ] `README`, `CHANGELOG`, installer metadata and update manifest say `1.3.4`.
-- [ ] No `1.4.0`, `1.3.0-beta`, incomplete release links, or obsolete claims remain in public release documentation.
-- [ ] Public repository `Pumsam/Mod-Terminal`, branch `main`, matching tag `v1.3.4`, contains exactly this source revision.
-- [ ] No GitHub release for an unfinished `1.4.0` is created; publish only this verified `1.3.4` release.
-- [ ] `build/`, `electron/`, `src/`, `scripts/`, `package.json`, `package-lock.json`, Vite config, licenses, icons, bundled resources and `app-dist` reproducibility requirements needed by the packaged app are covered. `app-dist` itself need not be committed if `npm run build` regenerates it.
+- [ ] Working tree contains only intentional source changes; no secrets, logs, `node_modules`, release binaries or private keys.
+- [ ] `package.json`, `package-lock.json`, `README.md`, `README.repo.md`, `CHANGELOG.md`, installer metadata and update manifest say `1.3.6`.
+- [ ] No unfinished `1.4.0` or broken download links remain in public docs.
+- [ ] Public repository `Pumsam/Mod-Terminal`, branch `main`, matching tag `v1.3.6`, contains this source revision.
 
-## Checks
-- [ ] `npm ci`
-- [ ] `npm test`
-- [ ] `npm run build`
-- [ ] `node --check electron/main.cjs`, `electron/preload.cjs`, `electron/store.cjs`, `electron/installer.cjs`, `electron/net.cjs`, `electron/catalog.cjs`, `electron/modio.cjs`, `electron/modio-device.cjs`, `scripts/*.cjs` (at least changed scripts).
-- [ ] `npm audit`; run `npm audit --omit=dev`; record remaining advisories honestly; do not silently claim zero risk. `adm-zip` must be `0.6.1`; app ships no known `adm-zip` advisory. Investigate/fix other reachable production vulnerabilities; separately document dev-only tooling advisories with reasoning if any remain.
-- [ ] Regression tests: archive traversal/duplicate/symlink/resource limits; invalid archive leaves old files untouched; partial bad member cannot replace old version; extraction output stays inside game/asset roots; disabled files; update/replace; install + unsubscribe; already-subscribed races; expired OAuth read-only fallback; secrets at rest; no secrets returned; no plaintext fallback; per-user DPAPI; no automatic translation; IPC sender + frame + URL; CSP; sandbox; navigation; renderer window denial; external URL; minimal IPC; update signature/tampering; checksum; URL pinning; version comparison; source matching.
-- [ ] Build Windows NSIS `x64`, `Mod-Terminal-Setup-1.3.4.exe`, with no embedded API key/personal data.
-- [ ] Inspect packaged app: sandbox/CSP/navigation/IPC active in packaged build; app version is `1.3.4`; production renderer loads local assets; no `VITE_DEV_SERVER_URL`; no test secrets.
-- [ ] Smoke test clean per-user install/start; catalog; install/update/disable/enable/remove; mod.io read-only; Device Login; subscribe/unsubscribe; installed unsubscribe; profiles; translation only after explicit click; settings persistence; logout; update check; offline errors; uninstall preserves user data.
-- [ ] `sha256sum` / PowerShell `Get-FileHash` artifact checksum; record `SHA256SUMS`.
-- [ ] Generate `release/latest.json` for version `1.3.4`, exact artifact name `Mod-Terminal-Setup-1.3.4.exe`, version-pinned `https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.4/...`, required SHA-256.
-- [ ] Sign `latest.json` with `MOD_TERMINAL_UPDATE_PRIVATE_KEY_FILE`; `MOD_TERMINAL_REQUIRE_SIGNED_UPDATE=1`; verify Ed25519 against embedded public key; verify canonical payload `version`, `installerUrl`, `sha256`. Keep private key outside repo, logs, notes and releases.
-- [ ] Verify update manifest cannot be tampered; checksum cannot be omitted; renderer cannot override URL/checksum; trusted source + redirects + version + signature are enforced.
-- [ ] **OS code signing separately:** provision a trusted Windows Authenticode certificate (`CSC_LINK`, `CSC_KEY_PASSWORD`, `CSC_NAME`, or `WIN_CSC_*`) and rebuild; verify `Get-AuthenticodeSignature` returns `Valid`, expected publisher, trusted chain, timestamp; verify SmartScreen posture. Without this, do not claim Authenticode or full Windows publisher trust. App-level Ed25519 + SHA-256 + trusted source is not a substitute.
-- [ ] Publish GitHub Release matching `package.json` version, non-draft, non-prerelease, matching source tag, installer, `latest.json`, checksums, verification report, release notes; attach no private keys or secrets.
-- [ ] Fetch back release assets; verify SHA-256; verify `latest.json` signature; verify `latest.json` URL points to this release; verify installer hash equals `latest.json`; verify source tag tree equals published source; verify `latest.json` on `main` matches release manifest; verify GitHub release is public.
-- [ ] Check latest release + update check from an older per-user install; verify update downloads only trusted artifact; verify SHA-256/signature; verify successful update restart; verify no update is offered for `1.3.4` once installed; verify renderer cannot invoke arbitrary update URL.
-- [ ] Re-run `git status`, `git diff --check`, full tests after release; verify no generated output or secret leaked in Git history for this release commit.
-- [ ] Final honesty check: claim only checks actually run; list missing external certificate, unavailable hardware testing, remaining advisories, and any checklist item not completed. Do not call it “perfectly safe”; claim version `1.3.4`, tested scope, and verified artifacts.
+## Code checks
+- [ ] `npm test` — 22 regression suites pass (archive safety, installer, net retry, mod.io key/login/subscriptions, settings, secret storage, renderer security, cross-platform updater, legacy update compatibility, locales).
+- [ ] `npm run build`; `node --check` for `electron/*.cjs` and changed `scripts/*.cjs`.
+- [ ] `npm audit --omit=dev`; `adm-zip` is `0.6.1`.
+
+## Windows build
+- [ ] `npx electron-builder --win --x64 --publish never` produces `release/MOD-Terminal-1.3.6-Windows.exe` (NSIS, x64, no embedded API key or personal data).
+- [ ] Copy it to `release/Mod-Terminal-Setup-1.3.6.exe` — byte-identical, the legacy name trusted by clients 1.3.1–1.3.4.
+- [ ] Smoke test: app opens maximized, F11 toggles fullscreen, catalogue loads, Games screen opens instantly, settings/Detail/tray work, no renderer errors in DevTools.
+
+## Linux build (real Electron packages)
+- [ ] `npx electron-builder --linux dir --x64 --publish never` produces `release/linux-unpacked` with `mod-terminal`, `resources/app.asar`, `resources.pak`, locales.
+- [ ] `node scripts/build-linux-packages.cjs --runtime <type-2 appimage runtime x86_64>` produces:
+  - `release/MOD-Terminal-1.3.6-Linux.deb` — `usr/lib/mod-terminal/` Electron app, `usr/bin/mod-terminal` wrapper, `.desktop`, 256×256 icon, `chrome-sandbox` mode 4755, valid control/md5sums.
+  - `release/MOD-Terminal-1.3.6-Linux.AppImage` — standard type-2 runtime + zstd SquashFS with `AppRun`, `.desktop`, icon and the full Electron app.
+- [ ] Validation: parse the AppImage SquashFS with an independent reader (`PySquashfsImage`), confirm `resources/app.asar` and the Electron binary hashes equal `release/linux-unpacked`; parse the `.deb` with `ar` + `tarfile`, confirm control fields, md5sums and file modes.
+- [ ] No Linux-specific private test machine is available in this environment; the packages are verified structurally and byte-for-byte against the unpacked build. Report this honestly.
+
+## Manifest and signatures
+- [ ] `MOD_TERMINAL_REQUIRE_SIGNED_UPDATE=1 MOD_TERMINAL_UPDATE_PRIVATE_KEY_FILE=<outside repo> node scripts/make-update-manifest.cjs "<notes>"`.
+- [ ] `release/latest.json`: top-level `version`, `installerUrl`, `sha256`, `signature` use `Mod-Terminal-Setup-1.3.6.exe`; `assets` contain signed `windows-electron`, `linux-deb`, `linux-appimage`.
+- [ ] `node scripts/prepare-release-assets.cjs` fills `release/publish/` with the 5 payloads, their `.sig`, `SHA256SUMS(.sig)` and `VERIFICATION.md(.sig)`, and updates root `latest.json` + `latest.json.sig`.
+- [ ] `node scripts/verify-release-signatures.cjs ...` reports `OK` for every artifact.
+- [ ] `npm test` passes again with the 1.3.6 `latest.json` in place.
+
+## GitHub release
+- [ ] Commit source + docs + root `latest.json`, `latest.json.sig`, `SHA256SUMS`, `SHA256SUMS.sig`, `VERIFICATION.md`, `VERIFICATION.md.sig`; push `main`; tag `v1.3.6` and push the tag.
+- [ ] Create non-draft, non-prerelease release `v1.3.6` with EN+RU notes and upload everything in `release/publish/` (plus `latest.yml` if present).
+- [ ] Verify remote assets: names, sizes, SHA-256 digests, raw `main/latest.json` == release `latest.json`, release is public and marked Latest.
+- [ ] Update repository description/topics and confirm README/SECURITY/CHANGELOG render on GitHub.
+
+## Honest limits
+- App-level Ed25519 + SHA-256 + pinned GitHub URLs are verified; Windows Authenticode / SmartScreen publisher trust is not available without a trusted certificate.
+- Linux binaries are cross-built from the official Electron distribution and packaged on Windows; a live Linux desktop smoke test was not possible in this environment.
+- Client 1.3.0 used a different Ed25519 key; there is no private key for it, so 1.3.0 requires manual installation of 1.3.6.

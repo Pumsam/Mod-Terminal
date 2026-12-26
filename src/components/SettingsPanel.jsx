@@ -388,15 +388,15 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
             <Field label={t('settings.layoutHint')}>
               <div className="layout-sliders">
                 <label className="layout-slider">
-                  <span>{t('settings.railWidth')} <b>{c.railWidth || 84}px</b></span>
-                  <input type="range" min="84" max="300" value={c.railWidth || 84} onChange={(e) => onChange({ railWidth: Number(e.target.value) })} />
+                  <span>{t('settings.railWidth')} <b>{c.railWidth || 96}px</b></span>
+                  <input type="range" min="96" max="280" value={c.railWidth || 96} onChange={(e) => onChange({ railWidth: Number(e.target.value) })} />
                 </label>
                 <label className="layout-slider">
-                  <span>{t('settings.heroHeight')} <b>{c.heroHeight || 356}px</b></span>
-                  <input type="range" min="220" max="620" value={c.heroHeight || 356} onChange={(e) => onChange({ heroHeight: Number(e.target.value) })} />
+                  <span>{t('settings.heroHeight')} <b>{c.heroHeight || 144}px</b></span>
+                  <input type="range" min="112" max="240" value={c.heroHeight || 144} onChange={(e) => onChange({ heroHeight: Number(e.target.value) })} />
                 </label>
               </div>
-              <button className="btn-ghost layout-reset" onClick={() => onChange({ railWidth: 84, heroHeight: 356 })}>
+              <button className="btn-ghost layout-reset" onClick={() => onChange({ railWidth: 96, heroHeight: 144 })}>
                 <Icon name="refresh" size={15} />{t('common.reset')}
               </button>
             </Field>

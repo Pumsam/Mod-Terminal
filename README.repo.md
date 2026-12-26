@@ -12,7 +12,7 @@
 
 ### Как начать за 3 шага
 
-1. Скачай **`MOD-Terminal-1.3.5-Windows.exe`** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5) (для Linux — `MOD-Terminal-1.3.5-Linux.AppImage` или `.deb`).
+1. Скачай **`MOD-Terminal-1.3.6-Windows.exe`** из [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.6) (для Linux — `MOD-Terminal-1.3.6-Linux.AppImage` или `.deb`, полноценный Electron).
 2. Запусти установщик, выбери язык и папку — дальше он сделает всё сам. Ярлык появится на рабочем столе.
 3. Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери свою игру, найди мод и нажми **«Установить»**.
 
@@ -20,8 +20,10 @@
 
 ### Что умеет
 
+- Удобный интерфейс: читаемые шрифты 12–15 px, компактная игровая шапка 144 px (тянется мышью), панель инструментов в одну строку — моды занимают почти весь экран. Окно открывается развёрнутым, **F11** — полный экран.
+- Экран «Игры» открывается мгновенно: офлайн-список показывается сразу, а Thunderstore и mod.io догружаются в фоне.
 - Единый каталог Thunderstore + mod.io: поиск, фильтры, теги, скриншоты, версии, обновления модов.
-- Установка в один клик: DLL и зависимости попадают в нужные папки, внутриигровой контент — в LocalLow.
+- Установка в один клик: DLL и зависимости попадают в нужные папки, внутриигровой контент — в LocalLow (в Linux — включая префикс Proton).
 - Быстрые игры: до 15 игр в ленте, крестиком можно убрать любую игру из списка.
 - Профили, запуск игры, проверка обновлений самих модов и менеджера.
 - 13 языков интерфейса. Перевод описания мода — только по кнопке, автоматически ничего не отправляется.
@@ -43,7 +45,7 @@
 2. Появится **большой код** — он также копируется кнопкой. Открой [mod.io/connect](https://mod.io/connect) и введи код **в течение 2 минут**.
 3. Если сайт пишет *«Failed to connect device»* или *«too many requests»* — это ограничение mod.io после частых попыток. Подожди 2–5 минут и нажми «Войти» снова.
 
-Ключ и токен хранятся только на твоём ПК, зашифрованными через Windows DPAPI. Приложению они нужны только для запросов к mod.io; телеметрии нет.
+Ключ и токен хранятся только на твоём ПК, зашифрованными через `safeStorage` (Windows DPAPI; на Linux — keyring или basic password store). Приложению они нужны только для запросов к mod.io; телеметрии нет.
 
 ### Если что-то не работает
 
@@ -56,7 +58,7 @@
 
 ### Безопасность коротко
 
-- Секреты зашифрованы DPAPI; в конфиге и в интерфейсе они не показываются.
+- Секреты зашифрованы через `safeStorage` (Windows DPAPI; на Linux — keyring или базовый password store); в конфиге и в интерфейсе они не показываются.
 - Обновления проверяются подписью Ed25519, HTTPS-ссылкой на этот репозиторий и SHA-256.
 - Архивы модов проверяются перед распаковкой: выход за папку, symlink, дубликаты, zip-бомбы.
 - Никакой телеметрии и скрытой отправки данных. Перевод описания — только по твоей кнопке.
@@ -72,7 +74,7 @@
 
 ### Get started in 3 steps
 
-1. Download **`MOD-Terminal-1.3.5-Windows.exe`** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.5) (Linux: `MOD-Terminal-1.3.5-Linux.AppImage` or `.deb`).
+1. Download **`MOD-Terminal-1.3.6-Windows.exe`** from [Releases](https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.6) (Linux: `MOD-Terminal-1.3.6-Linux.AppImage` or `.deb`, full Electron build).
 2. Run the installer, pick a language and a folder. A desktop shortcut appears.
 3. Open **MOD TERMINAL**, choose your game in the **Games** tab, find a mod and press **Install**.
 
@@ -97,7 +99,7 @@ The mod.io catalog needs an **API key** (read-only, not a login):
 
 For **subscriptions**, press **Log in with mod.io**: a large code appears; enter it at [mod.io/connect](https://mod.io/connect) within 2 minutes. If mod.io says *Failed to connect device* / *too many requests*, wait 2–5 minutes — that is a mod.io rate limit.
 
-Your key and token stay on your PC, encrypted with Windows DPAPI.
+Your key and token stay on your PC, encrypted with Electron `safeStorage` (Windows DPAPI / Linux keyring or basic password store).
 
 ### Troubleshooting
 
@@ -110,7 +112,7 @@ Your key and token stay on your PC, encrypted with Windows DPAPI.
 
 ### Security
 
-Secrets are DPAPI-encrypted and never shown in the UI; updates require an Ed25519 signature, a pinned GitHub release URL and SHA-256; archives are validated before extraction; no telemetry. Third-party mods are not sandboxed. See [SECURITY.md](SECURITY.md).
+Secrets stay encrypted via Electron `safeStorage` (Windows DPAPI; Linux keyring or basic password store) and are never shown in the UI; updates require an Ed25519 signature, a pinned GitHub release URL and SHA-256; archives are validated before extraction; no telemetry. Third-party mods are not sandboxed. See [SECURITY.md](SECURITY.md).
 
 ### For developers
 

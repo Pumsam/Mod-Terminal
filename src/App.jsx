@@ -93,8 +93,8 @@ export default function App() {
   const [scanning, setScanning] = useState(false);
   const [feedOffset, setFeedOffset] = useState(0);
   const [sizeInfo, setSizeInfo] = useState({ sizes: {}, total: 0 });
-  const [railWidth, setRailWidth] = useState(84);
-  const [heroHeight, setHeroHeight] = useState(356);
+  const [railWidth, setRailWidth] = useState(96);
+  const [heroHeight, setHeroHeight] = useState(144);
   const [screenshots, setScreenshots] = useState({});
   const [gallery, setGallery] = useState(null);
   const [installedQuery, setInstalledQuery] = useState('');
@@ -343,7 +343,7 @@ export default function App() {
   const refreshModioSubscriptions = useCallback(async (connectedOverride) => {
     const canFetch = connectedOverride === undefined ? modioConnected : connectedOverride === true;
     if (!api || !canFetch) { setModioSubscribed([]); subscribedGameRef.current = ''; return false; }
-    const game = store.activeGame() || {};
+    const game = games.find((g) => g.id === activeGameId) || games[0] || {};
     if (!game.modioGameId) { setModioSubscribed([]); subscribedGameRef.current = ''; return false; }
     if (subscribedGameRef.current && subscribedGameRef.current !== activeGameId) {
       setModioSubscribed([]); subscribedGameRef.current = ''; return true;
@@ -366,7 +366,7 @@ export default function App() {
       // Transient mod.io failures (including 429) must not erase last-known state.
       return false;
     }
-  }, [modioConnected, activeGameId]);
+  }, [modioConnected, activeGameId, games]);
 
   useEffect(() => { refreshModioSubscriptions(); }, [refreshModioSubscriptions, activeGameId, catalog.mio]);
 
@@ -531,6 +531,15 @@ export default function App() {
     toast(t('profiles.deleted'), '', 'info');
   };
 
+  // The main process pushes the live Thunderstore + mod.io game list once the
+  // background refresh finishes; the library is already usable with the fast list.
+  useEffect(() => {
+    if (!api || typeof api.on !== 'function') return undefined;
+    return api.on('games:sources-updated', (list) => {
+      if (Array.isArray(list) && list.length) setGamesList(list);
+    });
+  }, []);
+
   const openGamePicker = useCallback(async () => {
     setGamePicker(true);
     setGamesVisible(60);
@@ -611,8 +620,8 @@ export default function App() {
 
   useEffect(() => {
     if (!config) return;
-    setRailWidth(Math.min(300, Math.max(84, Math.round(Number(config.railWidth) || 84))));
-    setHeroHeight(Math.min(620, Math.max(220, Math.round(Number(config.heroHeight) || 356))));
+    setRailWidth(Math.min(280, Math.max(96, Math.round(Number(config.railWidth) || 96))));
+    setHeroHeight(Math.min(240, Math.max(112, Math.round(Number(config.heroHeight) || 144))));
   }, [config && config.railWidth, config && config.heroHeight]);
 
   useEffect(() => {
@@ -890,7 +899,7 @@ export default function App() {
             <Icon name="settings" size={19} /><span>{t('header.settings')}</span>
           </button>
         </div>
-        <div className="panel-grip rail-grip" onPointerDown={(e) => startPanelDrag(e, 'railWidth', 84, 300, setRailWidth)} title={t('settings.railWidth')} aria-label={t('settings.railWidth')} />
+        <div className="panel-grip rail-grip" onPointerDown={(e) => startPanelDrag(e, 'railWidth', 96, 280, setRailWidth)} title={t('settings.railWidth')} aria-label={t('settings.railWidth')} />
       </nav>
 
       <header className="masthead">
@@ -912,7 +921,7 @@ export default function App() {
       </header>
 
       <section className="hero" key={activeGameId || view}>
-        <div className="panel-grip hero-grip" onPointerDown={(e) => startPanelDrag(e, 'heroHeight', 220, 620, setHeroHeight)} title={t('settings.heroHeight')} aria-label={t('settings.heroHeight')} />
+        <div className="panel-grip hero-grip" onPointerDown={(e) => startPanelDrag(e, 'heroHeight', 112, 240, setHeroHeight)} title={t('settings.heroHeight')} aria-label={t('settings.heroHeight')} />
         <div className="hero-art" /><div className="hero-veil" /><div className="hero-mesh" />
         <div className="hero-orbits"><i /><i /><i /></div>
         <div className="hero-inner">
@@ -968,7 +977,7 @@ export default function App() {
         </div>
       </section>
 
-      <main className="feed-scroll" onScroll={(e) => setShowTop(e.currentTarget.scrollTop > 600)}>
+      <main className="feed-scroll" onScroll={(e) => setShowTop(e.currentTarget.scrollTop > 360)}>
         <div className="toolbar">
           <div className="toolbar-main">
             <div className="search"><span className="search-prefix">&gt;</span>
