@@ -2,7 +2,7 @@
 
 Repository: https://github.com/Pumsam/Mod-Terminal
 Release: https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.7
-Source revision: 184b93e0c26dc8c282bea4f37b3fd379db6ba58e
+Source revision: e417bb3297196479986f809a3586c90f09177a8d
 
 ## What to download
 
