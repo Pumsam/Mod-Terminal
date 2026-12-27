@@ -6,11 +6,12 @@ const MODIO_API = 'https://api.mod.io/v1';
 const PAGE_SIZE = 100;
 const PAGE_CAP = 50;
 
-// mod.io перевёл часть игр на per-game домены: api.mod.io отдаёт 404 (error_ref
-// 14000) для игры 6657 и других, хотя тот же ключ работает на g-<gameId>.modapi.io.
-function modioBase(gameId) {
+// api.mod.io is the primary host. Some games (e.g. 6657) moved to personal
+// g-<gameId>.modapi.io domains; those are tried only as a fallback when the
+// shared host returns 404 / "game not found" (error_ref 14000) or is unreachable.
+function modioBase(gameId, fallback = false) {
   const id = Number(gameId) || 0;
-  return id > 0 ? `https://g-${id}.modapi.io/v1` : MODIO_API;
+  return id > 0 && fallback ? `https://g-${id}.modapi.io/v1` : MODIO_API;
 }
 
 function endpointGameId(endpoint) {
@@ -27,9 +28,9 @@ function form(params = {}) {
   return body.toString();
 }
 
-function apiUrl(endpoint, query = {}, apiKey = '', gameId = 0) {
+function apiUrl(endpoint, query = {}, apiKey = '', gameId = 0, fallback = false) {
   const id = Number(gameId) || endpointGameId(endpoint);
-  const url = new URL(modioBase(id) + endpoint);
+  const url = new URL(modioBase(id, fallback) + endpoint);
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === null || value === '') continue;
     url.searchParams.set(key, String(value));
@@ -48,12 +49,22 @@ async function request(endpoint, options = {}) {
   }
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.apiKey) headers['X-API-KEY'] = String(options.apiKey).trim();
-  return net.fetchModioJson(apiUrl(endpoint, options.query || {}, '', options.gameId || 0), {
+  const id = Number(options.gameId) || endpointGameId(endpoint);
+  const send = (fallback) => net.fetchModioJson(apiUrl(endpoint, options.query || {}, '', options.gameId || 0, fallback), {
     method,
     headers,
     body,
     timeout: options.timeout || 30000,
   }, options.token ? '' : options.apiKey);
+  try {
+    return await send(false);
+  } catch (error) {
+    const status = Number(error && error.status) || 0;
+    const ref = errorRef(error);
+    const fallbackable = id > 0 && (!status || status === 404 || status === 502 || status === 503 || ref === 14000 || ref === 11000);
+    if (!fallbackable || status === 401 || status === 429) throw error;
+    return send(true);
+  }
 }
 
 async function requestEmailCode(email, apiKey) {

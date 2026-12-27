@@ -24,7 +24,7 @@ assert.match(main, /nohup .* --updated/, 'Linux AppImage launch path');
 // All asset names stay pinned to this repo + exact version.
 const base = `https://github.com/Pumsam/Mod-Terminal/releases/download/v${version}/`;
 const names = [
-  `MOD-Terminal-${version}-Windows.exe`,
+  `Mod-Terminal-Setup-${version}.exe`,
   `MOD-Terminal-${version}-Linux.deb`,
   `MOD-Terminal-${version}-Linux.AppImage`,
 ];

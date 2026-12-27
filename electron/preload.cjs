@@ -10,6 +10,17 @@ const ALLOWED_EVENTS = new Set([
 
 contextBridge.exposeInMainWorld('terminal', {
   bootstrap: () => ipcRenderer.invoke('app:bootstrap'),
+  reportError: (payload) => {
+    try {
+      const clean = {
+        message: String((payload && payload.message) || '').slice(0, 500),
+        stack: String((payload && payload.stack) || '').slice(0, 4000),
+        componentStack: String((payload && payload.componentStack) || '').slice(0, 4000),
+        source: String((payload && payload.source) || '').slice(0, 300),
+      };
+      ipcRenderer.send('renderer:error', clean);
+    } catch (_) { /* never throw from telemetry */ }
+  },
   copyText: (text) => ipcRenderer.invoke('app:copy-text', text),
   setConfig: (patch) => ipcRenderer.invoke('app:set-config', patch),
   pickFolder: (title) => ipcRenderer.invoke('app:pick-folder', title),

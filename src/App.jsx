@@ -868,8 +868,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [sync, launch]);
 
-  const selectedMod = selected ? findByKey(selected, catalog) : null;
+  const selectedFromCatalog = selected ? findByKey(selected, catalog) : null;
   const selectedRec = installed[selected] || null;
+  // Installed-only mods (not present in the current catalog snapshot) still open
+  // the same detail sheet, built from the local install record.
+  const selectedMod = selectedFromCatalog || (selectedRec ? { ...selectedRec, key: selectedRec.key || selected, tags: selectedRec.tags || [], dependencies: selectedRec.dependencies || [] } : null);
 
   return (
     <div className={`app-shell ${config && config.motion === 'off' ? 'motion-off' : config && config.motion === 'calm' ? 'motion-calm' : ''}`} style={{ ...themeStyle, '--rail': `${railWidth}px`, '--hero-h': `${heroHeight}px` }}>
@@ -1031,7 +1034,7 @@ export default function App() {
         </div>
 
         {view === 'library' ? (
-          <section className="content library">
+          <section className="content library" key="view-library">
             <div className="section-head big">
               <div><span className="section-kicker">{t('games.kicker')}</span><h2>{t('games.title')}</h2></div>
               <span className="section-count mono">{String((gamesList || []).filter((g) => !gameQuery || g.name.toLowerCase().includes(gameQuery.toLowerCase())).length).padStart(2, '0')}</span>
@@ -1077,7 +1080,7 @@ export default function App() {
             )}
           </section>
         ) : view === 'feed' ? (
-          <section className="content">
+          <section className="content" key="view-feed">
             {filtersOpen && source === 'modio' && (
               <div className="filter-panel">
                 <div className="filter-head">
@@ -1171,7 +1174,7 @@ export default function App() {
             )}
           </section>
         ) : (
-          <section className="content">
+          <section className="content" key="view-installed">
             {installedList.length === 0 ? (
               <div className="empty"><div className="empty-icon"><Icon name="box" size={28} /></div><h3>{t('installed.emptyTitle')}</h3><p>{t('installed.emptyText')}</p><button className="tool-btn" onClick={() => setView('feed')}>{t('installed.emptyCta')}</button></div>
             ) : (
@@ -1198,10 +1201,10 @@ export default function App() {
                 <div className="section-head big"><div><span className="section-kicker">{activeGame ? activeGame.name : ''}</span><h2>{t('installed.title')}</h2></div><span className="section-count mono">{String(filteredInstalled.length).padStart(2, '0')}</span></div>
                 <div className="card-grid" key={`installed-${installedOffset}`}>
                   {filteredInstalled.slice(installedOffset, installedOffset + PAGE_SIZE).map((r, i) => (
-                    <article className={`mod-card installed-card ${r.disabled ? 'off' : ''}`} key={r.key} style={{ '--i': Math.min(i, 15) }}>
+                    <article className={`mod-card installed-card clickable ${r.disabled ? 'off' : ''}`} key={r.key} style={{ '--i': Math.min(i, 15) }} onClick={() => setSelected(r.key)} title={t('detail.head')}>
                       <div className="card-cover"><ModIcon mod={r} /><div className="cover-shade" /><span className={`cover-badge ${r.source === 'modio' ? 'blue' : ''}`}>{r.source === 'modio' ? 'mod.io' : 'Thunderstore'}</span>{r.detected && <span className="cover-badge fresh">{t('installed.found')}</span>}<span className="cover-count">{formatBytes(sizeInfo.sizes[r.key] || r.bytes || 0, t)}</span></div>
                       <div className="card-body"><h3 className="card-title">{r.name}</h3><p className="card-by">{r.owner || '—'}</p><div className="card-tags"><span>{t('installed.version', { version: r.version || '—' })}</span><span className={r.disabled ? 'state-off' : 'state-on'}>{r.disabled ? t('installed.disabled') : t('installed.active')}</span></div></div>
-                      <div className="card-actions">
+                      <div className="card-actions" onClick={(e) => e.stopPropagation()}>
                         <button className="mini-btn" onClick={() => doToggle(r.key)} title={r.disabled ? t('common.enable') : t('common.disable')}><Icon name="off" size={14} />{r.disabled ? t('common.enable') : t('common.disable')}</button>
                         {r.source === 'modio' && (() => {
                           const subscribed = modioSubscribedSet.has(String(r.id));
@@ -1252,6 +1255,7 @@ export default function App() {
       {selectedMod && (
         <DetailPanel
           mod={selectedMod}
+          inCatalog={!!selectedFromCatalog}
           installed={selectedRec}
           isNew={isNew(selectedMod)}
           update={updateMap[selected]}

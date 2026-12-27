@@ -1,5 +1,7 @@
-// Curated type systems for the whole interface. All font files are local;
+// Curated type systems for the whole interface. All font files are local; 
 // switching a preset must never trigger an external network request.
+// Every preset bundles Cyrillic + Latin glyphs so Russian and English UI look
+// identical in style (no silent fallback to the default font).
 
 export const FONT_PRESETS = [
   {
@@ -17,16 +19,16 @@ export const FONT_PRESETS = [
     sample: 'Aa 123',
   },
   {
-    id: 'grotesk',
-    font: 'Space Grotesk',
-    display: 'Unbounded',
+    id: 'russo',
+    font: 'Inter',
+    display: 'Russo One',
     mono: 'JetBrains Mono',
     sample: 'Aa 123',
   },
   {
-    id: 'orbitron',
-    font: 'Manrope',
-    display: 'Orbitron',
+    id: 'play',
+    font: 'Rubik',
+    display: 'Play',
     mono: 'JetBrains Mono',
     sample: 'Aa 123',
   },
@@ -40,7 +42,7 @@ export const FONT_PRESETS = [
   {
     id: 'system',
     font: 'Segoe UI Variable Text',
-    display: 'Bahnschrift',
+    display: 'Segoe UI',
     mono: 'Cascadia Mono',
     sample: 'Aa 123',
   },
@@ -50,7 +52,7 @@ const FALLBACK = FONT_PRESETS[0];
 
 const STACKS = {
   interface: "'{font}', 'Manrope', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif",
-  display: "'{display}', 'Unbounded', 'Bahnschrift', 'Segoe UI', sans-serif",
+  display: "'{display}', 'Unbounded', 'Segoe UI', sans-serif",
   mono: "'{mono}', 'JetBrains Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace",
 };
 

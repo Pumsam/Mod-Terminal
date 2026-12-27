@@ -9,7 +9,7 @@ function dateText(ts, lang) {
   return new Date(ts).toLocaleDateString(lang === 'ru' ? 'ru-RU' : lang, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export default function DetailPanel({ mod, installed, isNew, update, onClose, onInstall, onUninstall, onToggle, onOpenUrl, onOpenFolder, onTranslate, onLoadDetail, onOpenGallery, subscribed = false, onToggleModioSubscription, gameName = '', gameFolder = '', assetFolder = '', t = (k) => k, lang = 'en' }) {
+export default function DetailPanel({ mod, installed, inCatalog = true, isNew, update, onClose, onInstall, onUninstall, onToggle, onOpenUrl, onOpenFolder, onTranslate, onLoadDetail, onOpenGallery, subscribed = false, onToggleModioSubscription, gameName = '', gameFolder = '', assetFolder = '', t = (k) => k, lang = 'en' }) {
   const [translated, setTranslated] = useState('');
   const [showOriginal, setShowOriginal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -169,11 +169,13 @@ export default function DetailPanel({ mod, installed, isNew, update, onClose, on
         </div>
 
         <div className="sheet-foot">
-          <button className="btn-primary wide" onClick={() => onInstall(mod)}>
-            <Icon name={installed ? 'refresh' : 'download'} size={18} />
-            {update ? t('detail.updateTo', { version: update }) : installed ? t('common.reinstall') : t('detail.install')}
-          </button>
-          <button className="btn-ghost" onClick={() => onOpenUrl(mod.url)}><Icon name="link" size={15} />{t('detail.openPage')}</button>
+          {(inCatalog || !installed) && (
+            <button className="btn-primary wide" onClick={() => onInstall(mod)}>
+              <Icon name={installed ? 'refresh' : 'download'} size={18} />
+              {update ? t('detail.updateTo', { version: update }) : installed ? t('common.reinstall') : t('detail.install')}
+            </button>
+          )}
+          {mod.url && <button className="btn-ghost" onClick={() => onOpenUrl(mod.url)}><Icon name="link" size={15} />{t('detail.openPage')}</button>}
           {installed && (
             <div className="action-row">
               <button className="btn-ghost" onClick={() => onToggle(installed.key)}><Icon name="off" size={15} />{installed.disabled ? t('common.enable') : t('common.disable')}</button>

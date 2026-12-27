@@ -6,27 +6,16 @@ const crypto = require('crypto');
 const pkg = require('../package.json');
 
 const notes = process.argv.slice(2).join(' ') ||
-  'Compact layout, working Linux Steam/Proton support, and update compatibility with 1.3.1-1.3.5. / Компактный интерфейс, рабочий Linux и совместимость обновлений с 1.3.1-1.3.5.';
+  'Comfortable UI, readable fonts, smoother animations, fixed mod.io sync (new mods load again), crash recovery, lower RAM, single clean installer. / Удобный интерфейс, читаемые шрифты, плавные анимации, починена синхронизация mod.io, защита от чёрного экрана, меньше RAM, один понятный установщик.';
 const dir = path.join(__dirname, '..', 'release');
 const version = pkg.version;
-const primaryInstaller = `MOD-Terminal-${version}-Windows.exe`;
-// Older clients (1.3.1-1.3.4) pin their trusted installer URL to the
-// `Mod-Terminal-Setup-<version>.exe` naming, so the top-level manifest fields
-// must use that name and this byte-identical NSIS copy must ship on the release.
-const legacyInstaller = `Mod-Terminal-Setup-${version}.exe`;
-const primaryPath = path.join(dir, primaryInstaller);
-const legacyPath = path.join(dir, legacyInstaller);
-
-// Установщик NSIS (не uninstaller). Never accidentally sign a stale version.
-for (const name of [primaryInstaller, legacyInstaller]) {
-  if (!fs.existsSync(path.join(dir, name))) {
-    throw new Error(`Expected installer ${name} was not found; stale releases are never reused`);
-  }
-}
-const primarySha = crypto.createHash('sha256').update(fs.readFileSync(primaryPath)).digest('hex');
-const legacySha = crypto.createHash('sha256').update(fs.readFileSync(legacyPath)).digest('hex');
-if (primarySha !== legacySha) {
-  throw new Error('Legacy setup copy differs from the primary Windows installer');
+// One installer name for everyone. Clients 1.3.1-1.3.4 trust exactly
+// `Mod-Terminal-Setup-<version>.exe`; clients 1.3.5+ trust it too (their
+// whitelist contains both names), so no duplicate renamed copy is needed.
+const installerName = `Mod-Terminal-Setup-${version}.exe`;
+const installerPath = path.join(dir, installerName);
+if (!fs.existsSync(installerPath)) {
+  throw new Error(`Expected installer ${installerName} was not found; stale releases are never reused`);
 }
 
 function canonicalUpdatePayload(ver, url, checksum) {
@@ -45,7 +34,7 @@ const privateKey = privateKeyFile ? fs.readFileSync(privateKeyFile, 'utf8') : ''
 
 const base = `https://github.com/Pumsam/Mod-Terminal/releases/download/v${version}/`;
 
-function describeAsset(name, platformKey) {
+function describeAsset(name) {
   const file = path.join(dir, name);
   if (!fs.existsSync(file)) return null;
   const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -53,19 +42,17 @@ function describeAsset(name, platformKey) {
   const signature = privateKey
     ? crypto.sign(null, Buffer.from(canonicalUpdatePayload(version, url, sha256)), privateKey).toString('base64')
     : '';
-  return { name, url, sha256, signature, platform: platformKey };
+  return { name, url, sha256, signature };
 }
 
-// Every supported OS/package format gets a signed entry in `assets`, while the
-// top-level fields stay intact for already-installed 1.3.4 clients.
 const candidates = [
-  ['windows-electron', primaryInstaller],
+  ['windows-electron', installerName],
   ['linux-deb', `MOD-Terminal-${version}-Linux.deb`],
   ['linux-appimage', `MOD-Terminal-${version}-Linux.AppImage`],
 ];
 const assets = {};
 for (const [key, name] of candidates) {
-  const entry = describeAsset(name, key);
+  const entry = describeAsset(name);
   if (entry) assets[key] = {
     name: entry.name,
     url: entry.url,
@@ -74,14 +61,14 @@ for (const [key, name] of candidates) {
   };
 }
 
-const legacy = describeAsset(legacyInstaller, 'windows-legacy');
+const win = describeAsset(installerName);
 const manifest = {
   version,
-  installer: legacy.url,
-  installerUrl: legacy.url,
-  assetName: legacy.name,
-  sha256: legacy.sha256,
-  signature: legacy.signature,
+  installer: win.url,
+  installerUrl: win.url,
+  assetName: win.name,
+  sha256: win.sha256,
+  signature: win.signature,
   notes,
   assets,
 };

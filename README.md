@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/Pumsam/Mod-Terminal/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/Pumsam/Mod-Terminal?style=for-the-badge&label=version&color=6C5CE7"></a>
   <a href="https://github.com/Pumsam/Mod-Terminal/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/Pumsam/Mod-Terminal/total?style=for-the-badge&color=0984E3"></a>
-  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.6"><img alt="Platforms" src="https://img.shields.io/badge/platform-Windows_%7C_Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white"></a>
+  <a href="https://github.com/Pumsam/Mod-Terminal/releases/tag/v1.3.7"><img alt="Platforms" src="https://img.shields.io/badge/platform-Windows_%7C_Linux-0078D6?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="https://github.com/Pumsam/Mod-Terminal/blob/main/SECURITY.md"><img alt="Telemetry" src="https://img.shields.io/badge/telemetry-none-00B894?style=for-the-badge&logo=shield&logoColor=white"></a>
 </p>
 
@@ -35,27 +35,28 @@
 
 | | Windows | Linux |
 |---|---|---|
-| **Installer** | [`MOD-Terminal-1.3.6-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Windows.exe) | [`MOD-Terminal-1.3.6-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.AppImage) · [`MOD-Terminal-1.3.6-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.deb) |
-| **How** | Pick a language and folder; a desktop shortcut is created | `chmod +x *.AppImage && ./MOD-Terminal-1.3.6-Linux.AppImage`, or `sudo dpkg -i MOD-Terminal-1.3.6-Linux.deb` |
+| **Installer** | [`Mod-Terminal-Setup-1.3.7.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/Mod-Terminal-Setup-1.3.7.exe) | [`MOD-Terminal-1.3.7-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.AppImage) · [`MOD-Terminal-1.3.7-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.deb) |
+| **How** | Pick a language and folder; a desktop shortcut is created | `chmod +x *.AppImage && ./MOD-Terminal-1.3.7-Linux.AppImage`, or `sudo dpkg -i MOD-Terminal-1.3.7-Linux.deb` |
 
 Then open **MOD TERMINAL**, choose your game in **Games**, find a mod and press **Install**.
 Existing mods are detected automatically in **Installed**. Both packages are the **same Electron app** — full UI, icons, and 13 languages.
 
-> 💡 **Updating from 1.3.1–1.3.5?** The **Update** button in the app now works on every version: it verifies an Ed25519 signature and SHA-256 before installing. Version **1.3.0** used a different signing key — please install 1.3.6 manually.
+> 💡 **Updating from 1.3.1–1.3.6?** The **Update** button in the app works on every version: it verifies an Ed25519 signature and SHA-256 before installing. Version **1.3.0** used a different signing key — please install 1.3.7 manually.
 
 ### ✨ Features
 
 | | Feature | Details |
 |:---:|---|---|
-| 📚 | **One catalog** | Thunderstore + mod.io: search, filters, tags, screenshots, versions, update checks. |
+| 📚 | **One catalog** | Thunderstore + mod.io: search, filters, tags, screenshots, versions, update checks. **New in 1.3.7:** mod.io sync is incremental (newest + recently updated pages merged into the cached catalogue), so new mods appear again within seconds instead of failing on a rate limit. |
 | ⚡ | **One-click install** | DLLs and dependencies to the right folders; in-game content to LocalLow (including Steam/Proton prefixes on Linux). |
-| 🎮 | **Quick games** | Up to 15 games in the strip, removable with ×. |
+| 🎮 | **Quick games** | Up to 15 games in the strip, removable with ×. Installed mods open the same detail sheet as catalogue mods. |
 | 🚀 | **Launch** | Windows: direct launch. Linux: launches via Steam / Proton (`-applaunch`), with automatic app-ID detection. |
 | 🧩 | **Profiles** | Save and apply mod sets, toggle individual mods or all at once. |
 | 🌍 | **13 languages** | Mod descriptions are translated **only when you press Translate** — nothing is sent automatically. |
-| 🎨 | **Fonts + motion** | Six bundled local type systems; Full / Calm / Off motion; reduced-motion aware. |
+| 🎨 | **Fonts + motion** | Six genuinely different local type systems with Cyrillic (Terminal, Inter, Russo One, Play, Monospace, System); Full / Calm / Off motion; reduced-motion aware. |
 | 🧠 | **Comfortable & compact** | Readable 12–15 px interface, a 144 px game banner (drag 112–240 px), one-row toolbar, rail width 96–280 px, saved automatically. The window opens maximized; **F11** toggles fullscreen. The Games screen opens instantly. |
-| 🔄 | **Signed self-update** | Detects OS and package type (`.exe`, `.deb`, AppImage), verifies Ed25519 + SHA-256, installs with NSIS / `dpkg` / AppImage replacement. |
+| 🛡 | **Stable & light** | Software compositing with in-process GPU/network (~40% less private RAM), an error boundary with a recovery screen, and automatic renderer reload if Chromium crashes or hangs — no more silent black window. |
+| 🔄 | **Signed self-update** | Detects OS and package type (`.exe`, `.deb`, AppImage), verifies Ed25519 + SHA-256, installs with NSIS / `dpkg` / AppImage replacement. One clearly named Windows installer (`Mod-Terminal-Setup-1.3.7.exe`) works for new users and for legacy auto-update from 1.3.1–1.3.6. |
 
 ### 🔑 mod.io: key and login
 
@@ -106,26 +107,27 @@ node scripts/build-linux-packages.cjs --runtime <appimage-runtime-x86_64>   # .d
 
 | | Windows | Linux |
 |---|---|---|
-| **Установщик** | [`MOD-Terminal-1.3.6-Windows.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Windows.exe) | [`MOD-Terminal-1.3.6-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.AppImage) · [`MOD-Terminal-1.3.6-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.6/MOD-Terminal-1.3.6-Linux.deb) |
-| **Как ставить** | Выбери язык и папку, появится ярлык | `chmod +x *.AppImage && ./MOD-Terminal-1.3.6-Linux.AppImage` или `sudo dpkg -i MOD-Terminal-1.3.6-Linux.deb` |
+| **Установщик** | [`Mod-Terminal-Setup-1.3.7.exe`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/Mod-Terminal-Setup-1.3.7.exe) | [`MOD-Terminal-1.3.7-Linux.AppImage`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.AppImage) · [`MOD-Terminal-1.3.7-Linux.deb`](https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.deb) |
+| **Как ставить** | Выбери язык и папку, появится ярлык | `chmod +x *.AppImage && ./MOD-Terminal-1.3.7-Linux.AppImage` или `sudo dpkg -i MOD-Terminal-1.3.7-Linux.deb` |
 
 Открой **MOD TERMINAL**, на вкладке **«Игры»** выбери игру, найди мод и нажми **«Установить»**. Уже установленные моды находятся во вкладке **«Установлено»**. Оба Linux-пакета — это **то же Electron-приложение** со всем интерфейсом, иконками и 13 языками.
 
-> 💡 **Обновляешься с 1.3.1–1.3.5?** Кнопка **«Обновить»** теперь работает на всех этих версиях: проверяется подпись Ed25519 и SHA-256. Версия **1.3.0** подписывалась другим ключом — для неё нужна ручная установка 1.3.6.
+> 💡 **Обновляешься с 1.3.1–1.3.6?** Кнопка **«Обновить»** теперь работает на всех этих версиях: проверяется подпись Ed25519 и SHA-256. Версия **1.3.0** подписывалась другим ключом — для неё нужна ручная установка 1.3.7.
 
 ### ✨ Возможности
 
 | | Возможность | Подробности |
 |:---:|---|---|
-| 📚 | **Единый каталог** | Thunderstore + mod.io: поиск, фильтры, теги, скриншоты, версии, проверка обновлений. |
+| 📚 | **Единый каталог** | Thunderstore + mod.io: поиск, фильтры, теги, скриншоты, версии, проверка обновлений. **Новое в 1.3.7:** синхронизация mod.io стала инкрементальной (новые + недавно обновлённые страницы вливаются в кэш) — новые моды снова появляются за секунды, без упора в лимит запросов. |
 | ⚡ | **Установка в один клик** | DLL и зависимости в нужные папки, внутриигровой контент — в LocalLow (на Linux — включая префикс Proton). |
-| 🎮 | **Быстрые игры** | До 15 игр в ленте, любую можно убрать крестиком. |
+| 🎮 | **Быстрые игры** | До 15 игр в ленте, любую можно убрать крестиком. Установленные моды открывают ту же карточку с деталями, что и в каталоге. |
 | 🚀 | **Запуск игры** | Windows напрямую; Linux — через Steam/Proton (`-applaunch`) с автоопределением AppID. |
 | 🧩 | **Профили** | Сохранение и применение наборов модов, включение/выключение по одному или сразу всех. |
 | 🌍 | **13 языков** | Перевод описания мода — **только по кнопке**, автоматически ничего не отправляется. |
-| 🎨 | **Шрифты + анимации** | 6 локальных шрифтовых наборов; уровни Full / Calm / Off; учёт уменьшенного движения. |
+| 🎨 | **Шрифты + анимации** | 6 реально разных локальных наборов шрифтов с кириллицей (Терминал, Inter, Russo One, Play, Моноширинный, Системный); плавные анимации-появления, hover-эффекты, уровни Full / Calm / Off и учёт уменьшенного движения. |
 | 🧠 | **Удобно и компактно** | Читаемый интерфейс 12–15 px, игровая шапка 144 px (тянется 112–240 px), панель инструментов в одну строку, ширина панели 96–280 px — всё сохраняется. Окно открывается развёрнутым, **F11** — полный экран. Экран «Игры» открывается мгновенно. |
-| 🔄 | **Подписанное обновление** | Определяет ОС и тип пакета (`.exe`, `.deb`, AppImage), проверяет Ed25519 + SHA-256 и устанавливает (NSIS / `dpkg` / замена AppImage). |
+| 🛡 | **Стабильно и легко** | Software-композитинг с GPU/сетью в основном процессе (примерно на 40% меньше private-памяти), ErrorBoundary с экраном восстановления и автоперезапуск интерфейса при падении/зависании Chromium — вместо тихого чёрного окна. |
+| 🔄 | **Подписанное обновление** | Определяет ОС и тип пакета (`.exe`, `.deb`, AppImage), проверяет Ed25519 + SHA-256 и устанавливает (NSIS / `dpkg` / замена AppImage). Один понятный установщик `Mod-Terminal-Setup-1.3.7.exe` — и для новых пользователей, и для автообновления с 1.3.1–1.3.6. |
 
 ### 🔑 mod.io: ключ и вход
 

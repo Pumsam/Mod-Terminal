@@ -17,7 +17,7 @@ async function run() {
       assert.ok(style['--mono'].includes(preset.mono), preset.mono + ' applied to monospace');
     }
     const css = require('fs').readFileSync('src/styles.css', 'utf8');
-    for (const name of ['Inter', 'Space Grotesk', 'Orbitron']) assert.ok(css.includes("font-family: '" + name + "'"), name + ' @font-face');
+    for (const name of ['Inter', 'Russo One', 'Play', 'Rubik', 'Manrope', 'Unbounded', 'JetBrains Mono']) assert.ok(css.includes("font-family: '" + name + "'"), name + ' @font-face');
     assert.ok(!/fonts\.googleapis|fonts\.gstatic|@import url\(https?:/i.test(css), 'font CSS has no external requests');
     console.log('PASS  local font presets + no external font requests');
   } finally { await vite.close(); }

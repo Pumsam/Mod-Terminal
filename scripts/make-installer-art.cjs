@@ -54,6 +54,7 @@ const F = {
   ' ': '00000 00000 00000 00000 00000 00000 00000',
   '/': '00001 00010 00010 00100 01000 01000 10000',
   '-': '00000 00000 00000 11111 00000 00000 00000',
+  '+': '00000 00100 00100 11111 00100 00100 00000',
   '.': '00000 00000 00000 00000 00000 01100 01100',
 };
 
@@ -129,8 +130,12 @@ function text(c, str, x, y, scale, color, alpha = 1) {
     const glyph = (F[value[i]] || F[' ']).split(' ');
     for (let row = 0; row < 7; row++) for (let col = 0; col < 5; col++) {
       if (glyph[row][col] !== '1') continue;
-      for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) {
-        c.blend(x + (i * 6 + col) * scale + dx, y + row * scale + dy, color, alpha);
+      const x0 = Math.round(x + (i * 6 + col) * scale);
+      const x1 = Math.round(x + (i * 6 + col + 1) * scale);
+      const y0 = Math.round(y + row * scale);
+      const y1 = Math.round(y + (row + 1) * scale);
+      for (let yy = y0; yy < Math.max(y0 + 1, y1); yy++) {
+        for (let xx = x0; xx < Math.max(x0 + 1, x1); xx++) c.blend(xx, yy, color, alpha);
       }
     }
   }
@@ -236,45 +241,145 @@ function pngEncode(canvas) {
   ]);
 }
 
-// ---------- сайдбар 164x314 ----------
+const VERSION = require('../package.json').version;
+
+function verticalGradient(c, top, bottom) {
+  for (let y = 0; y < c.h; y++) {
+    const t = y / Math.max(1, c.h - 1);
+    const col = [top[0] + (bottom[0] - top[0]) * t, top[1] + (bottom[1] - top[1]) * t, top[2] + (bottom[2] - top[2]) * t];
+    for (let x = 0; x < c.w; x++) c.blend(x, y, col);
+  }
+}
+
+function speedLines(c, S, color, count = 9) {
+  for (let i = 0; i < count; i++) {
+    const x0 = (4 + i * 21) * S;
+    for (let t = 0; t < 340 * S; t++) {
+      const xx = Math.round(x0 + t * 0.52);
+      const yy = Math.round(t * 0.72);
+      if (xx >= 0 && xx < c.w && yy >= 0 && yy < c.h) c.blend(xx, yy, color, 0.028);
+    }
+  }
+}
+
+function grid(c, S, step = 12, alpha = 0.022) {
+  for (let gx = 0; gx < c.w; gx += step * S) for (let y = 0; y < c.h; y++) c.blend(gx, y, WHITE, alpha);
+  for (let gy = 0; gy < c.h; gy += step * S) for (let x = 0; x < c.w; x++) c.blend(x, gy, WHITE, alpha);
+}
+
+function orbitRing(c, cx, cy, radius, every, alpha, dotR) {
+  for (let i = 0; i < 160; i++) {
+    if (i % every !== 0) continue;
+    const a = (i / 160) * Math.PI * 2;
+    c.disc(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius, dotR, LIME, alpha);
+  }
+}
+
+function bannerBand(c, S, yStart, accent, alpha = 0.09) {
+  for (let y = Math.floor(yStart); y < c.h; y++) {
+    for (let x = 0; x < c.w; x++) {
+      c.blend(x, y, [8, 10, 14], 0.94);
+      const band = ((x - y * 0.62) / (9 * S)) % 2 < 1;
+      if (band) c.blend(x, y, accent, alpha);
+    }
+  }
+  for (let x = 0; x < c.w; x++) for (let yy = 0; yy < 1.1 * S; yy++) c.blend(x, yStart + yy, accent, 0.6);
+}
+
+// ---------- большой сайдбар установщика 164x314 ----------
 function makeSidebar() {
   const S = 4;
   const c = new Canvas(164 * S, 314 * S);
-  for (let y = 0; y < c.h; y++) {
-    const t = y / c.h;
-    for (let x = 0; x < c.w; x++) c.blend(x, y, [9 + 7 * t, 11 + 9 * t, 15 + 12 * t]);
+  verticalGradient(c, [9, 12, 19], [17, 15, 22]);
+  glow(c, 20 * S, 30 * S, 100 * S, LIME, 0.22);
+  glow(c, 152 * S, 266 * S, 110 * S, ORANGE, 0.17);
+  speedLines(c, S, LIME, 10);
+  grid(c, S);
+
+  // эмблема в центре сверху
+  glow(c, 82 * S, 76 * S, 92 * S, LIME, 0.24);
+  orbitRing(c, 82 * S, 76 * S, 54 * S, 3, 0.5, 0.85 * S);
+  orbitRing(c, 82 * S, 76 * S, 61 * S, 5, 0.25, 0.6 * S);
+  drawLogo(c, 82 * S, 76 * S, 0.84 * S);
+
+  // заголовок
+  const sMod = 2.5 * S;
+  text(c, 'MOD', Math.round((c.w - textWidth('MOD', sMod)) / 2), 134 * S, sMod, WHITE);
+  const sTerm = 1.82 * S;
+  const termX = Math.round((c.w - textWidth('TERMINAL', sTerm)) / 2);
+  text(c, 'TERMINAL', termX, 158 * S, sTerm, LIME);
+
+  // светящаяся линия под заголовком
+  for (let x = 18 * S; x < 146 * S; x++) {
+    const a = Math.sin(((x - 18 * S) / (128 * S)) * Math.PI);
+    for (let yy = 0; yy < 2 * S; yy++) {
+      for (let dx = -4; dx <= 4; dx++) {
+        const fall = Math.max(0, 1 - Math.abs(dx) / 5);
+        c.blend(x + dx, 179 * S + yy, LIME, 0.10 * a * fall);
+      }
+    }
+    for (let yy = 0; yy < 1 * S; yy++) c.blend(x, 180 * S + yy, LIME, 0.8 * a);
   }
-  for (let gx = 0; gx < c.w; gx += 10 * S) for (let y = 0; y < c.h; y++) c.blend(gx, y, WHITE, 0.025);
-  for (let gy = 0; gy < c.h; gy += 10 * S) for (let x = 0; x < c.w; x++) c.blend(x, gy, WHITE, 0.025);
 
-  glow(c, 82 * S, 96 * S, 104 * S, LIME, 0.2);
-  for (let a = 0; a < Math.PI * 2; a += 0.045) {
-    const r = 64 * S;
-    if (Math.floor(a / 0.045) % 3 === 0) c.disc(82 * S + Math.cos(a) * r, 96 * S + Math.sin(a) * r, 0.9 * S, LIME, 0.5);
+  // подзаголовок
+  const sTag = 0.9 * S;
+  text(c, 'THUNDERSTORE + MOD.IO', Math.round((c.w - textWidth('THUNDERSTORE + MOD.IO', sTag)) / 2), 189 * S, sTag, WHITE, 0.62);
+
+  // фичи
+  const feats = ['ONE-CLICK MODS', 'PROFILES', 'SIGNED UPDATES', 'WIN + LINUX'];
+  let fy = 207 * S;
+  for (let i = 0; i < feats.length; i++) {
+    const col = i % 2 ? ORANGE : LIME;
+    c.disc(21 * S, fy + 3.4 * S, 3.3 * S, col, 0.95);
+    glow(c, 21 * S, fy + 3.4 * S, 9 * S, col, 0.25);
+    text(c, feats[i], 30 * S, Math.round(fy), 0.88 * S, WHITE, 0.82);
+    fy += 12.5 * S;
   }
-  drawLogo(c, 82 * S, 96 * S, 1.02 * S);
 
-  const s1 = 2.3 * S;
-  text(c, 'MOD', (c.w - textWidth('MOD', s1)) / 2, 158 * S, s1, WHITE);
-  const s2 = 1.65 * S;
-  text(c, 'TERMINAL', (c.w - textWidth('TERMINAL', s2)) / 2, 181 * S, s2, LIME);
-  for (let x = 16 * S; x < 148 * S; x++) for (let yy = 0; yy < 1.2 * S; yy++) c.blend(x, 203 * S + yy, LIME, 0.7);
-  const s3 = 0.95 * S;
-  text(c, 'MOD MANAGER', (c.w - textWidth('MOD MANAGER', s3)) / 2, 210 * S, s3, WHITE, 0.55);
+  // нижняя плашка
+  bannerBand(c, S, 276 * S, LIME, 0.08);
+  text(c, 'V' + VERSION, 14 * S, 289 * S, 1.0 * S, LIME, 0.95);
+  const sNo = 0.72 * S;
+  text(c, 'NO TELEMETRY', Math.round(c.w - 14 * S - textWidth('NO TELEMETRY', sNo)), 291 * S, sNo, WHITE, 0.52);
+  return c.down(S);
+}
 
-  const bars = [[0.62, LIME, 0.85], [0.42, LIME, 0.4], [0.24, ORANGE, 0.45]];
-  bars.forEach(([frac, col, a], i) => {
-    const w = Math.round(164 * S * frac);
-    const y = (232 + i * 8) * S;
-    for (let yy = 0; yy < 2 * S; yy++) for (let x = 16 * S; x < 16 * S + w; x++) c.blend(x, y + yy, col, a);
-  });
-  for (let i = 0; i < 9; i++) c.disc((28 + i * 14) * S, 262 * S, 1.6 * S, i % 3 === 0 ? LIME : [74, 82, 96]);
+// ---------- сайдбар удалёнщика 164x314 (тёплая прощальная тема) ----------
+function makeUninstallerSidebar() {
+  const S = 4;
+  const c = new Canvas(164 * S, 314 * S);
+  verticalGradient(c, [14, 10, 13], [26, 14, 14]);
+  glow(c, 20 * S, 28 * S, 100 * S, ORANGE, 0.22);
+  glow(c, 150 * S, 270 * S, 110 * S, [255, 190, 110], 0.14);
+  speedLines(c, S, ORANGE, 10);
+  grid(c, S);
 
-  for (let y = 288 * S; y < 314 * S; y++) for (let x = 0; x < c.w; x++) {
-    const band = ((x + y) / (7 * S)) % 2 < 1;
-    c.blend(x, y, band ? LIME : [12, 15, 19], band ? 0.16 : 1);
+  glow(c, 82 * S, 76 * S, 92 * S, ORANGE, 0.20);
+  orbitRing(c, 82 * S, 76 * S, 54 * S, 3, 0.42, 0.85 * S);
+  drawLogo(c, 82 * S, 76 * S, 0.84 * S);
+
+  const sMod = 2.3 * S;
+  text(c, 'MOD', Math.round((c.w - textWidth('MOD', sMod)) / 2), 134 * S, sMod, WHITE);
+  const sTerm = 1.7 * S;
+  text(c, 'TERMINAL', Math.round((c.w - textWidth('TERMINAL', sTerm)) / 2), 157 * S, sTerm, ORANGE);
+
+  for (let x = 18 * S; x < 146 * S; x++) {
+    const a = Math.sin(((x - 18 * S) / (128 * S)) * Math.PI);
+    for (let yy = 0; yy < 1 * S; yy++) c.blend(x, 177 * S + yy, ORANGE, 0.75 * a);
   }
-  for (let x = 0; x < c.w; x++) for (let yy = 0; yy < 1 * S; yy++) c.blend(x, 288 * S + yy, LIME, 0.5);
+
+  const sBig = 1.42 * S;
+  text(c, 'UNINSTALL', Math.round((c.w - textWidth('UNINSTALL', sBig)) / 2), 194 * S, sBig, WHITE, 0.95);
+
+  const sLine = 0.86 * S;
+  text(c, 'MODS AND SETTINGS', Math.round((c.w - textWidth('MODS AND SETTINGS', sLine)) / 2), 220 * S, sLine, WHITE, 0.62);
+  text(c, 'STAY SAFE', Math.round((c.w - textWidth('STAY SAFE', sLine)) / 2), 231 * S, sLine, LIME, 0.85);
+  text(c, 'SEE YOU SOON', Math.round((c.w - textWidth('SEE YOU SOON', sLine)) / 2), 248 * S, sLine, WHITE, 0.5);
+
+  bannerBand(c, S, 276 * S, ORANGE, 0.08);
+  text(c, 'MOD TERMINAL', 14 * S, 289 * S, 1.0 * S, ORANGE, 0.95);
+  const sBye = 0.72 * S;
+  text(c, 'BYE', Math.round(c.w - 14 * S - textWidth('BYE', sBye)), 291 * S, sBye, WHITE, 0.5);
   return c.down(S);
 }
 
@@ -282,13 +387,21 @@ function makeSidebar() {
 function makeHeader() {
   const S = 4;
   const c = new Canvas(150 * S, 57 * S);
-  for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) c.blend(x, y, [11, 13, 17]);
-  glow(c, 30 * S, 28 * S, 48 * S, LIME, 0.2);
-  drawLogo(c, 30 * S, 28 * S, 0.42 * S);
-  const s = 1.2 * S;
-  text(c, 'MOD TERMINAL', 62 * S, 16 * S, s, WHITE);
-  for (let x = 62 * S; x < 146 * S; x++) for (let y = 38 * S; y < 39 * S; y++) c.blend(x, y, LIME, 0.75);
-  for (let i = 0; i < 5; i++) c.disc((68 + i * 17) * S, 45 * S, 1.5 * S, i % 2 ? ORANGE : LIME, 0.8);
+  verticalGradient(c, [12, 15, 22], [9, 11, 16]);
+  speedLines(c, S, LIME, 5);
+  glow(c, 26 * S, 28 * S, 46 * S, LIME, 0.24);
+  drawLogo(c, 26 * S, 28 * S, 0.4 * S);
+  const s = 1.16 * S;
+  text(c, 'MOD TERMINAL', 53 * S, 12 * S, s, WHITE);
+  const st = 0.8 * S;
+  text(c, 'MOD MANAGER', 54 * S, 29 * S, st, LIME, 0.9);
+  for (let x = 54 * S; x < 146 * S; x++) {
+    const a = 1 - (x - 54 * S) / (92 * S);
+    for (let y = 40 * S; y < 41.4 * S; y++) c.blend(x, y, LIME, 0.7 * a);
+  }
+  for (let i = 0; i < 5; i++) {
+    c.disc((59 + i * 15) * S, 47 * S, 1.5 * S, i % 2 ? ORANGE : LIME, 0.85);
+  }
   return c.down(S);
 }
 
@@ -310,14 +423,14 @@ function makeIco() {
 
 fs.mkdirSync(BUILD, { recursive: true });
 const sidebarCanvas = makeSidebar();
+const uninstallerCanvas = makeUninstallerSidebar();
 const headerCanvas = makeHeader();
-const sidebar = bmpEncode(sidebarCanvas);
-const header = bmpEncode(headerCanvas);
-const ico = makeIco();
-fs.writeFileSync(path.join(BUILD, 'installer-sidebar.bmp'), sidebar);
-fs.writeFileSync(path.join(BUILD, 'installer-header.bmp'), header);
-fs.writeFileSync(path.join(BUILD, 'icon.ico'), ico);
 const toPng = (canvas) => pngEncode({ w: canvas.w, h: canvas.h, data: Buffer.from(canvas.data) });
+fs.writeFileSync(path.join(BUILD, 'installer-sidebar.bmp'), bmpEncode(sidebarCanvas));
+fs.writeFileSync(path.join(BUILD, 'uninstaller-sidebar.bmp'), bmpEncode(uninstallerCanvas));
+fs.writeFileSync(path.join(BUILD, 'installer-header.bmp'), bmpEncode(headerCanvas));
+fs.writeFileSync(path.join(BUILD, 'icon.ico'), makeIco());
 fs.writeFileSync(path.join(BUILD, 'preview-sidebar.png'), toPng(sidebarCanvas));
+fs.writeFileSync(path.join(BUILD, 'preview-uninstaller-sidebar.png'), toPng(uninstallerCanvas));
 fs.writeFileSync(path.join(BUILD, 'preview-header.png'), toPng(headerCanvas));
-console.log('Installer art written:', sidebar.length, header.length, ico.length);
+console.log('Installer art written: sidebar, uninstaller sidebar, header, icon');

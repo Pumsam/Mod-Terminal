@@ -284,6 +284,17 @@ function readCache(name) {
   } catch (_) { return null; }
 }
 
+function writeCache(name, data) {
+  try {
+    const raw = JSON.stringify({ _at: Date.now(), data });
+    const file = cachePath(name);
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, raw);
+    fs.renameSync(tmp, file);
+    return true;
+  } catch (_) { return false; }
+}
+
 function readBundled(dir, name) {
   try {
     const raw = JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8'));
@@ -299,23 +310,44 @@ function clearCache(name) {
 // (proxies, per-game modapi.io domains, older keys) only honour the query form.
 // Try the safe header first and fall back only when mod.io explicitly says the
 // key is missing/malformed. Never log or persist the key.
+// Hosts that rejected X-API-KEY with error_ref 11000 ("missing api_key").
+// mod.io currently only honours ?api_key= on api.mod.io, so remember it for the
+// rest of the session and skip the guaranteed 401 on every following page.
+const modioQueryKeyHosts = new Set();
+
 async function fetchModioJson(url, options = {}, apiKey = '') {
   const key = String(apiKey || '').trim();
   // Go through the exported reference so callers/tests can stub the transport.
   if (!key) return module.exports.fetchJson(url, options);
-  const headers = Object.assign({}, options.headers || {}, { 'X-API-KEY': key });
+  let target = String(url);
+  let host = '';
+  try { host = new URL(target).hostname.toLowerCase(); } catch (_) { host = ''; }
+  const preferQueryForm = host && modioQueryKeyHosts.has(host);
+  let fallbackUrl = target;
+  let fallbackHeaders = Object.assign({}, options.headers || {});
   try {
-    return await module.exports.fetchJson(url, Object.assign({}, options, { headers }));
+    if (preferQueryForm) {
+      const u = new URL(target);
+      u.searchParams.set('api_key', key);
+      fallbackUrl = u.toString();
+      delete fallbackHeaders['X-API-KEY'];
+      delete fallbackHeaders['api-key'];
+      return await module.exports.fetchJson(fallbackUrl, Object.assign({}, options, { headers: fallbackHeaders }));
+    }
+    const headers = Object.assign({}, options.headers || {}, { 'X-API-KEY': key });
+    return await module.exports.fetchJson(target, Object.assign({}, options, { headers }));
   } catch (err) {
     const message = String((err && err.message) || '');
-    if (Number(err && err.status) !== 401 || !/api_key/i.test(message)) throw err;
-    const fallbackUrl = new URL(String(url));
-    fallbackUrl.searchParams.set('api_key', key);
-    const fallbackHeaders = Object.assign({}, options.headers || {});
+    const ref = Number(err && (err.errorRef || (err.response && err.response.error && err.response.error.error_ref)) || 0);
+    if (Number(err && err.status) !== 401 || !(ref === 11000 || /api_key/i.test(message))) throw err;
+    if (host) modioQueryKeyHosts.add(host);
+    const u = new URL(target);
+    u.searchParams.set('api_key', key);
+    fallbackHeaders = Object.assign({}, options.headers || {});
     delete fallbackHeaders['X-API-KEY'];
     delete fallbackHeaders['api-key'];
-    return module.exports.fetchJson(fallbackUrl.toString(), Object.assign({}, options, { headers: fallbackHeaders }));
+    return module.exports.fetchJson(u.toString(), Object.assign({}, options, { headers: fallbackHeaders }));
   }
 }
 
-module.exports = { fetchJson, fetchModioJson, downloadFile, cachedJson, readCache, readBundled, clearCache, UA };
+module.exports = { fetchJson, fetchModioJson, downloadFile, cachedJson, readCache, writeCache, readBundled, clearCache, UA };

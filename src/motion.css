@@ -1,0 +1,144 @@
+/* ==========================================================================
+   MOD TERMINAL 1.3.7 — motion & micro-interaction layer
+   Transform/opacity only (compositor friendly, works with software rendering).
+   Full = crisp & fast, Calm = gentler, Off / prefers-reduced-motion = none.
+   ========================================================================== */
+
+/* ---------- hero entrance ---------- */
+.hero { animation: heroReveal var(--motion-3, .34s) var(--ease-out) both; }
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(10px) scale(.994); }
+  to { opacity: 1; transform: none; }
+}
+.hero-kicker { animation: rise .42s .04s both var(--ease-out); }
+.hero-title { animation: heroTitle .5s .06s both var(--ease-out); }
+@keyframes heroTitle {
+  from { opacity: 0; transform: translateY(14px); letter-spacing: .04em; }
+  to { opacity: 1; transform: none; letter-spacing: -.01em; }
+}
+.hero-chips { animation: rise .45s .12s both var(--ease-out); }
+.hero-foot { animation: rise .5s .16s both var(--ease-out); }
+
+/* ---------- view swap ---------- */
+.content { animation: viewIn .34s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- cards: soft staggered rise + lift on hover ---------- */
+.mod-card, .library-card, .game-card {
+  animation: cardEnter .48s cubic-bezier(.2, .75, .25, 1) both;
+  animation-delay: calc(min(var(--i, 0), 11) * 32ms);
+}
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.mod-card {
+  transition: transform .26s cubic-bezier(.2, .8, .25, 1), border-color .2s ease, box-shadow .26s ease, background .2s ease;
+  will-change: transform;
+}
+.mod-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-line);
+  box-shadow: 0 22px 46px -22px rgba(0, 0, 0, .85), 0 0 0 1px var(--accent-line), 0 14px 36px -20px var(--accent-glow);
+}
+.mod-card:active { transform: translateY(-1px) scale(.995); }
+.card-cover img, .card-cover .icon-fallback { transition: transform .55s cubic-bezier(.2, .8, .2, 1), filter .35s ease; }
+.mod-card:hover .card-cover img { transform: scale(1.07); filter: saturate(1.12) brightness(1.04); }
+.card-title { transition: color .2s ease; }
+.card-install { transition: transform .18s cubic-bezier(.3, 1.3, .4, 1), background .22s ease, box-shadow .22s ease, color .2s ease, border-color .2s ease; }
+.card-install:active:not(:disabled) { transform: scale(.975); }
+.card-actions .mini-btn { transition: transform .16s cubic-bezier(.3, 1.3, .4, 1), color .18s, border-color .18s, background .18s; }
+.mini-btn:active { transform: scale(.95); }
+.installed-card.clickable { cursor: pointer; }
+.installed-card.clickable:hover .card-title { color: var(--accent-ink); }
+.installed-card.clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- buttons, tabs, selects ---------- */
+.tool-btn, .btn-ghost, .btn-primary, .accent-btn, .mast-launch, .mast-support, .icon-btn, .link-btn {
+  transition: transform .18s cubic-bezier(.3, 1.3, .4, 1), background .2s ease, border-color .2s ease, color .2s ease, box-shadow .22s ease, filter .2s ease;
+}
+.tool-btn:active, .btn-ghost:active, .btn-primary:active, .accent-btn:active { transform: scale(.97); }
+.btn-primary:hover, .accent-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 12px 30px -12px var(--accent); }
+.source-tab, .segmented-btn, .tag-chip, .profile-chip { transition: transform .16s cubic-bezier(.3, 1.3, .4, 1), background .2s ease, border-color .2s ease, color .2s ease, box-shadow .22s ease; }
+.source-tab:active, .segmented-btn:active, .tag-chip:active { transform: scale(.96); }
+.source-tab.on, .segmented-btn.on { animation: tabPop .32s cubic-bezier(.3, 1.3, .4, 1) both; }
+@keyframes tabPop {
+  from { transform: scale(.94); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+.search { transition: border-color .2s ease, box-shadow .25s ease, background .2s ease; }
+.search:focus-within { transform: translateY(-1px); }
+.select { transition: border-color .2s ease, box-shadow .2s ease; }
+
+/* ---------- rail ---------- */
+.app-rail button { transition: transform .22s cubic-bezier(.3, 1.25, .4, 1), background .22s ease, color .22s ease, box-shadow .25s ease, border-color .2s ease; }
+.app-rail button.on svg { animation: iconPop .42s cubic-bezier(.3, 1.4, .45, 1) both; }
+.app-rail button:hover svg { transform: translateY(-1px); }
+.app-rail button svg { transition: transform .2s cubic-bezier(.3, 1.3, .4, 1); }
+
+/* ---------- sheets & overlays ---------- */
+@keyframes sheetIn {
+  from { opacity: 0; transform: translateY(18px) scale(.972); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.sheet { animation: sheetIn .3s cubic-bezier(.2, .85, .25, 1) both; }
+.overlay { animation: fadeIn .18s ease both; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(26px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+.toast { animation: toastIn .32s cubic-bezier(.2, .9, .25, 1) both; }
+
+/* ---------- loading skeletons ---------- */
+@keyframes skeletonPulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: .85; }
+}
+.library-skeleton, .card-skeleton, .game-skeleton { animation: skeletonPulse 1.5s ease-in-out infinite; }
+
+/* ---------- crash recovery screen ---------- */
+.crash-screen {
+  position: fixed; inset: 0; z-index: 999;
+  display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(800px 500px at 80% -10%, var(--tint, #2a1608), transparent 60%), var(--bg, #0b0d11);
+  color: var(--text, #f1f0eb); font-family: var(--font, 'Manrope', 'Segoe UI', sans-serif);
+}
+.crash-card {
+  width: min(560px, 100%); padding: 28px 28px 24px;
+  background: var(--panel, #141820); border: 1px solid var(--accent-line, rgba(255, 140, 80, .4));
+  border-radius: 20px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .9);
+  animation: sheetIn .32s cubic-bezier(.2, .85, .25, 1) both;
+}
+.crash-kicker { font-family: var(--mono, monospace); font-size: 11px; letter-spacing: .16em; color: var(--accent-ink, #ffb38f); text-transform: uppercase; }
+.crash-card h1 { font-family: var(--display, 'Unbounded', 'Segoe UI', sans-serif); font-size: 25px; margin: 8px 0 10px; line-height: 1.15; }
+.crash-card p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; color: #c6ccd5; }
+.crash-en { color: var(--muted, #a3aab6) !important; font-size: 12.5px !important; }
+.crash-actions { display: flex; gap: 9px; flex-wrap: wrap; margin: 16px 0 12px; }
+.crash-detail {
+  display: block; padding: 10px 12px; border-radius: 9px; background: #0a0c10; color: #ffb9b5;
+  font-family: var(--mono, monospace); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; max-height: 96px; overflow: auto;
+}
+
+/* ---------- headings accent underline draw-in ---------- */
+.section-head.big h2 { position: relative; }
+.section-head.big h2::after {
+  content: ''; position: absolute; left: 0; bottom: -5px; height: 2px; width: 34px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform-origin: left; animation: lineDraw .55s .12s cubic-bezier(.2, .8, .25, 1) both;
+}
+@keyframes lineDraw { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+
+/* ---------- reduced motion / calm ---------- */
+.motion-calm .hero, .motion-calm .content, .motion-calm .mod-card, .motion-calm .library-card, .motion-calm .sheet {
+  animation-duration: .7s;
+}
+.motion-calm .hero-art { animation-duration: 40s; }
+@media (prefers-reduced-motion: reduce) {
+  .hero, .hero-kicker, .hero-title, .hero-chips, .hero-foot, .content,
+  .mod-card, .library-card, .game-card, .sheet, .toast, .section-head.big h2::after,
+  .installed-card.clickable:hover { animation: none !important; transform: none !important; }
+}

@@ -1,3 +1,29 @@
+## 1.3.7 — mod.io sync fixed, one clean installer, crash recovery, fonts/motion polish
+
+### English
+- **mod.io sync fixed (new mods load again):** mod.io now rejects `X-API-KEY` with 401 (`error_ref 11000`) and only accepts `?api_key=`; the client remembers that per host for the session, so each page costs one request instead of two. The per-game `g-<id>.modapi.io` host is unreliable, so catalogue reads go to `api.mod.io` with the per-game host only as fallback. Sync is now **incremental**: the newest pages (plus a few recently updated pages) are merged into the cached/bundled catalogue instead of re-downloading all ~18 000 mods (which hit HTTP 429 and left the app on a stale snapshot from Dec 8). New BONELAB mods from today now appear within seconds.
+- **Installed mods open details:** clicking any card in «Installed» opens the same detail sheet as in the catalogue; action buttons keep working and no longer trigger the sheet.
+- **No more silent black window:** React `ErrorBoundary` shows a readable recovery screen with a reload button, `window.onerror`/`unhandledrejection` and render errors go to a local `renderer-errors.log`, and Electron automatically reloads the renderer after a crash, failed load or hang. Software compositing also avoids GPU-driver black screens.
+- **Lower RAM:** GPU and network service run in-process with software compositing and a smaller V8 young generation — private memory across processes dropped from ~840 MB to ~500 MB on Windows, and one Chromium process is gone.
+- **Fonts that really differ:** six local preset families with Cyrillic + Latin — Terminal (Unbounded/Manrope), Inter, Russo One (tech headings), Play + Rubik (futuristic), Monospace (JetBrains Mono), System. New OFL fonts are bundled locally; nothing is fetched from the network.
+- **New motion layer:** refined hero/title reveal, view transitions, staggered card entrance, softer hover lifts, button press feedback, tab pop, sheet/toast animations — all transform/opacity, with Full / Calm / Off levels and reduced-motion support.
+- **Redesigned installer & uninstaller art:** new sidebar, uninstaller sidebar (warm farewell theme), header and icon; dark NSIS theme with localized welcome/finish pages.
+- **Cleaner release page:** one Windows installer `Mod-Terminal-Setup-1.3.7.exe` (also the legacy-trusted name for auto-update from 1.3.1–1.3.6, no duplicate renamed copy), Linux AppImage + `.deb`, `latest.json`, `SHA256SUMS`, `VERIFICATION.md` — six files instead of fourteen.
+- **Linux parity:** the `.deb` and `.AppImage` are rebuilt from the same 1.3.7 Electron build with working self-update (AppImage replaces `$APPIMAGE`, `.deb` uses `pkexec`/`sudo -n`/`xdg-open`).
+
+### Русский
+- **Починена синхронизация mod.io (новые моды снова загружаются):** mod.io теперь отклоняет `X-API-KEY` с 401 (`error_ref 11000`) и принимает только `?api_key=`; клиент запоминает это для хоста на сессию, поэтому каждая страница стоит один запрос вместо двух. Домены `g-<id>.modapi.io` нестабильны — каталог читается с `api.mod.io`, а per-game домен остался только запасным. Синхронизация стала **инкрементальной**: новые страницы (и несколько недавно обновлённых) вливаются в кэш/встроенный каталог вместо повторной загрузки всех ~18 000 модов (она ловила HTTP 429 и оставляла приложение на снимке от 8 декабря). Свежие моды BONELAB за сегодня появляются за секунды.
+- **Установленные моды открывают детали:** клик по карточке в «Установлено» открывает ту же карточку с деталями, что и в каталоге; кнопки действий работают и больше не открывают окно.
+- **Больше никакого тихого чёрного окна:** React `ErrorBoundary` показывает понятный экран восстановления с кнопкой перезапуска, ошибки `window.onerror`/`unhandledrejection` и рендера пишутся в локальный `renderer-errors.log`, а Electron автоматически перезагружает интерфейс после падения, ошибки загрузки или зависания. Software-композитинг заодно исключает чёрные экраны из-за GPU-драйверов.
+- **Меньше RAM:** GPU и сетевой сервис работают внутри основного процесса, включён software-композитинг и уменьшено молодое поколение V8 — private-память всех процессов снизилась с ~840 МБ до ~500 МБ на Windows, а один процесс Chromium исчез.
+- **Шрифты, которые реально отличаются:** шесть локальных наборов с кириллицей и латиницей — Терминал (Unbounded/Manrope), Inter, Russo One (техно-заголовки), Play + Rubik (футуристичный), Моноширинный (JetBrains Mono), Системный. Новые OFL-шрифты встроены локально, из сети ничего не загружается.
+- **Новый слой анимаций:** аккуратное появление шапки и заголовка, смена вкладок, каскадное появление карточек, мягкий подъём при наведении, отклик кнопок, «поп» вкладок, анимации окон и уведомлений — только transform/opacity, с уровнями Full / Calm / Off и поддержкой уменьшенного движения.
+- **Перерисован установщик и удалёнщик:** новый сайдбар, отдельный сайдбар удалёнщика (тёплая прощальная тема), шапка и иконка; тёмная тема NSIS с локализованными страницами приветствия и завершения.
+- **Чистая страница релиза:** один Windows-установщик `Mod-Terminal-Setup-1.3.7.exe` (он же доверенное имя для автообновления с 1.3.1–1.3.6, без дубликата-переименовки), Linux AppImage + `.deb`, `latest.json`, `SHA256SUMS`, `VERIFICATION.md` — шесть файлов вместо четырнадцати.
+- **Полный паритет с Linux:** `.deb` и `.AppImage` пересобраны из той же Electron-сборки 1.3.7 с рабочим автообновлением (AppImage заменяет `$APPIMAGE`, `.deb` использует `pkexec`/`sudo -n`/`xdg-open`).
+
+---
+
 ## 1.3.6 — comfortable interface, real Linux Electron builds, updates fixed for every old version
 
 ### English

@@ -22,7 +22,7 @@ async function run() {
     assert.strictEqual(calls[0].options.headers['Content-Type'], 'application/x-www-form-urlencoded');
     assert.strictEqual(calls[0].options.body, '');
     const subscribeUrl = new URL(calls[0].url);
-    assert.strictEqual(subscribeUrl.origin, 'https://g-3809.modapi.io');
+    assert.strictEqual(subscribeUrl.origin, 'https://api.mod.io');
     assert.strictEqual(subscribeUrl.pathname, '/v1/games/3809/mods/123/subscribe');
     assert.strictEqual(calls[0].options.headers['X-API-KEY'], 'api-key');
     assert.strictEqual(subscribeUrl.searchParams.get('api_key'), null, 'api key never in URL');
@@ -32,13 +32,25 @@ async function run() {
     assert.strictEqual(calls[0].options.method, 'DELETE');
     assert.strictEqual(new URL(calls[0].url).pathname, '/v1/games/3809/mods/123/subscribe');
 
-    // Per-game domain for games that api.mod.io no longer serves (e.g. 6657).
+    // Per-game domain is only a fallback for games that api.mod.io refuses (e.g. 6657).
     calls.length = 0;
+    net.fetchJson = async (url, options = {}) => {
+      calls.push({ url, options });
+      if (new URL(url).origin === 'https://api.mod.io') {
+        const error = new Error('HTTP 404 — Game not found');
+        error.status = 404;
+        error.errorRef = 14000;
+        throw error;
+      }
+      return { data: [] };
+    };
     await modio.listSubscriptions('api-key', 'oauth-token', '6657');
-    assert.strictEqual(new URL(calls[0].url).origin, 'https://g-6657.modapi.io');
-    assert.strictEqual(new URL(calls[0].url).pathname, '/v1/me/subscribed');
+    assert.strictEqual(new URL(calls[0].url).origin, 'https://api.mod.io');
+    assert.strictEqual(new URL(calls[1].url).origin, 'https://g-6657.modapi.io');
+    assert.strictEqual(new URL(calls[1].url).pathname, '/v1/me/subscribed');
     // Global endpoints stay on the shared host.
     calls.length = 0;
+    net.fetchJson = async (url, options = {}) => { calls.push({ url, options }); return { data: { id: 1 } }; };
     await modio.getMe('api-key', 'oauth-token');
     assert.strictEqual(new URL(calls[0].url).origin, 'https://api.mod.io');
 
