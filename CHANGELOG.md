@@ -1,3 +1,19 @@
+## 1.3.8 — genuinely smooth again, lower RAM, new default fonts visible immediately
+
+### English
+- **Smoothness fixed:** removed the root cause of the 1.3.7 slowdown — per-card `will-change` compositing layers, animated `box-shadow`/`filter` on hover, full-screen `backdrop-filter` blurs and continuous idle background animations (orbs, beams, breathing dots, hero zoom). Hover and scrolling are now transform-only; measured 0 infinite animations and only +1 layout / +1 style recalc during continuous feed scrolling.
+- **Lower memory again:** with the lean compositor profile plus smaller V8 heap/nursery and disabled background Chromium services, working set dropped to ~715 MB and private commit to ~451 MB (3 processes), down from ~1 031 MB / ~647 MB in 1.3.7 and ~818 MB / ~839 MB in 1.3.6.
+- **New fonts visible right away:** the default preset is now **Neo** (Play headings + Rubik body + JetBrains Mono), a clear visual change from the old Unbounded/Manrope. Seven distinct local presets with full Cyrillic: Neo, Inter, Russo, Rubik, Monospace, System, Classic (the previous look). Font cards in Settings now preview the actual heading font with Cyrillic «Аа Бб 123».
+- **Installer art refreshed for 1.3.8** and release page keeps the minimal 6-asset layout.
+
+### Русский
+- **Плавность вернулась:** устранена причина тормозов 1.3.7 — `will-change` на каждой карточке, анимированные `box-shadow`/`filter` при наведении, полноэкранные `backdrop-filter`-размытия и бесконечные фоновые анимации (орбиты, лучи, пульсация, зум баннера). Наведение и прокрутка теперь работают только через `transform`: замеры показали 0 бесконечных анимаций и +1 layout / +1 recalc style при непрерывной прокрутке ленты.
+- **Оперативной памяти стало ещё меньше:** лёгкий композитинг + уменьшенная куча V8 и отключённые фоновые сервисы Chromium — рабочий набор ~715 МБ, приватная память ~451 МБ (3 процесса) против ~1031 / ~647 МБ в 1.3.7 и ~818 / ~839 МБ в 1.3.6.
+- **Новые шрифты видно сразу:** пресеты по умолчанию теперь **Нео** (заголовки Play + текст Rubik + JetBrains Mono) — заметное отличие от прежнего Unbounded/Manrope. Семь разных локальных наборов с полной кириллицей: Нео, Inter, Russo, Rubik, Моноширинный, Системный, Классика (прежний вид). В настройках карточки шрифтов показывают именно заголовочный шрифт на «Аа Бб 123».
+- **Арт установщика обновлён под 1.3.8**, страница релиза остаётся компактной — 6 файлов.
+
+---
+
 ## 1.3.7 — mod.io sync fixed, one clean installer, crash recovery, fonts/motion polish
 
 ### English

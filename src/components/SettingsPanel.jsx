@@ -355,7 +355,8 @@ export default function SettingsPanel({ config, onClose, onChange, onBrowse, onD
                       onClick={() => onChange({ fontPreset: preset.id })}
                       aria-pressed={active}
                     >
-                      <span className="font-card-sample" style={{ fontFamily: style['--font'] }}>Aa Bb 123</span>
+                      <span className="font-card-sample" style={{ fontFamily: style['--display'] }}>Аа Бб 123</span>
+                      <span className="font-card-sub" style={{ fontFamily: style['--font'] }}> Аа Бб 123</span>
                       <span className="font-card-name">{t('fontPreset.' + preset.id)}</span>
                     </button>
                   );

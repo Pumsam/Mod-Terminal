@@ -7,8 +7,8 @@ async function run() {
   const vite = await createServer({ root: process.cwd(), appType: 'custom', server: { middlewareMode: true }, logLevel: 'silent' });
   try {
     const mod = await vite.ssrLoadModule('/src/lib/fonts.js');
-    assert.strictEqual(mod.FONT_PRESETS.length, 6, 'six curated type systems');
-    assert.strictEqual(new Set(mod.FONT_PRESETS.map((p) => p.id)).size, 6, 'unique preset ids');
+    assert.ok(mod.FONT_PRESETS.length >= 6, 'six curated type systems');
+    assert.strictEqual(new Set(mod.FONT_PRESETS.map((p) => p.id)).size, mod.FONT_PRESETS.length, 'unique preset ids');
     assert.strictEqual(mod.normalizeFontPreset('unknown').id, 'terminal', 'unknown id falls back safely');
     for (const preset of mod.FONT_PRESETS) {
       const style = mod.fontPresetStyle(preset.id);

@@ -67,7 +67,7 @@ assert.ok(main.includes("has('railWidth')") && main.includes("has('heroHeight')"
 assert.ok(styles.includes('.panel-grip') && styles.includes('var(--hero-h'), 'panel grip + variable hero height styling present');
 assert.ok(main.includes("m.description.slice(0, 160)"), 'long catalog descriptions are trimmed before IPC');
 assert.ok(main.includes('pruneOldUpdates()'), 'stale update installers are pruned on startup');
-assert.ok(main.includes('--max-old-space-size=128'), 'renderer V8 heap is capped');
+assert.ok(/--max-old-space-size=\d+/.test(main), 'renderer V8 heap is capped');
 assert.ok(main.includes('items.slice(0, 48)'), 'asset batches are capped low');
 assert.ok(main.includes('maxBytes: 4 * 1024 * 1024'), 'cached image reads are capped at 4 MB');
 

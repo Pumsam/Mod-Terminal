@@ -1,0 +1,76 @@
+/* ==========================================================================
+   MOD TERMINAL 1.3.8 — smooth & light compositor profile
+   --------------------------------------------------------------------------
+   Earlier motion used per-card compositing layers (will-change), animated
+   box-shadows, full-screen backdrop blurs and continuous background loops.
+   Under software compositing that made every hover/scroll repaint the whole
+   window. This profile keeps the visual identity but limits animations to
+   short, opacity/transform-only transitions and removes translucent blurs.
+   ========================================================================== */
+
+/* No full-screen blur: huge paint cost in software compositing. */
+*, *::before, *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  will-change: auto !important;
+}
+
+/* Opaque, crisp surfaces for overlays/trays/toasts. */
+.overlay { background: rgba(4, 5, 8, .86) !important; }
+.transfer, .toast { background: #11151d !important; }
+.sheet, .confirm, .welcome-card, .update-card { background: #141821 !important; }
+
+/* Stop all idle infinite loops (background orbs, rail beams, breathing dots,
+   zooming hero art, shimmering badges). Static gradients look identical. */
+.ambient, .ambient-a, .ambient-b, .ambient-c,
+.hero-art, .hero-scan, .hero-scan::after, .hero-mesh, .hero-orbits i,
+.app-rail::after, .rail-logo, .rail-logo::after,
+.mast-status i, .cover-badge.fresh, .card-install::after,
+.mast-launch::after, .section-head h2::after,
+.app-rail button.on::before, .card-skeleton, .library-skeleton, .game-skeleton {
+  animation: none !important;
+}
+.card-skeleton, .library-skeleton, .game-skeleton { opacity: .65; }
+
+/* Short, compositor-only entrances; no scaling/rotation of 24 card layers. */
+@keyframes cardEnterLight {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.mod-card, .library-card, .game-card {
+  animation: cardEnterLight .22s ease-out both !important;
+  animation-delay: calc(min(var(--i, 0), 7) * 16ms) !important;
+}
+@keyframes heroRevealLight {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.hero { animation: heroRevealLight .22s ease-out both !important; }
+.hero-kicker, .hero-title, .hero-chips, .hero-foot { animation: none !important; }
+@keyframes viewInLight {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.content { animation: viewInLight .18s ease-out both !important; }
+
+/* Hover: transform + border only. Animated box-shadow/filter forced repaints. */
+.mod-card, .library-card, .game-card, .tool-btn, .btn-ghost,
+.btn-primary, .accent-btn, .card-install, .mini-btn,
+.source-tab, .segmented-btn, .tag-chip, .profile-chip, .icon-btn {
+  transition: transform .14s ease-out, border-color .14s ease !important;
+}
+.mod-card:hover, .installed-card.clickable:hover {
+  transform: translate3d(0, -3px, 0) !important;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, .8) !important;
+}
+.btn-primary:hover, .accent-btn:hover, .mast-launch:hover { transform: none !important; filter: none !important; }
+.card-cover img, .card-cover .icon-fallback,
+.library-art, .game-card-art img { transition: transform .2s ease-out !important; }
+.mod-card:hover .card-cover img { transform: scale(1.03) !important; filter: none !important; }
+.library-card:hover .library-art { transform: scale(1.03) !important; filter: none !important; }
+.tool-btn:active, .btn-ghost:active, .btn-primary:active, .accent-btn:active,
+.card-install:active:not(:disabled), .mini-btn:active { transform: none !important; }
+.source-tab.on, .segmented-btn.on, .app-rail button.on svg { animation: none !important; }
+
+/* Sheets: short springless slide. */
+.sheet, .confirm, .welcome-card, .update-card, .transfer, .toast { animation: fadeIn .14s ease-out both !important; }

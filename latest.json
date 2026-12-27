@@ -1,29 +1,29 @@
 {
-  "version": "1.3.7",
-  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/Mod-Terminal-Setup-1.3.7.exe",
-  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/Mod-Terminal-Setup-1.3.7.exe",
-  "assetName": "Mod-Terminal-Setup-1.3.7.exe",
-  "sha256": "68219001a42d4de10e967ba6a5d8cef6dc6f7e9271e42deb4f665ea59c41b75e",
-  "signature": "e1ZIvNBPDw3KpIHBQzmXc8g2Iz2hrhb9qMaYMxRuBvx1NeLNZYJpPi6Y1VrWkrEVTiJK+SdPTMpoWaMPO6hvAA==",
-  "notes": "Comfortable UI, 6 Cyrillic font presets, smooth animations, mod.io incremental sync (new mods load again), one clean installer, lower RAM, crash recovery, redesigned installer/uninstaller",
+  "version": "1.3.8",
+  "installer": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.8/Mod-Terminal-Setup-1.3.8.exe",
+  "installerUrl": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.8/Mod-Terminal-Setup-1.3.8.exe",
+  "assetName": "Mod-Terminal-Setup-1.3.8.exe",
+  "sha256": "6bd118507bf92ba053a722ea7edd1d9e7ab4885182c7be55f880ed98e4cfbded",
+  "signature": "BpiiTyUJLJEK9ikoDF4JVsIkuNK4qUmMFJpVU0/lYEF2WK/Yy8ztAdaO2JWk6XFvQw1rDkeNj7mk5N5wZXkMDg==",
+  "notes": "Neo fonts by default, smooth compositor-only UI, ~451MB private RAM, 7 Cyrillic font presets, mod.io incremental sync, single clean installer",
   "assets": {
     "windows-electron": {
-      "name": "Mod-Terminal-Setup-1.3.7.exe",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/Mod-Terminal-Setup-1.3.7.exe",
-      "sha256": "68219001a42d4de10e967ba6a5d8cef6dc6f7e9271e42deb4f665ea59c41b75e",
-      "signature": "e1ZIvNBPDw3KpIHBQzmXc8g2Iz2hrhb9qMaYMxRuBvx1NeLNZYJpPi6Y1VrWkrEVTiJK+SdPTMpoWaMPO6hvAA=="
+      "name": "Mod-Terminal-Setup-1.3.8.exe",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.8/Mod-Terminal-Setup-1.3.8.exe",
+      "sha256": "6bd118507bf92ba053a722ea7edd1d9e7ab4885182c7be55f880ed98e4cfbded",
+      "signature": "BpiiTyUJLJEK9ikoDF4JVsIkuNK4qUmMFJpVU0/lYEF2WK/Yy8ztAdaO2JWk6XFvQw1rDkeNj7mk5N5wZXkMDg=="
     },
     "linux-deb": {
-      "name": "MOD-Terminal-1.3.7-Linux.deb",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.deb",
-      "sha256": "367b6864bafc945c4af20e6b5032cafd391b5a8378acdba2bb6663208e88a5e1",
-      "signature": "L7F9tVZu3b/CHg7FUmLO36SaKNoIUy0/Rpmq+60a0i8nmTyZoFK92ydHhLzaIm/x9rU6nqdc/SK2sUAIBwa3CA=="
+      "name": "MOD-Terminal-1.3.8-Linux.deb",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.8/MOD-Terminal-1.3.8-Linux.deb",
+      "sha256": "f827810514ea11b6322495f36830a386d55eb3696e9c0fc30b84cb377806574e",
+      "signature": "7lABE4qERLg0r2hn5xfTU4Kcb/sitnLMNXXSw1HFuHOlsXZvlft7Aif1eU6pKRgp9cEGDKkrjmOooSxzgX16Ag=="
     },
     "linux-appimage": {
-      "name": "MOD-Terminal-1.3.7-Linux.AppImage",
-      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.7/MOD-Terminal-1.3.7-Linux.AppImage",
-      "sha256": "d93eb824f00896f1ce42f86a9022151d1f266b0404b60816ec24c62803647058",
-      "signature": "c87BPHA1tpyu5myFcGpNR2+PjjoUzQyngqpNh2I1ve+wa24sYqyoqSbEh08PUz6LAyWg/NIfOGDEWNcnJ65LBQ=="
+      "name": "MOD-Terminal-1.3.8-Linux.AppImage",
+      "url": "https://github.com/Pumsam/Mod-Terminal/releases/download/v1.3.8/MOD-Terminal-1.3.8-Linux.AppImage",
+      "sha256": "9f12b5298c406f3f08ef52bbf1fdddb1e522ba923c46e629756a836a383a5330",
+      "signature": "cZbZ9XHYdMBKmx4v/UZ9j2m9x0dzmDChsJaU9UxGv9hxf09zig6rDQu2l7BXPpFVlSnwVMhxMqf2gpcSUwOaCQ=="
     }
   }
 }

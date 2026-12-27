@@ -11,7 +11,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell, Notification, Menu, clipboar
 // Bound the renderer V8 heap so a large catalog can never grow without limit.
 // The cap is far above normal usage (~48 MB) and keeps animations intact; the
 // smaller young generation trims RSS by ~20-30 MB.
-try { app.commandLine.appendSwitch('js-flags', '--max-old-space-size=128 --max-semi-space-size=2'); } catch (_) { /* sidecar shim */ }
+try { app.commandLine.appendSwitch('js-flags', '--max-old-space-size=96 --max-semi-space-size=1'); } catch (_) { /* sidecar shim */ }
 
 // Memory profile: software compositing + GPU and network service in the browser
 // process remove one Chromium process and cut private commit by ~35-40% on
@@ -23,7 +23,15 @@ try {
   app.commandLine.appendSwitch('enable-features', 'NetworkServiceInProcess');
   app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,BackForwardCache,CalculateNativeWinOcclusion,HardwareMediaKeyHandling,MediaSessionService');
   app.commandLine.appendSwitch('disable-component-update');
-  app.commandLine.appendSwitch('disk-cache-size', '33554432');
+  app.commandLine.appendSwitch('disable-background-networking');
+  app.commandLine.appendSwitch('disable-sync');
+  app.commandLine.appendSwitch('disable-default-apps');
+  app.commandLine.appendSwitch('disable-extensions');
+  app.commandLine.appendSwitch('disable-client-side-phishing-detection');
+  app.commandLine.appendSwitch('disable-breakpad');
+  app.commandLine.appendSwitch('metrics-recording-only');
+  app.commandLine.appendSwitch('mute-audio');
+  app.commandLine.appendSwitch('disk-cache-size', '16777216');
   app.commandLine.appendSwitch('renderer-process-limit', '1');
 } catch (_) { /* best effort */ }
 

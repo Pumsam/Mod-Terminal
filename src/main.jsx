@@ -5,6 +5,7 @@ import ErrorBoundary, { reportRendererError } from './components/ErrorBoundary';
 import './styles.css';
 import './comfort.css';
 import './motion.css';
+import './performance.css';
 
 // Global crash telemetry is local-only (written to userData/renderer-errors.log)
 // and helps diagnose the rare black-window reports without any network calls.

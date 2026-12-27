@@ -456,6 +456,7 @@
 .layout-sliders { gap: 12px; }
 .layout-slider { font-size: 12px; gap: 6px; }
 .font-card-sample { font-size: 18px; }
+.font-card-sub { display: block; font-size: 11px; color: var(--muted); margin: -3px 0 4px; }
 .font-card-name { font-size: 11px; }
 .segmented-btn { font-size: 12px; min-height: 38px; }
 .device-code-label { font-size: 10.5px; }
